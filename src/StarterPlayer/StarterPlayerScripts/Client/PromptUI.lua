@@ -2,7 +2,7 @@
 	PromptUI — การ์ดปุ่มกด (แทนปุ่ม ProximityPrompt เดิมของ Roblox) สไตล์ 99 Nights
 	  การ์ดเข้มมุมมน: วงกลมปุ่ม (E / F / R / G) ซ้าย · ชื่อสิ่งของ (เล็ก สีเทา) บน · สิ่งที่จะทำ (ใหญ่ ขาว) ล่าง
 	  ปุ่มกดค้าง (HoldDuration) = แถบทองวิ่งเต็มใต้การ์ด + วงกลมเปลี่ยนเป็นสีทอง
-	  มือถือ: การ์ดใหญ่ แตะการ์ด = กด (วงกลมเป็นรูปนิ้ว) เรียงกลางจอค่อนล่าง
+	  มือถือ: ใช้ปุ่มแตะมาตรฐานของ Roblox (วงกลมเทารูปมือ + ชื่อสิ่งของ/สิ่งที่จะทำ ข้างของในโลก) — ไม่สร้างการ์ดเอง
 	  คอม: ไม่มีการ์ด — ปุ่มที่กดได้ขึ้นเป็นแถวบนสุดของแผงปุ่มลัดมุมขวาล่าง (KeyHints อ่าน PromptUI.List) · กดคีย์บอร์ดตามปกติ
 	  ทุกปุ่มในโลกถูกตั้ง Style = Custom ที่เครื่องนี้เครื่องเดียว (เซิร์ฟเวอร์ไม่ต้องแก้)
 ]]
@@ -51,6 +51,9 @@ PromptUI.KeyText = keyText
 PromptUI.List = {}
 
 local function makeCustom(p)
+	if UIKit.IsTouch then
+		return -- มือถือ: ใช้หน้าตาปุ่มเดิมของ Roblox
+	end
 	if p:IsA("ProximityPrompt") and p.Style ~= Enum.ProximityPromptStyle.Custom then
 		p.Style = Enum.ProximityPromptStyle.Custom
 	end
@@ -383,10 +386,8 @@ function PromptUI.Init()
 			e = { Prompt = prompt, InputType = inputType }
 			table.insert(PromptUI.List, e)
 		end
-		if touch then
-			build(prompt, inputType) -- มือถือ: การ์ดกลางจอให้แตะ · คอม: ขึ้นในแผงปุ่มลัดขวาล่าง (KeyHints)
-		else
-			ringFor(e) -- คอม: วงกลมปุ่มตรงของ
+		if not touch then
+			ringFor(e) -- คอม: วงกลมปุ่มตรงของ + แถวในแผงปุ่มลัดขวาล่าง (KeyHints) · มือถือ: ปุ่มมาตรฐานของ Roblox วาดเอง
 		end
 	end)
 	PPS.PromptHidden:Connect(function(prompt)
@@ -401,7 +402,9 @@ function PromptUI.Init()
 		local e = entryOf(prompt)
 		if e then
 			e.HoldStart = os.clock()
-			ringFor(e) -- มือถือ: โผล่ตอนกดค้าง
+			if not touch then
+				ringFor(e)
+			end
 		end
 	end)
 	PPS.PromptButtonHoldEnded:Connect(function(prompt)

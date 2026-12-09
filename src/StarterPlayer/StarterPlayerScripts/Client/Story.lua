@@ -304,8 +304,8 @@ local SHOTS = {
 			place(asset("Animals", pid), 2.6, CF(-4.5 + (i - 1) * 3, 0, 9.5) * ANG(0, math.pi, 0))
 		end
 		return {
-			Chapter = "99 NIGHTS",
-			Text = "Survive 99 nights until the portal opens again — and bring everyone home!",
+			Chapter = "109 NIGHTS",
+			Text = "Survive 109 nights until the portal opens again — and bring everyone home!",
 			Sky = { rgb(255, 170, 90), rgb(60, 30, 70) }, Light = rgb(255, 225, 170), Ambient = rgb(160, 140, 130),
 			Cam = { CFrame.lookAt(V(0, 5, 26), V(0, 6, -6)), CFrame.lookAt(V(0, 8, 19), V(0, 7.5, -8)) },
 			Title = true,
@@ -376,7 +376,7 @@ local function build()
 	cs.Parent = ui.Caption
 	UIKit.TextStroke(ui.Caption, 2, 0.2)
 	ui.Title = UIKit.Text(root, {
-		Size = UDim2.new(0.8, 0, 0.16, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Text = "99 NIGHTS IN THE WILDS", TextScaled = true,
+		Size = UDim2.new(0.8, 0, 0.16, 0), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.3), Text = "109 NIGHTS IN THE WILDS", TextScaled = true,
 		Font = UIKit.Fonts.Title, TextColor3 = C.Gold, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 6, Visible = false,
 	})
 	UIKit.TextStroke(ui.Title, 4, 0)

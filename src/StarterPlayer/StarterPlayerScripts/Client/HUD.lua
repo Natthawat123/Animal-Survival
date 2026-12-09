@@ -30,9 +30,9 @@ local HUD = {}
 local player = Players.LocalPlayer
 local C = UIKit.Colors
 
-local STRIP = { "Wood", "Stone", "Fiber", "Iron", "Coal", "Pelt", "Bone", "Berries", "RawMeat", "CookedMeat", "TerraCore", "TidePearl", "GaleFeather", "EmberShard" }
+local STRIP = { "Wood", "Stone", "Fiber", "Iron", "Coal", "Pelt", "Bone", "Berries", "RawMeat", "CookedMeat", "RawFish", "CookedFish", "TerraCore", "TidePearl", "GaleFeather", "EmberShard" }
 local ICON = {
-	Wood = "🌲", Stone = "🗻", Fiber = "🌾", Iron = "⛓", Coal = "⚫", Pelt = "🟫", Bone = "🦴", Berries = "🍒", RawMeat = "🥩",
+	Wood = "🌲", Stone = "🗻", Fiber = "🌾", Iron = "⛓", Coal = "⚫", Pelt = "🟫", Bone = "🦴", Berries = "🍒", RawMeat = "🥩", RawFish = "🐟", CookedFish = "🍢", FishingRod = "🎣",
 	CookedMeat = "🍖", Stew = "🍲", BerryJuice = "🧃", BerryPie = "🥧", HerbSalve = "🌿", TerraCore = "🟢", TidePearl = "🔵", GaleFeather = "🪶", EmberShard = "🔶", Bandage = "🩹",
 	Medkit = "⛑", TerraHeart = "💚", TideHeart = "💙", FrostHeart = "🤍", EmberHeart = "🧡",
 }
@@ -107,7 +107,7 @@ function HUD.Init(state)
 	---------------------------------------------------------------- ซ้ายบน: แถบค่า
 	-- การ์ดกระจกมุมซ้ายบน: หัวการ์ด = คลาส · 3 แถว เลือด / หิว / สตามิน่า (ไอคอนช่องเหลี่ยมมน + แถบยาวเท่ากัน ตัวเลขชิดขวา)
 	local stats = UIKit.Frame(gui, { Size = UDim2.fromOffset(310, 160), Position = UDim2.fromOffset(16, 74), BackgroundTransparency = 1 })
-	UIKit.AutoScale(stats, { maxW = 0.3, maxH = 0.45 })
+	UIKit.AutoScale(stats, { maxW = 0.3, maxH = 0.45, phoneMul = 0.88 })
 	local card = UIKit.Frame(stats, { Size = UDim2.fromOffset(294, 150), BackgroundColor3 = Color3.fromRGB(16, 14, 26), BackgroundTransparency = 0.22 })
 	UIKit.Corner(card, 12)
 	local cs = UIKit.Stroke(card, C.Gold, 1, 0.2)
@@ -166,7 +166,7 @@ function HUD.Init(state)
 	HUD.AirBar.Holder.Visible = false
 
 	---------------------------------------------------------------- กลางบน: คืน
-	local top = UIKit.Frame(gui, { Size = UDim2.fromOffset(440, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), BackgroundTransparency = 1 })
+	local top = UIKit.Frame(gui, { Name = "TopBar", Size = UDim2.fromOffset(440, 84), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), BackgroundTransparency = 1 }) -- GuideUI วางการ์ดภารกิจใต้กรอบนี้
 	-- กว้างจริง = เข็มทิศ 520 · มือถือบีบแคบลงไม่ให้ชนการ์ดซ้าย/ขวา
 	local topOpts = { w = 520, h = 120, maxW = 0.44, phoneMaxW = 0.36, maxH = 0.3 }
 	UIKit.AutoScale(top, topOpts) -- เข็มทิศ + แถบเลือดบอสอยู่ในกรอบนี้ (ย่อ/ขยายไปด้วยกัน)
@@ -215,7 +215,7 @@ function HUD.Init(state)
 	---------------------------------------------------------------- ขวาบน: กองไฟ / วิญญาณ / Ruby
 	-- ใต้แถวปุ่มบนสุด (ปุ่มกระเป๋ามุมขวาบนอยู่แถวเดียวกับเมนู Roblox) -> ไม่ซ้อนกัน
 	local right = UIKit.Card(gui, { Size = UDim2.fromOffset(270, 116), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -16, 0, 12), BackgroundTransparency = 0.12 })
-	UIKit.AutoScale(right, { w = 330, h = 170, maxW = 0.32, maxH = 0.45 }) -- รวมปุ่มกลมทางซ้ายการ์ด (ตั้งค่า/แผนที่/ปักหมุด)
+	UIKit.AutoScale(right, { w = 330, h = 170, maxW = 0.32, maxH = 0.45, phoneMul = 0.88 }) -- รวมปุ่มกลมทางซ้ายการ์ด (ตั้งค่า/แผนที่/ปักหมุด)
 	HUD.RightCard = right
 	-- วงแหวนเชื้อเพลิงรอบไอคอนกองไฟ (ขีดเรียงเป็นวง: เต็ม = เขียว · ครึ่ง = เหลือง · ใกล้หมด = แดงกะพริบ)
 	local ring = UIKit.Frame(right, { Name = "FuelRing", Size = UDim2.fromOffset(70, 70), Position = UDim2.fromOffset(6, 4), BackgroundTransparency = 1, ZIndex = 3 })
@@ -267,7 +267,7 @@ function HUD.Init(state)
 			topOpts.w, topOpts.maxW, topOpts.phoneMaxW = cw, half * 2 / vp.X, nil
 			top.Position = UDim2.new(0, cx, 0, 10)
 		else
-			topOpts.w, topOpts.maxW, topOpts.phoneMaxW = 520, 0.44, 0.6
+			topOpts.w, topOpts.maxW, topOpts.phoneMaxW = 520, 0.44, 0.4 -- (มือถือในล็อบบี้: ชื่อแคมป์เดิมกว้าง 60% จอ ใหญ่บังฉาก)
 			top.Position = UDim2.new(0.5, 0, 0, 10)
 		end
 		UIKit.AutoScale(top, topOpts)
@@ -530,7 +530,7 @@ function HUD.Init(state)
 		if add > 0 and player:GetAttribute("InRun") and state:GetAttribute("BonusSource") ~= "Pending" then
 			HUD.HoldNight = state:GetAttribute("BonusFrom") or HUD.ShownNight -- ค้างเลขเดิมไว้จนเอฟเฟกต์บินถึง
 			HUD.HoldTotal = HUD.ShownTotal
-			HUD.BonusFly(add, state:GetAttribute("BonusSource"))
+			HUD.BonusFly(now, state:GetAttribute("BonusSource")) -- โชว์ตัวคูณรวมใหม่ (x2 x4 x7 x11) ไม่ใช่ส่วนที่เพิ่ม (เดิมขึ้น x1 ตอนบวก +1)
 		elseif add > 0 and player:GetAttribute("InRun") then
 			-- เช้า: วันที่ได้ตอนกลางคืนถูกนับเข้าเลขวันแล้ว -> เลขวันเด้ง (ไม่มีตัวเลขบินซ้ำ)
 			HUD.NightPop.Scale = 1.4
@@ -812,7 +812,7 @@ function HUD.Update()
 			HUD.BossBar.Set(frac)
 		end
 		HUD.BossFrame.Visible = true
-		HUD.BossName.Text = Animals.Data[boss.Name].Name
+		HUD.BossName.Text = boss:GetAttribute("DisplayName") or Animals.Data[boss.Name].Name
 	else
 		HUD.BossTarget = nil
 		HUD.BossFrame.Visible = false

@@ -80,8 +80,8 @@
 102	4 Spirit Pup ang nakakulong sa mga dambana. Iligtas silang lahat para sa tunay na ending
 103	40 Kahoy, 20 Bato, 2 Pader na Kahoy
 104	8 Uling, Sulo, Parol
-106	99 GABI, NAPAGTAGUMPAYAN
-107	99 gabi... at higit pa
+106	109 GABI, NAPAGTAGUMPAYAN
+107	109 gabi... at higit pa
 110	<font color="#FFE066" size="40">Balita sa Kampo</font>\n\nMakaligtas sa mahahalagang gabi (bawat 5-25 gabi)\n= Kumita ng Ruby ♦️\n\nIligtas ang Spirit Pup = ♦️15\n<font color="#8CFF8C">Libreng Ruby sa berdeng kaldero araw-araw!</font>
 111	Bumagsak ang %s meteor · Minahin ang crystal core nito
 112	Isang kaibigan
@@ -172,7 +172,7 @@
 209	Boss
 210	Nasa gitna ng bawat elemental zone ang lungga ng boss — maghanda bago pumasok
 211	Buhay pa ang boss · Umaga sa loob ng %s
-212	Umaatake ang mga boss sa gabi 25 · 50 · 75 · 99 — iwasan ang mga babalang bilog sa lupa!
+212	Umaatake ang mga boss sa gabi 25 · 50 · 75 · 109 — iwasan ang mga babalang bilog sa lupa!
 213	Malaking Bato
 215	Pana
 216	Dalhin ang
@@ -227,7 +227,7 @@
 273	Kulay
 275	Halika rito
 276	Malapit na
-277	Talunin ang 99 Gabi
+277	Talunin ang 109 Gabi
 278	Gumagana lang ang Continue sa na-publish na laro — magsisimula ng bagong run
 279	Ituloy · Gabi
 280	Itinutuloy ang naka-save na run mula Gabi
@@ -846,10 +846,10 @@
 976	Survival Instinct
 977	Makaligtas ng %d gabi
 978	Makaligtas ng %d gabi kasama ang kaibigan
-979	Makaligtas ng 99 gabi
-980	Makaligtas ng 99 gabi = panalo! Pero puwedeng maglaro nang walang katapusan para umakyat sa leaderboard
-981	Makaligtas ng 99 gabi = panalo! Ituloy ang laro para umakyat sa leaderboard
-982	Makaligtas ng 99 gabi sa kagubatan ng Lupa, Tubig, Yelo at Apoy
+979	Makaligtas ng 109 gabi
+980	Makaligtas ng 109 gabi = panalo! Pero puwedeng maglaro nang walang katapusan para umakyat sa leaderboard
+981	Makaligtas ng 109 gabi = panalo! Ituloy ang laro para umakyat sa leaderboard
+982	Makaligtas ng 109 gabi sa kagubatan ng Lupa, Tubig, Yelo at Apoy
 983	Makaligtas ng gabi
 984	Makaligtas hanggang Gabi 10
 985	Makaligtas hanggang Gabi 25
@@ -1031,8 +1031,8 @@
 1182	Nabili mo na ang kit na ito (makukuha mo pag-alis)
 1183	Mayroon ka nang
 1184	Mayroon ka nang %s class — %d Ruby ang natanggap mo sa halip
-1185	Natalo mo ang 99 Gabi sa Kagubatan!
-1186	Natalo mo ang 99 gabi — ang tunay na ending
+1185	Natalo mo ang 109 Gabi sa Kagubatan!
+1186	Natalo mo ang 109 gabi — ang tunay na ending
 1187	Namatay ka sa gabi %d — panoorin ang mga kakampi mo, o bumalik sa lobby
 1188	Namatay ka... walang respawn sa run na ito
 1189	Namatay ka... walang respawn sa run na ito · %d kakampi pa ang buhay
@@ -1060,7 +1060,7 @@
 1217	bawat laro (buong server)
 1218	bawat player
 1219	ang team
-1220	~ MAKALIGTAS NG 99 GABI ~
+1220	~ MAKALIGTAS NG 109 GABI ~
 1221	—  Aalis ang team kapag puno na, o kapag ubos na ang oras  —
 1222	— Elemental Boss —
 1223	… (huwag gumalaw)
@@ -1416,9 +1416,9 @@
 1651	Binuksan ni %s ang botohan sa portal · Kung papayag ang karamihan, tatapusin ang laro sa isang eksena at babalik lahat sa lobby
 1652	PORTAL PAUWI
 1653	Bumukas sa gilid ng kampo — bumoto roon para umalis, o magpatuloy
-1654	Tapos na ang ika-99 na gabi — bumukas ang daan palabas ng gubat
+1654	Tapos na ang ika-109 na gabi — bumukas ang daan palabas ng gubat
 1655	Magtipon sa portal at bumoto — umalis nang sabay, o manatili at magpatuloy
-1656	Lumipas na ang ika-99 na gabi...
+1656	Lumipas na ang ika-109 na gabi...
 1657	Sa unang pagkakataon, tahimik ang gubat
 1658	Ang siga na nagligtas sa iyo ay nagliliyab sa huling pagkakataon
 1659	Gabi-gabi, pinigilan nito ang dilim
@@ -1494,3 +1494,574 @@
 1820	Loy Krathong
 1906	Talunin muna lahat ng bantay ng tribo! (%d pa)
 1907	Talunin muna lahat ng bantay ng tribo!
+1950	Ina-upgrade lahat ng naitayo + mga susunod
+1951	Player
+1952	Damage
+1953	Ginawa
+1954	Auto Sako
+1955	Pindutin ang E sa item at kusang lalabas ang sako mo
+1956	🐺 Ngayong gabi lulusob ang mga hayop sa kampo — maghanda!
+1957	💀 Ngayong gabi lulusob ang Skull Tribe sa kampo — maghanda!
+1958	🩸 Ngayong gabi ay Blood Moon — aatake ang mga baliw na halimaw!
+1959	👑 Ngayong gabi darating ang boss — maghanda!
+1960	Lusob ng hayop sa loob ng %d gabi
+1961	Lusob ng Skull Tribe sa loob ng %d gabi
+1962	Blood Moon sa loob ng %d gabi
+1963	Dumating na ang wave %d ng Skull Tribe
+1964	Dumating na ang wave %d ng Blood Moon
+1965	Ngayong gabi: Lusob ng Hayop!
+1966	Ngayong gabi: Lusob ng Skull Tribe!
+1967	Ngayong gabi: Blood Moon!
+1968	Ngayong gabi: Gabi ng Boss!
+1969	Paparating ang mga hayop — bumalik sa siga!
+1970	Paparating ang Skull Tribe — bumalik sa siga!
+1971	Sumikat na ang Blood Moon — bumalik sa siga!
+1972	Paparating ang boss — bumalik sa siga!
+2110	ANG MAHIWAGANG PORTAL
+2109	Mabuhay nang 109 Gabi
+2006	Isang grupo ng mga imbentor ang gumawa ng portal para makapaglakbay pabalik sa nakaraan. Pero palpak ang pagsubok: napunit ang portal at hinigop ang lahat papunta sa isang sinaunang mundo na wala pang nakakakita.
+2131	Paggising nila, na-stranded sila sa isang mahiwagang lupain ng mga sinaunang gubat, mababangis na hayop at mapanganib na nilalang na nagtatago sa dilim, lalo na ang mga lobo at anino-soro na nangangaso sa gabi. Magtulungan sa paggawa ng kampo, pag-ipon ng resources, paghahanap ng pagkain, paggawa ng armas at pagtatayo ng depensa para mabuhay.
+2132	Habang nag-e-explore, matutuklasan mo ang 4 na mahiwagang hayop na hinuli ng mababangis na halimaw at ng isang kakaibang tribo, at ikinulong sa iba't ibang sulok ng sinaunang mundo. Maglakbay sa 4 na biome: ang Sinaunang Gubat, ang Nakalimutang Disyerto, ang Nagyeyelong Kaharian at ang Lupain ng Bulkan. Puno ang bawat isa ng sinaunang templo at dambana na may mga palaisipan, kayamanan at sikreto ng portal, binabantayan ng mga halimaw at boss na kailangan mong talunin para mabuksan ang daan at mapalaya ang mga nahuling hayop.
+2021	Pero hindi kailanman madali ang paglalakbay. Tuwing gabi, nangangaso at sumasalakay sa kampo mo ang mga kawan ng mababangis na hayop, habang tinatambangan ka ng mahiwagang tribo, naglalagay ng bitag, nagnanakaw ng resources at ginugulo ang kampo. Maging handa sa lahat tuwing gabi: ipagtanggol ang kampo, labanan ang tribo at harapin ang mga halimaw na palakas nang palakas.
+2143	Ang pinakalayunin mo: mabuhay nang 109 na gabi at iuwi ang 4 na hayop. Tapusin ang mga pagsubok ng 4 na biome, talunin ang mga boss at tipunin ang mga piraso ng enerhiya, at muling magbubukas ang portal na nagdala sa iyo rito. Ipagtanggol ito sa huling panganib, saka ihatid nang ligtas ang 4 na hayop pabalik sa kasalukuyan.
+2005	109 gabi ng pakikipagsapalaran para mabuhay, puno ng panganib, misteryo at pagkakaibigan. Bubukas lang ang portal para sa matatapang na nagkakaisa!
+1457	Fire staff ng Elementalist. Naglulunsad ng sumasabog na fireball sa kalaban bawat tama · Hindi pang-putol ng puno o pang-mina ng bato
+1458	⚔ Talunin muna ang 3 wave ng tagabantay
+1459	⚔ Nagising ang mga tagabantay ng %s Santuwaryo! Wave 1/%d — %d tagabantay
+1460	⚔ Wave %d/%d — %d tagabantay!
+1461	✔ Tapos na ang wave %d/%d! Susunod na wave (%d tagabantay) sa loob ng %d segundo
+1462	✨ Talo na ang lahat ng tagabantay! Tandaan ang pagkakasunod ng kislap ng mga rune pillar, saka gisingin sila sa ganoong ayos
+1497	ANG MOONFANG
+1504	isang Santuwaryo
+1505	isang Dambana
+1506	idinagdag sa araw na ito
+1507	idinagdag sa susunod na araw
+1511	⏳ Pumasok si %s sa %s — +%d minuto %s
+1517	🫧 Nalulunod!
+1520	Asul na Royal Elephant
+1530	Royal Bed
+1531	Royal Bed (+1 Araw)
+1576	Bilhin
+1578	Game Pass · isang beses na bili
+1579	Huwag na
+1580	Pagmamay-ari · Gabi
+1584	Bumagsak ang team sa Gabi %d
+1585	Bumagsak ang buong team
+1587	Sa I-save ang Run, nase-save ang run mo tuwing bukang-liwayway. Sa susunod na bumagsak ang buong team, ituloy mula sa huling na-save na gabi sa halip na magsimula ulit sa Gabi 1. Mabibili rin anumang oras sa Shop.
+1588	Nase-save ang run mo tuwing bukang-liwayway at kapag umalis ka. Kapag bumagsak ang buong team, ituloy mula sa huling na-save na gabi gamit ang Continue button sa start pad.
+1602	I-salvage ang hawak na armas (ibalik ang materyales)
+1603	Humawak ng armas para i-salvage ito (ibinabalik ang crafting materials nito)
+1604	🔧 Na-salvage ang armas — napunta ang materyales sa imbakan ng kampo
+1606	⏳ Lumalaban sa %s — liwanag ng araw +%d minuto
+1607	isang lungga ng boss
+1608	🔥 I-upgrade ang siga sa Lv.%d para palayain ang pup na ito
+1609	Kailangan ng Siga Lv.%d
+1610	Humina ang selyo ng %s Dambana · kailangan ng Siga Lv.%d para palayain ang pup
+1611	Kumokonekta ulit sa kampo...
+1613	Tapos na ang %s Santuwaryo · makakapasok ka pa, pero hindi na ito magre-reset sa run na ito
+1709	+1 minutong liwanag sa unang pagpasok
+1710	📦 Puno na ang storage box na ito
+1711	🎒 Puno na ang sako
+1712	🎒 Kailangan mo ng sako para magdala ng items
+1713	Kailangan mo ng sako para magdala ng items
+1714	Pintong Kahoy
+1715	Storage Box
+1716	Malaking Storage Box
+1717	📦 Storage Box
+1718	📦 Nasa kahon
+1719	🎒 Sako mo
+1720	⬆ Kunin lahat
+1721	⬇ Itago lahat
+1722	Kunin
+1723	📦 %s  %d/%d
+1724	Pader na kahoy na may pintong nabubuksan at naisasara · Kumokonekta sa pader · Kayang sirain ng hayop
+1725	Kahong kahoy na nag-iimbak ng 20 items mula sa sako mo
+1726	Malaking kahong kahoy na nag-iimbak ng 40 items mula sa sako mo
+1727	Pader na may pinto · Buksan/isara
+1728	Nag-iimbak ng 20 items
+1729	Nag-iimbak ng 40 items
+1730	Ilagay
+1733	📍 Saan makikita
+1734	🪓 Pumutol ng puno
+1735	🪓 Sunog na puno sa lupain ng Apoy (bonus)
+1736	⛏ Magmina ng bato
+1737	⛏ Batong uling (bonus)
+1738	⛏ Magmina ng iron ore (kumikinang)
+1739	⛏ Magmina ng batong uling
+1740	🪓 Pumutol ng sunog na puno (lupain ng Apoy)
+1741	🫐 Mamitas sa berry bush
+1742	🌱 Itanim sa Taniman ng Berry
+1743	🫐 Berry bush (bonus)
+1744	💎 Basagin ang berdeng kristal (lupain ng Lupa)
+1745	💎 Basagin ang asul na kristal (lupain ng Tubig)
+1746	💎 Basagin ang puting kristal (lupain ng Yelo)
+1747	💎 Basagin ang pulang kristal (lupain ng Apoy)
+1748	☄ Meteor ng Lupa
+1749	☄ Meteor ng Tubig
+1750	☄ Meteor ng Yelo
+1751	☄ Meteor ng Apoy
+1752	🏛 Gantimpala ng Santuwaryo ng Lupa
+1753	🏛 Gantimpala ng Santuwaryo ng Tubig
+1754	🏛 Gantimpala ng Santuwaryo ng Yelo
+1755	🏛 Gantimpala ng Santuwaryo ng Apoy
+1756	🏛 Gantimpala ng Santuwaryo ng Lupa (minsan)
+1757	🏛 Gantimpala ng Santuwaryo ng Tubig (minsan)
+1758	🏛 Gantimpala ng Santuwaryo ng Yelo (minsan)
+1759	🏛 Gantimpala ng Santuwaryo ng Apoy (minsan)
+1760	🍲 Stew Pot: 2 karne + 2 berry
+1761	🍲 Stew Pot: 5 berry + 1 kahoy
+1762	🐾 Manghuli: %s
+1764	👑 Boss: %s
+1765	🔥 Lutuin ang %s sa siga
+1766	🔨 I-craft sa bench Lv.%d
+1767	📦 Bawat chest (1 bawat isa)
+1768	📦 Mga chest: %s
+1769	Berdeng Chest
+1770	Lilang Chest
+1771	Gintong Chest
+1772	🗝 Sinaunang chest (bawat lupain)
+1773	🗝 Sinaunang chest: %s
+1774	🪂 Airdrop crate
+1775	🧳 Naglalakbay na mangangalakal
+1776	🛒 Kit sa shop ng lobby
+1777	🎒 Panimulang item ng ilang class
+1778	🎒 Lahat ay nagsisimula nang may isa
+1779	🎒 Lahat ay nagsisimula nang may isa (kung walang palakol ang class)
+1780	ANG EKSPERIMENTO
+1781	Isang grupo ng batang manlalakbay ang gumawa ng makinang kayang maglakbay sa panahon.
+1782	MAY NAGKAMALI
+1783	Pero pumalpak ang unang pagsubok — hinila sila ng portal sa kailaliman ng sinaunang nakaraan!
+1784	ISANG LIGAW AT SINAUNANG LUPAIN
+1785	Nagising sila sa isang ligaw at sinaunang gubat. Wala na ang portal — at gumagabi na.
+1786	Pagdilim, ang Moonfang — isang anino-soro — ay nangangaso ng sinumang nasa labas ng liwanag ng apoy.
+1787	ANG MGA SPIRIT PUP
+1788	Naligaw rin dito ang mga spirit pup ng apat na lupain. Iligtas silang lahat at iuwi kasama mo.
+1789	ANG APAT NA LUPAIN
+1790	Harapin ang Lupa, Tubig, Yelo at Apoy — tapusin ang mga dambana at santuwaryo, at talunin ang boss ng bawat lupain.
+1791	109 GABI
+1792	Mabuhay nang 109 gabi hanggang magbukas muli ang portal — at iuwi ang lahat!
+1793	109 GABI SA KAGUBATAN
+1794	Laktawan ⏭
+1795	Simulan ▶
+1796	🎬 Kuwento
+1798	Mabuhay nang 109 gabi hanggang magbukas ang portal pauwi
+1821	Papunta sa nakaraan
+1823	Mag-ipon ng resources
+1825	Gumawa ng matibay na kampo
+1827	Mabuhay bawat gabi
+1836	Simulan ang adventure! ▶
+1837	Mag-ingat sa mahiwagang tribo
+1838	Galugarin ang 4 na biome
+1839	Iligtas ang 4 na hayop
+1840	Mabuhay nang 109 gabi at umuwi
+1849	📖 Gabay sa Survival
+1850	Dapat nasa festival shop ka
+1851	🌸 Kulang ang krathong
+1852	🌸 Tapos na ang palitan!
+1853	🌸 Festival Shop
+1854	Festival Shop
+1855	🌸 Ipagpalit ang krathong dito
+1856	Ipagpalit ang krathong ng regalo sa festival shop
+1857	Lahat ng %d: +%d bonus na krathong
+1858	"Krathong kapalit ng regalo sa festival, iha! Matatapos ang festival ngayong gabi"
+1860	Nakuha mo ang bawat krathong · +%d bonus na krathong para sa festival shop
+1861	Sibat-mandirigma ng Skull Tribe
+1862	Mamamana ng Skull Tribe
+1863	Kalasag-mandirigma ng Skull Tribe
+1865	Skull Stone ng Lupa
+1866	Skull Stone ng Tubig
+1867	Skull Stone ng Yelo
+1876	Kailangan mo ang %s — buksan ang chest ng pinuno sa nayon ng tribong %s
+1877	Inilagay ni %s ang %s (%d/%d)
+1878	🔥 Nabasag ang selyo — bukas na ang gate ng Skull Stronghold!
+1879	Kayamanan ng Pinuno
+1880	Chest ng Pinuno
+1882	Nakakita ka ng Skull Stone! Dalhin ang lahat ng 3 sa gate ng Fire stronghold
+1884	SALAKAY NG HAYOP!
+1885	BLOOD MOON!
+1886	SALAKAY NG TRIBO!
+1887	GABI NG BOSS!
+1888	Sinasalakay ng mga hayop ang kampo
+1889	Sinasalakay ng nagwawalang halimaw ang kampo
+1890	Sinasalakay ng Skull Tribe ang kampo
+1891	🐺 SALAKAY NG HAYOP
+1892	🔴 BLOOD MOON
+1893	💀 SALAKAY NG TRIBO
+1894	👹 GABI NG BOSS
+1895	Napigilan ang salakay!
+1896	%d na lang
+1897	⛺ Kumikinang na altar sa gitna ng nayon ng tribong Lupa
+1899	Sa kumikinang na altar sa gitna ng nayon ng tribong Lupa · Dalhin ang 3 Skull Stone sa gate ng Fire stronghold
+1900	⛺ Kumikinang na altar sa gitna ng nayon ng tribong Tubig
+1902	Sa kumikinang na altar sa gitna ng nayon ng tribong Tubig · Dalhin ang 3 Skull Stone sa gate ng Fire stronghold
+1903	⛺ Kumikinang na altar sa gitna ng nayon ng tribong Yelo
+1905	Sa kumikinang na altar sa gitna ng nayon ng tribong Yelo · Dalhin ang 3 Skull Stone sa gate ng Fire stronghold
+1908	Sibat ng Skull Tribe
+1909	Pana ng Skull Tribe
+1910	Kalasag ng Skull Tribe
+1911	Maskara ng Skull Tribe
+1912	Pandigmang sibat ng skull tribe · Malayong abot at sinusunog ang kalaban
+1913	Butong pana ng skull tribe · Malayong saklaw, tumatagos ang palaso sa 2 kalaban
+1914	Kalasag ng skull tribe · Pang-block lang (hindi makaatake) · 50% bawas sa damage habang hawak
+1915	Pandigmang maskara ng skull tribe · Isinusuot sa ulo (sa ibabaw ng armor) · Max HP +30
+1916	📦 Chest ng skull tribe · Nayon ng tribong Lupa/Tubig/Yelo
+1917	👑 Chest ng pinuno ng skull · tuktok ng Fire stronghold
+1918	🛡 %d%% bawas sa damage habang hawak
+1919	Chest ng Skull Chief
+1920	Chest ng Skull Tribe
+1921	Chest ng Tribo
+1927	Pumasok sa Dungeon
+1929	Kayamanan ng Tagabantay
+1935	Nagbukas ang gate ng dungeon sa ilalim nito — naghihintay ang Floor 1: halimaw, kristal at kayamanan
+1936	Sky Crystal
+1938	Crystal Guardian
+1939	🏰 Bumaba ang Sky Citadel sa kagubatan ng Lupa — nagbukas ang gate ng dungeon sa ilalim nito!
+1940	🏰 Bumagsak ang Crystal Guardian — bukas na ang kayamanan nito!
+1941	🏰 Nakuha ang Kayamanan ng Tagabantay! Napupuno ulit kapag bumalik ang Guardian
+1942	Sky Citadel · Floor 1
+1943	Sky Citadel
+1944	SKY CITADEL · FLOOR 1
+1945	ANG SKY CITADEL
+1946	Bumaba ang isang lumulutang na citadel sa kagubatan ng Lupa — nagbukas ang gate ng dungeon sa ilalim nito
+1947	Nabibiyak ang langit sa itaas ng kagubatan ng Lupa...
+1948	Bumababa mula sa langit ang isang lumulutang na citadel
+1949	Kayamanan ng Sky Citadel
+1973	  (busy)
+1974	  ·  hinihintay ang host na pumasok sa mundo
+1975	 (host) ay umalis sa mundo
+1976	 -> respawn
+1978	 ay nagsara ng room
+1979	 ay busy ngayon
+1980	 ay sumali sa world room mo
+1981	 ay umalis sa world room mo
+1982	 ay binuhay ang buong team!
+1983	 ay binuhay ka!
+1985	 · +%d pa
+1986	 · Gabi
+1987	 · buong run
+1988	 · buong team, buong run
+1989	 — hintayin ang host na pumasok sa mundo
+1992	%d %s → Kampo
+1993	%d / %d player
+1995	Hindi makasali si %s — ang pinakamagandang gabi niya (%d) ay wala sa ±%d ng sa iyo (%d)
+1996	Nabawi ni %s ang buong HP — umalis ka sa arena
+2001	(blangko = kahit sino ay puwedeng sumali)
+2002	+ Gumawa ng Mundo
+2003	+ Gumawa ng Mundo
+2007	Ganap na Blizzard!
+2008	Abyssal Charge!
+2009	Isa pa!
+2010	Max level na
+2011	Alinman sa mga ito
+2012	Avalanche Leap!
+2014	NAKAKUHA NG BUFF
+2015	Bumalik sa Lobby
+2018	Sira
+2020	Martilyo ng tagabuo. Hawakan at i-click ang isang gusali para ilipat o tanggalin ito (buong makukuha)
+2024	Sinusuri...
+2027	Isara ang Room
+2028	Karaniwan
+2031	Hindi makasali
+2032	Hindi ma-load ang save data mo ngayon — sumali ulit maya-maya. Ligtas ang progress mo.
+2033	Gumawa ng Mundo
+2034	Gumawa ng Bagong Mundo
+2035	Malapit nang magkaroon ng paggawa ng mundo
+2036	Elite
+2038	Nakatayo na ang lahat — nakakuha ka na lang ng 1 Revive Ticket
+2039	Maghanap ng bagong code sa page ng laro at sa group ng laro
+2041	Libre (dev)
+2042	Libre (test)
+2045	Kunin ang Season Pass, saka abutin ang premium tier %d
+2046	Glacial Lances!
+2047	Glacier Quake!
+2050	Host %s  ·  %s  ·  %s
+2051	Host %s (best %d)  ·  %s  ·  %d/%d player
+2052	Hydro Missiles!
+2053	Inferno Sweep!
+2054	Mag-imbita ng player sa server na ito
+2055	Na-imbita ✓
+2057	Umalis sa Room
+2060	Maelstrom!
+2061	Magma Quake!
+2063	Max %d mundo
+2064	Meteor Storm!
+2068	Mga Mundo Ko
+2069	Kailangan ng Gabi %d-%d
+2070	Bagong mundo
+2071	Wala pang ibang tao sa server na ito
+2072	Walang bukas na world room ngayon
+2073	Wala pang mundo — pindutin ang + Gumawa ng Mundo
+2074	Kulang ang materyales:
+2075	Buksan ang Room
+2076	Bukas sa lahat
+2079	Kinuha ang %s — bumalik na sa hotbar mo
+2085	Abutin ang Pass Lv.
+2086	Tanggalin = kunin nang buo (balik sa hotbar mo)
+2087	Tinanggal ang %s (nagamit na ang day bonus nito kaya hindi na ibinabalik)
+2088	Itinigil na — nakakuha ang mga may-ari ng 1 libreng mundo (menu ng Mundo)
+2090	Buhayin Lahat (%d)  %s %d
+2091	Buhayin Ako
+2092	Buhayin Ako (Ticket %d)
+2093	Binuhay ang buong team (%d)!
+2094	Gantimpala sa Season Pass premium tier %d — kunin sa Mga Quest
+2097	Ring of Inferno!
+2098	Rolling Avalanche!
+2099	Season Pass Lv.
+2100	Season Pass tier
+2103	Skill: magpatawag ng 5 paniki (200 HP) na umaatake sa halimaw (kalahating damage sa boss) · Tumatagal ng 80s · Cooldown 120s · Kapag ginamit ulit, papalitan ang lumang kawan
+2104	May nakakuha na ng Skull Stone na ito
+2105	Mga Spirit Pup sa kampo
+2107	Kayamanan ng Stronghold
+2108	Sigurado?
+2111	Tectonic Slam!
+2112	Teleporter
+2114	Puno na ang world room na iyan
+2115	Wala na ang world room na iyan
+2116	Ang host
+2117	Inalis ka ng host sa world room
+2118	Na-save ang mundo. Babalik sa lobby sa loob ng %d...
+2120	Matibay
+2122	Triple Earth Rift!
+2123	Triple Tidal Wave!
+2124	Tsunami Slam!
+2126	Gamitin ang alinman:
+2128	Hinihintay ang team (%d/%d)
+2134	Workbench
+2136	Pangalan ng mundo
+2137	Mga mundo sa server na ito
+2138	Hanggang %d mundo lang ang puwede — magbura muna ng isa
+2139	Room Mo
+2140	Ang best mo ay Gabi %d — ang best ng host na ito ay Gabi %d. Puwede ka lang sumali sa host na nasa ±%d gabi (Gabi %d-%d)
+2141	Best mo: Gabi %d · puwede kang sumali sa host na ang best ay nasa ±%d gabi
+2142	Puno na ang room mo
+2144	Nase-save ang mundo mo tuwing bukang-liwayway hanggang bumagsak ang buong team. Makakapasok sa room mo ang mga kaibigang may password (o imbitasyon mo).
+2148	hal. Lungga ng Lobo
+2149	bagong mundo
+2150	… (bumabagal ang lakad mo)
+2151	▶ Pumasok sa Mundo
+2152	▶ Pumasok sa Mundo (
+2156	✔ Tama ang password — sumasali...
+2159	⬆ Na-upgrade ang %s sa Lv.%d!
+2161	🌍 %s  ·  Gabi %d
+2162	🌍 Bukas na ang %s%s — mag-imbita ng kaibigan o hintayin silang sumali
+2163	🌍 Nagawa:
+2164	🌍 Sumali sa
+2165	🌍 Salamat sa pagbili ng I-save ang Run — nakakuha ka ng 1 libreng mundo (pindutin ang + Gumawa ng Mundo)
+2166	🌍 Isinara ng host ang world room
+2167	🌍 Binura ng host ang mundo
+2168	🌍 Wala rito ang host ng mundo — sarado ang mundong ito
+2169	🌍 Umalis ang may-ari ng mundo — naka-save ang mundo nila
+2170	🌍 Nabili ang mundo — pindutin ang + Gumawa para gawin ito
+2171	🌍 Sarado na ang world room
+2172	🌍 Na-save ang mundo · Gabi %d
+2173	🌍 Mga Mundo
+2175	🎟 Kunin ang Season Pass
+2176	🎟 Season
+2177	🎭 Isinuot mo ang:
+2180	🐺 Kinikilabutan ka sa alulong ng Moonfang — bumabagal ka!
+2181	💀 Salakay ng Skull Tribe ·
+2182	💀 Bumagsak ang buong team — talo na ang mundong ito
+2183	💀 Bagsak ang buong team — %ds para bumuhay
+2184	📨 Inimbita ka ni %s sa %s (%s)
+2185	📨 Mag-imbita ng Player
+2186	📨 Inimbita:
+2187	🔒 Sumali
+2188	🔒 Password
+2189	🔒 Password para sa
+2190	🔒 Password:
+2191	🔒 Maling password — hingin sa host
+2192	🔥 Kampo   ⛩ Dambana ng Spirit Pup   💀 Lungga ng Boss   🏛 Sinaunang Santuwaryo   👹 Nayon ng Tribo   ▣ Chest   ☄ Event   ▲ Ikaw   ● Kakampi   (lalabas ang mga lugar kapag naabot ng liwanag ng siga o napuntahan mo) · 📍 I-click ang mapa para maglagay ng marker
+2193	🔥 Sa kampo: gagamitin muna ang items sa sako mo, saka kukuha sa imbakan ng kampo
+2194	🔥 Naitago ang %d items sa imbakan ng kampo
+2195	🗑 Nabura ang mundo
+2196	Walang kahoy sa sako mo
+2197	🎭 Isinuot mo ang %s! Max HP +%d
+2198	Abutin ang Pass Lv.%d
+274	Labanan
+1763	+%d pa
+1797	Ang kuwento namin:\nNasira ang time machine namin at itinapon kami sa sinaunang nakaraan!\n1. Makaligtas sa Moonfang\n2. Iligtas ang 4 na Spirit Pup\n3. Umuwi kapag nagbukas ang portal sa gabi 109
+1841	Pumalpak ang isang eksperimento\nat hinigop ng portal ang lahat\npapunta sa sinaunang mundo
+1842	Pumutol ng puno, magmina ng bato, mag-ipon ng materyales\npara gumawa ng gamit, armas\nat i-upgrade ang kampo mo
+1843	Gumawa ng silungan, pader at depensa\npara maghanda sa mga atake sa gabi
+1844	Ipagtanggol ang kampo mula sa mababangis na hayop\nat sa aninong lobo-soro na walang tigil umatake
+1845	Labanan ang mga atake, maglagay ng bitag\nat pigilan ang tribo\nna humahadlang sa misyon mo
+1846	Galugarin ang 4 na lupain: ang sinaunang gubat,\nang nakalimutang disyerto, ang kaharian ng yelo at ang lupain ng bulkan\nat harapin ang boss ng bawat biome
+1847	Hanapin kung saan nakakulong ang mga nahuling hayop,\ntalunin ang kalaban at palayain sila\npabalik sa kampo — lahat ng 4
+1848	Mabuhay nang 109 gabi,\niligtas ang 4 na hayop\nat buhayin ang portal\npara bumalik sa kasalukuyan!
+1859	Nakuha
+1874	Ilagay ang Bato
+1875	SKULL STRONGHOLD
+2199	Tanggihan
+2200	OK
+2201	Ilagay ang 3 Skull Stone para basagin ang selyo
+2202	(mga chest ng pinuno sa nayon ng tribong Lupa, Tubig at Yelo)
+2203	[Click] Tumama   [Shift] Tumakbo   [C] Gumawa   [E] Pumulot   [Tab] Sako   [M] Mapa
+2204	Ang Mahiwagang Portal
+2205	~ Ang Mahiwagang Portal ~
+2206	TUTORIAL %d/%d
+2207	Pumutol ng puno
+2208	Sundan ang arrow papunta sa puno at tagain ito ng palakol
+2209	Pulutin ang kahoy
+2210	Lumapit sa kahoy sa lupa at pindutin ang E (o i-tap ang card) para ilagay sa sako
+2211	Gatungan ang siga
+2212	Bumalik sa siga at pindutin nang matagal ang E para ihagis ang kahoy. Pinapanatili kang ligtas ng apoy sa gabi
+2213	Gumawa sa bench
+2214	Pumunta sa crafting bench, pindutin ang C (o i-tap ang Craft) at gumawa ng kahit ano
+2215	Makaligtas sa gabi
+2216	Pagsapit ng gabi, manatili malapit sa siga at labanan ang mga halimaw hanggang umaga
+2217	TAPOS ANG TUTORIAL!
+2218	♦️ +5 Ruby — ngayon makaligtas sa lahat ng 109 gabi!
+2219	🌆 Malapit nang gumabi — bumalik sa siga!
+2220	🌙 Gabi na! Lulusubin ng mga halimaw ang kampo — manatili sa liwanag ng apoy at lumaban
+2221	❤️ Mababa ang buhay! Kumain para gumaling, o umatras muna sa laban
+2222	🍖 Nagugutom ka na — kumain ng berries o lutong karne
+2223	🔥 Humihina ang siga — maghagis pa ng kahoy o uling!
+2224	🆘 Bumagsak ang kakampi! Puntahan at buhayin gamit ang bendahe
+2225	💫 Bumagsak ka! Hintayin ang kakampi na bumuhay sa iyo
+2226	🏹 May tribal village sa unahan! Mag-ingat sa mga bitag at ambush
+2227	👹 May boss sa malapit! Mas malakas ito — isama ang team mo
+2228	🎒 Mga gamit mo
+2229	Katawan ng Kakampi
+2230	Isang nasawing kakampi · Ilagay sa sako (o hilahin) at dalhin sa kampo para buhayin
+2231	Kakampi
+2232	Dinala ni %s si %s pabalik sa kampo — nabuhay!
+2233	Naibalik si %s sa kampo — nabuhay!
+2234	🎁 MGA CODE
+2235	I-redeem: Quests ▸ Codes
+2236	Mangalap ng pagkain
+2237	Pumutol ng kahoy
+2238	Magpagaling / bumuhay
+2239	Maglagay ng gusali
+2240	Magbukas ng baul
+2241	🍓 Pagkain
+2242	🪓 Kahoy
+2243	🩹 Lunas
+2244	🔨 Gumawa
+2245	📦 Baul
+2246	Pagkain %d/%d
+2247	Kahoy %d/%d
+2248	Paggaling %d/%d
+2249	Gusali %d/%d
+2250	Baul %d/%d
+2251	Sumali muna sa aming komunidad para makuha ang pang-araw-araw na gantimpala!
+2252	Ngayon, makaligtas sa lahat ng 109 gabi!
+2253	 (ibalik sa kampo para buhayin)
+2254	Itutok sa malapit na tubig para ihagis ang pamingwit
+2257	Pamingwit
+2258	Pamingwit. I-click ang tubig para ihagis, tapos i-click ulit kapag may kumagat na isda para hilahin
+2259	Inihaw na Isda
+2260	Inihaw na isda. Pampawala ng gutom at nagpapagaling nang kaunti
+2265	Hilaw na Isda
+2266	Hilaw na isda. Puwedeng kainin pero bawas HP — ihaw muna sa siga
+2270	Nakatakas ang isda...
+2271	Masyadong maaga — lumangoy palayo ang isda
+2272	Puno na ang sako mo — nahulog ang isda sa paanan mo
+2275	❗ May kumakagat na isda! I-click para hilahin!
+2276	❗ May kumakagat na isda! I-tap para hilahin!
+2277	🎣 Naihagis na! Hintaying kumagat...
+2278	🐟 Luto na ang isda! Ilagay sa sako o pindutin ang R para kainin
+2279	🐟 Nag-iihaw ng isda x%d
+2280	🐟 Nakahuli ka ng %d isda!
+2282	💖 Binubuhay… %d
+2283	🆘 TULONG!
+2284	I-revive na!
+2285	Puntahan at i-revive!
+2286	%d min
+2287	🎒 Kailangan mo ng sako para magdala ng materyales
+2290	2 Kumikinang na Kabute + 1 Buto
+2291	2 Kumikinang na Kabute + 1 Uling
+2292	2 Kumikinang na Kabute + 1 Nilutong Karne
+2293	2 Kumikinang na Kabute + 2 Berry
+2298	Ulan ng Abo
+2299	Asul na Kidlat
+2300	Gumawa ng %s (%s)
+2301	Kaldero ng Gayuma
+2302	Kaldero ng gayuma. Ginagawang gayuma ang Kumikinang na Kabute: Bilis, Paggaling, Paningin sa Gabi, Proteksyon
+2303	Gumagawa ng gayuma mula sa Kumikinang na Kabute
+2304	Maaliwalas na Langit
+2305	May lumalabas na mineral sa bitak · Napipinsala ang pader
+2306	Iwasan ang bumabagsak na batong lava · May Piraso ng Baga sa mga butas
+2307	Iwasan ang pulang bilog
+2308	Iwasan ang alon (asul na bilog)
+2309	Bagyo ng Alikabok
+2310	Buhawi ng Apoy
+2311	Mas mabilis maubos ang apoy · Mas mabilis tumubo ang puno
+2312	Nagyeyelo! Manatili malapit sa apoy o humawak ng sulo
+2313	Sumilong sa bubong o puno
+2314	Kumikinang na Kabute
+2315	Tumutubo ang Kumikinang na Kabute · Nakakahilo kapag sobra
+2316	Kumikinang na kabute mula sa ulan ng spora (biome ng Lupa). Gawing gayuma
+2317	Buhayin mo! · %dm
+2318	Kulay-abong langit sa biome ng Apoy
+2319	Matinding Init
+2320	Mataas na Tubig
+2321	Lumayo sa mga ipuipo ng apoy
+2322	Ambon
+2323	Mababang Tubig
+2324	Mahina ang tanaw · Balisa ang mga hayop ng Lupa
+2325	Mahina ang tanaw · Maghanda ng sulo
+2326	Mas mabilis kumilos
+2327	Gayuma ng Paningin sa Gabi
+2328	Lumalapit sa pampang ang mga orca
+2329	May mga perlas sa dalampasigan
+2330	Bahaghari
+2331	Baul ng Bahaghari
+2332	Bumawi ng 2 HP bawat segundo sa loob ng 30 seg
+2333	Paggaling
+2334	Gayuma ng Paggaling
+2335	Magpahinga sa lilim
+2336	Tumakbo nang 20% na mas mabilis sa loob ng 60 seg
+2337	Bagyo sa Dagat
+2338	Malinaw na makakita sa dilim sa loob ng 90 seg
+2339	Paningin
+2340	Mabagal kontra hangin · Lumilihis ang palaso
+2341	Ulan ng Spora
+2342	Tumatama sa parehong lugar · Bumabagsak doon ang Balahibong Yelo
+2343	Malakas na Hangin
+2344	Hinihigop ang mga hayop · Bumabagsak ang loot mula sa langit
+2345	Bilis
+2346	Gayuma ng Bilis
+2347	Bawas 20% ang tinatanggap na pinsala sa loob ng 60 seg
+2348	Makapal na Ulap
+2349	Proteksyon
+2350	Gayuma ng Proteksyon
+2351	☀️ Maaliwalas ngayon: medyo mas mabilis kang kumilos
+2352	⚗️ Nagawa: 
+2353	⚡ Asul na kidlat ang tumatama sa parehong lugar sa biome ng Yelo · Bumabagsak doon ang Balahibong Yelo
+2354	⚡ May bagyong may kidlat ngayon: ingat sa pulang bilog, umaakit ng kidlat ang armas na metal
+2355	❄️ Bagyo ng niyebe sa biome ng Yelo! Manatili malapit sa apoy o humawak ng sulo
+2356	❤️ Gayuma ng Paggaling: +2 HP bawat segundo sa loob ng 30 seg
+2357	🌈 Nahanap ni %s ang kayamanan ng bahaghari!
+2358	🌈 May bahaghari! May baul ng kayamanan sa dulo nito, mapupunta sa unang darating
+2359	🌊 Mataas na tubig sa biome ng Tubig! Lumalapit sa pampang ang mga orca
+2360	🌊 Mababang tubig sa biome ng Tubig! May mga perlas sa dalampasigan
+2361	🌊 Bagyo sa dagat sa biome ng Tubig! Tinutulak ka ng alon
+2362	🌋 Umuulan ng abo sa biome ng Apoy
+2363	🌋 Pumuputok ang bulkan! Umuulan ng batong lava sa biome ng Apoy · May Piraso ng Baga sa mga butas
+2364	🌧️ Umaambon ngayon: mas mabilis maubos ang apoy, mas mabilis tumubo ang puno
+2365	🌪️ May buhawi sa biome ng Yelo! Hinihigop ang mga hayop at hinuhulog ang loot nila
+2366	🌫️ Makapal ang ulap ngayon: maghanda ng sulo, palihim na lumalapit ang mga hayop
+2367	🍄 Ulan ng spora sa biome ng Lupa! Tumutubo ang Kumikinang na Kabute
+2368	👁 Gayuma ng Paningin sa Gabi: makakita sa dilim sa loob ng 90 seg
+2369	💨 Malakas ang hangin ngayon: mabagal kontra, mabilis kasabay, lumilihis ang palaso
+2370	💨 Gayuma ng Bilis: tumakbo nang 20% na mas mabilis sa loob ng 60 seg
+2371	🔥 Mga buhawi ng apoy sa biome ng Apoy! Lumayo ka
+2372	🔥 Matinding init ngayon: mas mabilis magutom at mapagod, magpahinga sa lilim
+2373	🛡 Gayuma ng Proteksyon: bawas 20% ang pinsala sa loob ng 60 seg
+2374	🟫 Bagyo ng alikabok sa biome ng Lupa! Balisa ang mga hayop ng Lupa
+2375	🧊 May yelo ngayon: sumilong sa bubong o puno
+2376	🪨 Lindol sa biome ng Lupa! May lumalabas na mineral sa bitak
+2383	Lindol
+2384	Pagputok
+2387	Bagyo ng Yelo
+2389	Nakasilong
+2393	Bagyong may Kidlat
+2394	Buhawi
+2395	Bulkan
+2396	Mainit malapit sa apoy
+2398	Kailangan ng 
+2399	Gumawa ng Potion
+2400	Gumawa
+2401	Mga Sangkap:
+2402	Kulang ang sangkap
+2403	Tumutubo ang Glow Shroom sa Earth biome tuwing spore rain. Inumin ang potion mula sa sako para sa epekto nito

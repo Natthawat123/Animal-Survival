@@ -24,12 +24,14 @@ Remotes.Events = {
 	"SkipClassLevel", -- (classId) จ่าย Ruby ข้ามเลเวล
 	"ClaimDaily", -- () หม้อรางวัลประจำวัน
 	"Trade", -- (offerId) พ่อค้าเร่
+	"Brew", -- s->c ("Open", potPos) เปิดหน้าต่างปรุงยา · c->s ("Brew", potionId) ปรุงยา 1 ขวด (BrewService)
 	"KrathongTrade", -- (offerId) ร้านงานวัดในมิติลอยกระทง (จ่ายด้วยกระทง)
 	"Ping", -- เทสต์
 	"DropItem", -- (itemId, count) ทิ้งของจากกระสอบลงพื้น
 	"Storage", -- c->s (action "Put"/"Take"/"PutAll"/"TakeAll", box, itemId?, count?) · s->c ("Open", box) กล่องเก็บของ (StorageService)
 	"DropHeld", -- () [Backspace] ทิ้งของที่ถืออยู่ในมือ (อาวุธ/เครื่องมือ/สิ่งปลูกสร้าง/ยา · ถือกระสอบ = ทิ้งของชิ้นล่าสุดในกระสอบ)
 	"PickupDrop", -- (dropModel) เก็บของบนพื้น (คลิกตอนถือกระสอบ)
+	"DragDrop", -- (dropModel, on) จับ/ปล่อยของบนพื้น (ลากแบบ 99 Nights · DropService)
 	"ThrowFuel", -- () ถือกระสอบคลิกกองไฟ: โยนเชื้อเพลิง/เนื้อดิบเข้าไป
 	"ThrowGrind", -- () ถือกระสอบคลิกเครื่องย่อย: โยนวัตถุดิบลงช่องบด
 	"PickBerry", -- (source, berryPart, "Sack"/"Eat") ชี้ลูกเบอร์รี่บนต้น/แปลงแล้วเก็บ
@@ -39,6 +41,8 @@ Remotes.Events = {
 	"EscapeVote", -- c->s (voteId, yes) โหวตออกประตูกลับบ้านหลัง 99 คืน · s->c payload โหวต (EscapeService)
 	"SaveSettings", -- (table) การตั้งค่าเสียง/กราฟิก/ปุ่ม
 	"TutorialDone", -- () ดูหน้าสอนเล่นจบแล้ว
+	"SummaryOK", -- c->s กด OK ที่หน้าสรุปจบรอบ -> ส่งกลับล็อบบี้ (DirectorService:AwaitSummary)
+	"GuideAction", -- c->s ("skip" | "restart" | "hint", key) ภารกิจนำทางผู้เล่นใหม่ (GuideService)
 	"ClaimQuest", -- (scope "Daily"/"Weekly", index) รับรางวัลภารกิจ (QuestService)
 	"ClaimAchievement", -- (achId) รับ Ruby จากความสำเร็จ (หน้า "ป้าย")
 	"ClaimSeason", -- (track "Free"/"Prem"/"All", tier) รับรางวัล Season Pass
@@ -52,9 +56,11 @@ Remotes.Events = {
 	"WipeSkip", -- () ทีมล้มหมด: ไม่ชุบ กลับล็อบบี้ (ทุกคนในทีมกดครบ = จบทันที ไม่ต้องรอ 30 วิ)
 	"ReviveAllMode", -- (on: boolean) ทีมล้มหมด: ซื้อคืนชีพแบบ "ชุบทั้งทีม" (ซื้อแต่ละครั้ง = ชุบคนถัดไป)
 	"PadResume", -- (padIndex, on) หัวหน้าแท่น (มี Save Run) เลือกเล่นต่อจากเซฟ
+	"Fish", -- c->s ("Cast", waterPos) / ("Reel") / ("Cancel") · s->c ("Bite") / ("Caught", n) / ("Escape") / ("Early") เบ็ดตกปลา (FishingService)
 	"Teleporter", -- c->s ("Go", fromId, toId) วาร์ปไปหินวาร์ปอื่น · s->c ("Menu", fromId) เปิดหน้าต่างเลือกปลายทาง (TeleporterService)
 	-- server -> client
 	"Notify", -- (text, kind)
+	"GroupJoin", -- s->c (groupId) เด้งหน้าต่างเข้าชุมชนก่อนรับหม้อรางวัล · c->s (statusName) กดเข้าแล้ว -> รับรางวัลต่อ
 	"Inventory", -- (table)
 	"Cinematic", -- (kind, data)
 	"Dismount", -- ลงจากหลังสัตว์ที่ขี่อยู่ (MountService)

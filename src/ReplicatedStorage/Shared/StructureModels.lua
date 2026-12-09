@@ -185,6 +185,34 @@ Builders.FarmPlot = function(m)
 	crops.Parent = m
 end
 
+-- ที่ทำยา: หม้อดำสามขา + น้ำยาเขียวเรืองแสง + ฟองลอย
+Builders.BrewStand = function(m)
+	for i = 0, 2 do
+		local a = i / 3 * math.pi * 2
+		P(m, V(0.6, 2.4, 0.6), CF(math.cos(a) * 1.7, 1.1, math.sin(a) * 1.7), C(40, 36, 40), Enum.Material.Metal)
+	end
+	local pot = P(m, V(4, 3.4, 4), CF(0, 2.6, 0), C(34, 32, 38), Enum.Material.Metal, "Ball")
+	pot.Name = "Pot"
+	local brew = cylY(m, 0.3, 3.2, CF(0, 4.05, 0), C(110, 255, 160), Enum.Material.Neon)
+	brew.Name = "Brew"
+	local glow = Instance.new("PointLight")
+	glow.Color, glow.Range, glow.Brightness = C(120, 255, 170), 14, 1.4
+	glow.Parent = brew
+	local bubbles = Instance.new("ParticleEmitter")
+	bubbles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	bubbles.Rate, bubbles.Lifetime, bubbles.Speed = 6, NumberRange.new(1, 2), NumberRange.new(2, 4)
+	bubbles.Size = NumberSequence.new(0.4)
+	bubbles.Color = ColorSequence.new(C(150, 255, 190))
+	bubbles.LightEmission = 1
+	bubbles.EmissionDirection = Enum.NormalId.Top
+	bubbles.Parent = brew
+	local fire = Instance.new("Fire")
+	fire.Size, fire.Heat = 2.5, 3
+	fire.Color, fire.SecondaryColor = C(120, 255, 160), C(40, 140, 80)
+	fire.Parent = P(m, V(1, 0.4, 1), CF(0, 0.4, 0), C(0, 0, 0))
+	fire.Parent.Transparency, fire.Parent.CanCollide = 1, false
+end
+
 Builders.CookPot = function(m)
 	for i = 0, 2 do
 		local a = i / 3 * math.pi * 2
@@ -286,7 +314,7 @@ end
 
 -- สิ่งก่อสร้างที่ใช้โมเดลจาก Creator Store (ด้านยาวสุด, stud)
 -- เสา 4 ธาตุ = โมเดลใหม่ 3D Model/เสา (Import 3D -> assets/rbxm/Items/<ชื่อ>.rbxmx) สูง 10 · โมเดลเก่าลบทิ้งแล้ว
-local STORE_STRUCT = { TerraTotem = 10, TideTotem = 10, GaleTotem = 10, EmberTotem = 10, CookPot = 7, SpikeTrap = 8, FarmPlot = 10, Lantern = 9, Bed = 8, Bed2 = 8, Ballista = 16, SunBeacon = 40, LogWall = 11, StoneWall = 12 }
+local STORE_STRUCT = { TerraTotem = 10, TideTotem = 10, GaleTotem = 10, EmberTotem = 10, CookPot = 7, SpikeTrap = 8, FarmPlot = 10, Lantern = 9, Bed = 8, Bed2 = 8, Ballista = 16, SunBeacon = 40, LogWall = 11, StoneWall = 12, BrewStand = 6.5 }
 local STORE_YAW = { LogWall = 90 } -- เตียง (Meshy): หัวเตียงอยู่ +Z ตรงกับเกมอยู่แล้ว
 
 function StructureModels.Build(kind)
@@ -329,6 +357,22 @@ function StructureModels.Build(kind)
 			fire.Parent.Transparency, fire.Parent.CanCollide = 1, false
 		elseif kind == "FarmPlot" then
 			StructureModels.AddCrops(m, box)
+		elseif kind == "BrewStand" then
+			-- หม้อปรุงยา (โมเดล Store 15195623888 · หม้อเหล็กหล่อสามขา + ไม้คน + น้ำยาเขียว): จุดกดตรงปากหม้อ + แสงเขียวอ่อนๆ + ฟองเบาๆ
+			--   (เดิมหม้อปั้นจากลูกบอล + น้ำยา Neon + ไฟ = เหลี่ยมและแสบตา)
+			local pot = P(m, V(3, 3, 3), CF(0, box.Y * 0.42, 0), C(0, 0, 0))
+			pot.Name, pot.Transparency, pot.CanCollide, pot.CanQuery = "Pot", 1, false, false
+			light(pot, C(120, 255, 160), 9, 0.5, false)
+			local bubbles = Instance.new("ParticleEmitter")
+			bubbles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			bubbles.Rate, bubbles.Lifetime, bubbles.Speed = 3, NumberRange.new(0.8, 1.4), NumberRange.new(0.8, 1.6)
+			bubbles.Size = NumberSequence.new(0.25, 0)
+			bubbles.Color = ColorSequence.new(C(150, 255, 190))
+			bubbles.LightEmission = 0.4
+			bubbles.Transparency = NumberSequence.new(0.3, 1)
+			bubbles.EmissionDirection = Enum.NormalId.Top
+			bubbles.Parent = P(m, V(1.6, 0.2, 1.6), CF(0, box.Y * 0.62, 0), C(0, 0, 0))
+			bubbles.Parent.Transparency, bubbles.Parent.CanCollide, bubbles.Parent.CanQuery = 1, false, false
 		elseif TOTEM_GLOW[kind] then
 			-- เสาธาตุ: แสงสีธาตุส่องพื้นรอบเสา (ช่องเรืองแสงบนตัวเสามาจากเท็กซ์เจอร์)
 			local orb = P(m, V(1, 1, 1), CF(0, box.Y * 0.75, 0), C(0, 0, 0))

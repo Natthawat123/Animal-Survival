@@ -18,7 +18,7 @@ local Config = require(script.Parent.Config)
 
 local Nights = {}
 
-Nights.BossNights = { [25] = "Terragon", [50] = "Leviathan", [75] = "TempestRoc", [99] = "Solfang" }
+Nights.BossNights = { [25] = "Terragon", [50] = "Leviathan", [75] = "TempestRoc", [109] = "Solfang" } -- คืนสุดท้าย = Config.TotalNights
 local BOSS_CYCLE = { "Terragon", "Leviathan", "TempestRoc", "Solfang" }
 
 -- บอสของคืนนี้ (หลังคืน 99 = โหมดไร้ขีดจำกัด: บอสวนกลับมาทุก Config.EndlessBossEvery คืน)
@@ -46,7 +46,7 @@ end
 Nights.Named = {
 	[1] = "First Night in the Woods",
 	[5] = "First Blood Moon",
-	[99] = "The Final Night",
+	[109] = "The Final Night",
 }
 
 -- ฝูงบุก/พระจันทร์เลือดนับจาก "กลางคืนที่เล่นจริง" (played) ไม่ใช่เลขวัน
@@ -125,6 +125,21 @@ function Nights.NextBigRaid(played)
 		played += 1
 	end
 	return played
+end
+
+-- ประเภทคืนบุก (ลำดับเดียวกับ DirectorService:RunNight / Nights.Plan): "Blood" · "Tribe" · "Animal" · "Boss" (ส่ง night มาด้วย) · nil = คืนสงบ
+--   ใช้บอกล่วงหน้าตอนกลางวัน/พลบค่ำว่าคืนนี้อะไรบุก
+function Nights.RaidKind(played, night)
+	if Nights.IsBloodMoon(played) then
+		return "Blood"
+	elseif Nights.IsTribeRaid(played) then
+		return "Tribe"
+	elseif played > 0 and played % Nights.Cycle == Nights.RaidAt then
+		return "Animal"
+	elseif night and Nights.BossFor(night) then
+		return "Boss"
+	end
+	return nil
 end
 
 -- bloodMoonNight = เลขคืนต้นทางของพระจันทร์เลือด (nil = ไม่ใช่คืนพระจันทร์เลือด)
@@ -207,7 +222,7 @@ function Nights.Plan(night, rng, element, players, carry)
 		for _, id in ipairs(Nights.TribePool) do
 			table.insert(pools, id)
 		end
-	elseif plan.BloodMoon or night == 99 then
+	elseif plan.BloodMoon or night == Config.TotalNights then
 		plan.Element = "All"
 		for _, list in pairs(Animals.RaidPool) do
 			for _, id in ipairs(list) do

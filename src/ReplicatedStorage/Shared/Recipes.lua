@@ -12,6 +12,7 @@ Recipes.List = {
 	{ Id = "GiantSack", Bench = 2, Cost = { Pelt = 6, Fiber = 12, Bone = 4 } },
 	{ Id = "Torch", Bench = 1, Cost = { Wood = 2, Fiber = 2 } },
 	{ Id = "BuildHammer", Bench = 1, Cost = { Wood = 4, Stone = 3 } },
+	{ Id = "FishingRod", Bench = 1, Cost = { Wood = 5, Fiber = 4 } },
 	{ Id = "Spear", Bench = 1, Cost = { Wood = 4, Bone = 2, Fiber = 2 } },
 	{ Id = "Bandage", Bench = 1, Cost = { Fiber = 4 }, Amount = 1 },
 	{ Id = "HerbSalve", Bench = 1, Cost = { Berries = 3, Fiber = 2 } },
@@ -30,6 +31,7 @@ Recipes.List = {
 	{ Id = "Bed", Bench = 2, Cost = { Wood = 10, Pelt = 3 } },
 	{ Id = "FarmPlot", Bench = 2, Cost = { Wood = 6, Berries = 3 } },
 	{ Id = "CookPot", Bench = 2, Cost = { Stone = 8, Iron = 2 } },
+	{ Id = "BrewStand", Bench = 2, Cost = { Stone = 8, Wood = 6, GlowShroom = 2 } }, -- ที่ทำยา (เห็ดจากฝนสปอร์)
 	{ Id = "BigStorageBox", Bench = 2, Cost = { Wood = 18, Iron = 2 } },
 	{ Id = "IronSword", Bench = 2, Cost = { Iron = 8, Wood = 4, Pelt = 1 } },
 	{ Id = "Mace", Bench = 2, Cost = { Iron = 10, Stone = 8, Wood = 4 } },

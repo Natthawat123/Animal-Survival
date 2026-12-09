@@ -110,14 +110,22 @@ function CombatService:Melee(player, toolId, tool, root, aim)
 	local best, bestScore
 	local hits = {}
 	local threat = false -- มอนอยู่ตรงหน้าแต่ยังเอื้อมไม่ถึง: ห้ามไปตีต้นไม้/หินแทน (ฟันลม)
+	local nearAnimal -- ระยะถึงตัวสัตว์ที่ใกล้สุดตรงหน้า (รวมสัตว์ไม่ดุ): ถ้าใกล้กว่าต้นไม้/หิน = ตั้งใจตีสัตว์
 	for _, a in ipairs(animals:InRadius(origin, tool.Range + 10, false)) do
 		if hittable(a) then
 			local offset = a.Root.Position - origin
 			local reach = tool.Range + a.Radius
 			local flat = offset * Vector3.new(1, 0.4, 1)
 			local d = flat.Magnitude
-			if d <= reach + 6 and a.Info.Behaviour ~= "Passive" and (d < 0.1 or look:Dot(flat.Unit) > 0.15) then
+			local front = d < 0.1 or look:Dot(flat.Unit) > 0.15
+			if d <= reach + 6 and a.Info.Behaviour ~= "Passive" and front then
 				threat = true
+			end
+			if front and d <= reach + 6 then
+				local gap = d - a.Radius
+				if not nearAnimal or gap < nearAnimal then
+					nearAnimal = gap
+				end
 			end
 			if d <= reach then
 				local dot = d > 0.1 and look:Dot(flat.Unit) or 1
@@ -149,8 +157,9 @@ function CombatService:Melee(player, toolId, tool, root, aim)
 	if threat then
 		return false
 	end
-	local node = self.ctx.Services.ResourceService:FindNode(origin + look * 3.5, math.max(tool.Range * 0.75, 7))
-	if node then
+	-- วงตีต้นไม้/หิน/เหล็ก/ถ่าน = ขนาดตัวจริง (ลำต้น/ก้อน) ระยะเอื้อมถึงผิวไม่เกิน 6 studs
+	local node, gap = self.ctx.Services.ResourceService:FindMelee(origin, look, math.clamp(tool.Range * 0.5, 4, 6))
+	if node and not (nearAnimal and nearAnimal < gap) then
 		return self.ctx.Services.ResourceService:Hit(player, node, tool)
 	end
 	return false
@@ -160,6 +169,10 @@ function CombatService:Shoot(player, toolId, tool, aim, char)
 	local head = char:FindFirstChild("Head")
 	if not head then
 		return
+	end
+	local weather = self.ctx.Services.WeatherService
+	if weather and weather.WindAim then
+		aim = weather:WindAim(aim) -- ลมแรง: ลูกธนูเบี้ยวตามลม
 	end
 	local origin = head.Position + aim * 2
 	local exclude = { char }
@@ -231,7 +244,7 @@ function CombatService:OnAttack(player, aim)
 		return
 	end
 	local toolId, tool = equippedTool(player)
-	if not tool then
+	if not tool or tool.Kind == "Shield" then -- โล่ตีไม่ได้
 		return
 	end
 	local now = os.clock()

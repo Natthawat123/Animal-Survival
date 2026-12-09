@@ -20,6 +20,7 @@ local StructureModels = require(Shared.StructureModels)
 local WallSnap = require(Shared.WallSnap)
 local Shop = require(Shared.Shop)
 local Limits = require(Shared.Limits)
+local BrewRecipes = require(Shared.BrewRecipes)
 local UIKit = require(script.Parent.UIKit)
 local WoodKit = require(script.Parent.WoodKit)
 local ClassShop = require(script.Parent.ClassShop)
@@ -70,7 +71,7 @@ local function itemDesc(id)
 	if st then
 		local extra = {
 			LogWall = "Blocks animal packs", StoneWall = "Very tough wall", SpikeTrap = "Stabs animals that step on it", Lantern = "Light scares off the Moonfang",
-			Ballista = "Shoots animals automatically", Bed = "Place to skip 1 day (+1 day)", Bed2 = "Place to skip 1 day (+1 day)", FarmPlot = "Grows berries", CookPot = "Makes stew",
+			Ballista = "Shoots animals automatically", Bed = "Place to skip 1 day (+1 day)", Bed2 = "Place to skip 1 day (+1 day)", FarmPlot = "Grows berries", CookPot = "Makes stew", BrewStand = "Brews potions from Glow Shrooms",
 			TerraTotem = "Repairs nearby walls", TideTotem = "Slows animals in range", GaleTotem = "Knocks animals back", EmberTotem = "Burns nearby animals",
 			SunBeacon = "Massive light", Teleporter = "Warp between Waystones · Place anywhere",
 			WoodDoor = "Wall with a door · Open/close it", StorageBox = "Stores 20 items", BigStorageBox = "Stores 40 items",
@@ -86,6 +87,7 @@ end
 
 ---------------------------------------------------------------- เมนูคราฟต์
 local craft = {}
+Menus.Craft = craft -- (เทส: เลือกแท็บ/รีเฟรชเมนูคราฟต์)
 
 local CRAFT_CAP = 20 -- ต้องตรงกับ CampService.CraftCap (server จำกัดซ้ำอีกที)
 local GOOD_C, BAD_C = Color3.fromRGB(140, 235, 150), Color3.fromRGB(255, 128, 112)
@@ -141,7 +143,8 @@ local function inCampNow()
 		return false
 	end
 	local radius = state:GetAttribute("CampRadius") or 60
-	return ((char:GetPivot().Position - camp) * Vector3.new(1, 0, 1)).Magnitude <= radius
+	local off = char:GetPivot().Position - camp
+	return math.max(math.abs(off.X), math.abs(off.Z)) <= radius -- เขตแคมป์ = สี่เหลี่ยม
 end
 
 local function updatePin()
@@ -405,13 +408,42 @@ function craft.Refresh()
 			{ Id = "UpgradeFire", Glyph = "🔥", Art = "Campfire", Title = "🔥 Upgrade Campfire", Lv = fireLv, Next = Recipes.Campfire[fireLv + 1], Desc = "Bigger fire, wider safe zone, less fog" },
 			{ Id = "UpgradeBench", Glyph = "🔨", Art = "Bench", Title = "⚒ Upgrade Crafting Bench", Lv = bench, Next = Recipes.BenchUpgrade[bench + 1] and { Cost = Recipes.BenchUpgrade[bench + 1] }, Desc = "Unlocks more craftable items" },
 		}
+		-- แท็บสิ่งก่อสร้าง: อัปเกรดหอธนู/เสาธาตุ (จ่ายครั้งเดียว = ทุกตัวที่วาง + ที่จะวาง · เดิมต้องกด E ค้างทีละตัว)
+		if craft.Tab == "Structure" then
+			local STAT = { { "Health", "❤ %d" }, { "Damage", "⚔ %d" }, { "Range", "🎯 %d" }, { "Heal", "✚ %d" }, { "Radius", "⭕ %d" } }
+			for _, kind in ipairs(Items.StructUpgradeOrder) do
+				local r = Recipes.ById[kind]
+				local ups = Items.StructUpgrades[kind]
+				if r and ups and r.Bench <= bench then
+					local lv = state:GetAttribute("StructLv_" .. kind) or 1
+					local nxt = ups[lv + 1]
+					local stats = {}
+					for _, s in ipairs(STAT) do
+						if nxt and nxt[s[1]] then
+							table.insert(stats, string.format(s[2], nxt[s[1]]))
+						end
+					end
+					if nxt and nxt.Slow then
+						table.insert(stats, string.format("🐢 %d%%", math.floor(nxt.Slow * 100 + 0.5)))
+					end
+					if nxt and nxt.GustEvery then
+						table.insert(stats, "💨 " .. tostring(nxt.GustEvery) .. "s")
+					end
+					table.insert(upgrades, { Id = "StructUp_" .. kind, Item = kind, Title = "⬆ " .. Items.DisplayName(kind), Lv = lv, Next = nxt,
+						Desc = "Upgrades all built + future ones" .. (#stats > 0 and (" · " .. table.concat(stats, "  ")) or "") })
+				end
+			end
+		end
 	end
 	for i, up in ipairs(upgrades) do
 		-- การ์ดม่วงเข้มขอบทอง (แบบป้ายอัปเกรดในภาพอ้างอิง)
 		local card = WoodKit.Board(craft.Scroll, { LayoutOrder = -10 + i }, Color3.fromRGB(64, 46, 92), WoodKit.Colors.Gold)
 		-- ภาพวาดกองไฟ/โต๊ะคราฟต์วางบนการ์ดตรงๆ (แบบภาพอ้างอิง) · โหลดภาพไม่ได้ = กรอบอีโมจิ
-		local art = WoodKit.Art(card, up.Art, 104, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(62, 86), ZIndex = 3 })
-		if art then
+		local art = up.Art and WoodKit.Art(card, up.Art, 104, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(62, 86), ZIndex = 3 })
+		if up.Item then -- หอธนู/เสาธาตุ: รูปโมเดลจริง
+			picBox(card, up.Item, nil, 100, UDim2.fromOffset(12, 14))
+			ItemTooltip.Attach(card, up.Item)
+		elseif art then
 			art.Size = UDim2.fromOffset(112, 140)
 			art.ScaleType = Enum.ScaleType.Fit
 		else
@@ -710,7 +742,7 @@ function storage.Build(gui)
 		Menus.CloseStorage()
 	end)
 	storage.BoxList = storageList(panel, 0, "📦 In the box")
-	storage.SackList = storageList(panel, 0.5, "🎒 Your sack")
+	storage.SackList = storageList(panel, 0.5, "🎒 Your items")
 	UIKit.Button(panel, { Size = UDim2.new(0.5, -30, 0, 40), Position = UDim2.new(0, 20, 1, -52), Text = "⬆ Take all", TextSize = 16 }, function()
 		if storage.Box then
 			Remotes.Get("Storage"):FireServer("TakeAll", storage.Box)
@@ -778,7 +810,10 @@ function storage.Refresh()
 			Remotes.Get("Storage"):FireServer("Take", box, id, t[id])
 		end)
 	end
-	local sackIds = sortedIds(sack, Items.Bulk)
+	-- ของในกระสอบ + เครื่องมือ/อาวุธ/ยา/สิ่งก่อสร้างในแถบ (ไม่รวมกระสอบ/เกราะ/สิ่งก่อสร้างจำกัดจำนวน = StorageService.CanStore)
+	local sackIds = sortedIds(sack, function(id)
+		return Items.Storable(id) and not Limits.Structures[id]
+	end)
 	for i, id in ipairs(sackIds) do
 		storageCard(storage.SackList, id, sack[id], i, Color3.fromRGB(50, 56, 94), "Put in", function()
 			Remotes.Get("Storage"):FireServer("Put", box, id, 1)
@@ -867,6 +902,41 @@ local function groundRing(parent, center, radius, color, segments)
 		p = (hit and hit.Position or p) + Vector3.new(0, 0.35, 0)
 		local seg = previewPart(parent, Vector3.new(0.6, 0.35, len), color, 0.25)
 		seg.CFrame = CFrame.lookAt(p, p + Vector3.new(-math.sin(a), 0, math.cos(a)))
+	end
+end
+
+-- ขอบเขตแคมป์ = สี่เหลี่ยมจัตุรัส (ครึ่งด้าน = half) เส้นต่อเนื่องแนบพื้นตามเนิน + เสาไฟตรงมุม 4 ต้น
+--   (เดิมเป็นวงกลมท่อนสั้นๆ วางราบ -> บนเนินท่อนลอย/จม ดูไม่ออกว่าเป็นรูปอะไร)
+local function groundSquare(parent, center, half, color)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { Workspace.Terrain }
+	local function ground(x, z)
+		local p = Vector3.new(x, center.Y, z)
+		local hit = Workspace:Raycast(p + Vector3.new(0, 80, 0), Vector3.new(0, -200, 0), params)
+		return (hit and hit.Position or p) + Vector3.new(0, 0.5, 0)
+	end
+	local corners = {
+		{ center.X - half, center.Z - half }, { center.X + half, center.Z - half },
+		{ center.X + half, center.Z + half }, { center.X - half, center.Z + half },
+	}
+	local steps = math.max(4, math.ceil(half * 2 / 4)) -- ท่อนละ ~4 studs
+	for i = 1, 4 do
+		local a, b = corners[i], corners[i % 4 + 1]
+		local prev = ground(a[1], a[2])
+		for s = 1, steps do
+			local t = s / steps
+			local nxt = ground(a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t)
+			local len = (nxt - prev).Magnitude
+			if len > 0.05 then
+				local seg = previewPart(parent, Vector3.new(1, 0.4, len + 0.5), color, 0.15)
+				seg.CFrame = CFrame.lookAt((prev + nxt) / 2, nxt)
+			end
+			prev = nxt
+		end
+		local c = ground(a[1], a[2])
+		local post = previewPart(parent, Vector3.new(1.6, 10, 1.6), color, 0.2)
+		post.CFrame = CFrame.new(c + Vector3.new(0, 5, 0))
 	end
 end
 
@@ -1207,6 +1277,92 @@ function Menus.OpenTrader()
 	trader.Refresh()
 end
 
+---------------------------------------------------------------- หม้อปรุงยา (BrewStand): เลือกยา + ดูวัตถุดิบ แล้วกดปรุง
+local brew = {}
+
+function brew.Build(gui)
+	local panel
+	local win = WoodKit.Window(gui, { Name = "BrewWindow", Size = Vector2.new(960, 560), Title = "⚗️ Brewing Cauldron", TitleWidth = 340, OnClose = function()
+		panel.Visible = false
+	end })
+	panel = win.Frame
+	panel.Position = UDim2.fromScale(0.5, 0.52)
+	UIKit.AutoScale(panel)
+	local tip = WoodKit.Parchment(win.Body, { Size = UDim2.new(1, -64, 0, 44), Position = UDim2.fromOffset(32, 44) })
+	WoodKit.Ink(tip, { Size = UDim2.new(1, -20, 1, 0), Position = UDim2.fromOffset(10, 0), TextSize = 17, Font = UIKit.Fonts.Bold, TextColor3 = WoodKit.Colors.InkDim, TextXAlignment = Enum.TextXAlignment.Center,
+		Text = "Glow Shrooms grow in the Earth biome during spore rain. Drink a potion from your sack to get its effect" })
+	local scroll = Instance.new("ScrollingFrame")
+	scroll.Size = UDim2.new(1, -56, 1, -128)
+	scroll.Position = UDim2.fromOffset(28, 104)
+	scroll.BackgroundTransparency = 1
+	scroll.BorderSizePixel = 0
+	scroll.ScrollBarThickness = 8
+	scroll.ScrollBarImageColor3 = WoodKit.Colors.Gold
+	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	scroll.CanvasSize = UDim2.new()
+	scroll.Parent = win.Body
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight, pad.PaddingBottom = UDim.new(0, 4), UDim.new(0, 4), UDim.new(0, 14), UDim.new(0, 8)
+	pad.Parent = scroll
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.5, -8, 0, 150)
+	grid.CellPadding = UDim2.fromOffset(14, 14)
+	grid.Parent = scroll
+	brew.Grid, brew.Panel, brew.Scroll = grid, panel, scroll
+	UIKit.OnResize(function()
+		if panel.Visible then
+			brew.Refresh()
+		end
+	end)
+	-- เดินออกห่างหม้อ = ปิดเอง
+	task.spawn(function()
+		while true do
+			task.wait(0.4)
+			local char = player.Character
+			if panel.Visible and brew.At and (not char or (char:GetPivot().Position - brew.At).Magnitude > 22 or not player:GetAttribute("InRun")) then
+				panel.Visible = false
+			end
+		end
+	end)
+end
+
+function brew.Refresh()
+	if not (brew.Panel and brew.Panel.Visible) then
+		return
+	end
+	for _, c in ipairs(brew.Scroll:GetChildren()) do
+		if c:IsA("Frame") then
+			c:Destroy()
+		end
+	end
+	brew.Grid.CellSize = UIKit.IsPhone() and UDim2.new(1, -4, 0, 150) or UDim2.new(0.5, -8, 0, 150)
+	local fits = {}
+	for i, r in ipairs(BrewRecipes) do
+		local ok = true
+		for id, n in pairs(r.Cost) do
+			ok = ok and have(id) >= n
+		end
+		local f = WoodKit.Parchment(brew.Scroll, { LayoutOrder = i }, ok and Color3.fromRGB(255, 232, 160) or nil)
+		picBox(f, r.Id, "⚗️", 100, UDim2.fromOffset(12, 16)) -- รูปขวดยา (โมเดลจริง Assets.Items)
+		ItemTooltip.Attach(f, r.Id)
+		WoodKit.Ink(f, { Size = UDim2.new(1, -134, 0, 26), Position = UDim2.fromOffset(122, 10), Text = Items.DisplayName(r.Id), TextSize = 21, TextTruncate = Enum.TextTruncate.AtEnd })
+		WoodKit.Ink(f, { Size = UDim2.new(1, -134, 0, 18), Position = UDim2.fromOffset(122, 36), Text = r.Effect, TextSize = 15, Font = UIKit.Fonts.Bold, TextColor3 = Color3.fromRGB(60, 110, 60), TextTruncate = Enum.TextTruncate.AtEnd })
+		WoodKit.Ink(f, { Size = UDim2.new(1, -134, 0, 16), Position = UDim2.fromOffset(122, 58), Text = "Ingredients:", TextSize = 14, Font = UIKit.Fonts.Bold, TextColor3 = WoodKit.Colors.InkDim })
+		local _, holder = costChips(f, r.Cost, nil, UDim2.fromOffset(122, 76), UDim2.new(1, -262, 0, 66))
+		table.insert(fits, { holder = holder, top = 76, min = 150, below = 12 })
+		WoodKit.Button(f, ok and "Red" or "Off", { Size = UDim2.fromOffset(116, 48), Position = UDim2.new(1, -128, 1, -60), Text = "⚗️ Brew", TextSize = 20, ZIndex = 4 }, function()
+			Remotes.Get("Brew"):FireServer("Brew", r.Id)
+		end)
+	end
+	fitCards(brew.Grid, fits)
+end
+
+function Menus.OpenBrew(at)
+	brew.At = typeof(at) == "Vector3" and at or nil
+	brew.Panel.Visible = true
+	brew.Refresh()
+end
+
 ---------------------------------------------------------------- Init
 function Menus.SetInventory(inv, bagOnly, camp, used, cap)
 	inventory = inv
@@ -1218,6 +1374,7 @@ function Menus.SetInventory(inv, bagOnly, camp, used, cap)
 	bag.Refresh()
 	storage.Refresh()
 	trader.Refresh()
+	brew.Refresh()
 	if build.Active and (inventory[build.Kind] or 0) <= 0 then
 		Menus.StopBuild()
 	elseif build.Active then
@@ -1246,6 +1403,12 @@ function Menus.Init(state, hud)
 	player:GetAttributeChangedSignal("Armor"):Connect(craft.Refresh) -- สวมเกราะแล้ว ปุ่มเปลี่ยนเป็น "สวมอยู่"
 	bag.Build(gui)
 	trader.Build(gui)
+	brew.Build(gui)
+	Remotes.Get("Brew").OnClientEvent:Connect(function(action, at)
+		if action == "Open" then
+			Menus.OpenBrew(at)
+		end
+	end)
 	storage.Build(gui)
 	UIKit.RegisterWindow(storage.Panel, Menus.CloseStorage, { Backdrop = false })
 	Remotes.Get("Storage").OnClientEvent:Connect(function(action, box)
@@ -1259,6 +1422,7 @@ function Menus.Init(state, hud)
 		Menus.ToggleBag(false)
 	end, { Backdrop = false })
 	UIKit.RegisterWindow(trader.Panel, nil, { Backdrop = false })
+	UIKit.RegisterWindow(brew.Panel, nil, { Backdrop = false })
 	StoreUI.Init(UIKit.Screen("Store", 32))
 	-- ร้านคลาส (เต็มจอ) + ปุ่มล็อบบี้ด้านซ้าย
 	local shopGui = UIKit.Screen("ClassShop", 30)
@@ -1312,6 +1476,11 @@ function Menus.Init(state, hud)
 	state:GetAttributeChangedSignal("BenchLevel"):Connect(function()
 		if craft.Panel.Visible then
 			craft.Refresh()
+		end
+	end)
+	state.AttributeChanged:Connect(function(a)
+		if a:sub(1, 9) == "StructLv_" and craft.Panel and craft.Panel.Visible then
+			craft.Refresh() -- อัปเกรดหอธนู/เสาธาตุแล้ว (เลเวล/ราคาถัดไป)
 		end
 	end)
 	-- สถานะ "อยู่ในแคมป์ไหม" บนเมนูคราฟต์ + แถบปักหมุดตามคลาส (ส่วนลดสิ่งก่อสร้าง)
@@ -1427,7 +1596,7 @@ function Menus.Init(state, hud)
 				end
 				local zone = Instance.new("Model")
 				zone.Name = "BuildZone"
-				groundRing(zone, camp, campR, OK_COLOR, math.clamp(math.floor(campR * 1.2), 48, 160))
+				groundSquare(zone, camp, campR, OK_COLOR)
 				groundRing(zone, camp, NO_BUILD_R, BAD_COLOR, 24)
 				zone.Parent = Workspace.CurrentCamera
 				build.Zone = zone
@@ -1450,7 +1619,7 @@ function Menus.Init(state, hud)
 				end
 			end
 			local ok = d <= Config.BuildRange and res.Material ~= Enum.Material.Water and res.Material ~= Enum.Material.CrackedLava and (res.Position - camp).Magnitude > NO_BUILD_R
-				and (fromCamp.Magnitude <= campR or (Items.Structures[build.Kind] and Items.Structures[build.Kind].Anywhere)) -- นอกเขตแคมป์ = วางไม่ได้ (แดง) · หินวาร์ปวางได้ทุกที่
+				and (math.max(math.abs(fromCamp.X), math.abs(fromCamp.Z)) <= campR or (Items.Structures[build.Kind] and Items.Structures[build.Kind].Anywhere)) -- นอกเขตแคมป์ = วางไม่ได้ (แดง) · หินวาร์ปวางได้ทุกที่
 				-- เตียงข้ามวันไม่ได้ช่วงคืนสุดท้าย (ตรงกับ DirectorService:CanSkipDay)
 				and ((build.Kind ~= "Bed" and build.Kind ~= "Bed2") or build.Move or (state:GetAttribute("Night") or 0) + 1 < Config.TotalNights)
 			-- ทับกับสิ่งก่อสร้างอื่น (เช็กเหมือนฝั่ง server) · ของที่กำลังย้ายไม่นับทับตัวเอง

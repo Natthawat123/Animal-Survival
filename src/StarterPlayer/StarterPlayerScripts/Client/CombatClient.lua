@@ -312,7 +312,13 @@ end
 local function onActivate(tool, noAuto)
 	local id = tool:GetAttribute("ItemId")
 	local spec = Items.Tools[id]
-	if not spec then
+	if not spec or spec.Kind == "Shield" then -- โล่: ไว้กันอย่างเดียว ไม่ตี
+		return
+	end
+	if spec.Fishing then -- เบ็ดตกปลา: คลิก = เหวี่ยงเบ็ด/ดึงปลา (FishingClient) ไม่ตี · กดค้าง (noAuto) ไม่นับ กันดึงก่อนปลากิน
+		if not noAuto and CombatClient.Fishing then
+			CombatClient.Fishing.Activate(tool)
+		end
 		return
 	end
 	-- สลับเครื่องมืออัตโนมัติ (AutoTool): เล็งต้นไม้/หิน/สัตว์แต่ถือของไม่เหมาะ -> หยิบของที่ดีกว่าแล้วตีด้วยอันนั้น
@@ -357,6 +363,14 @@ end
 local function hookTool(c)
 	c:SetAttribute("Hooked", true)
 	c.Activated:Connect(function()
+		-- คลิกโดนของบนพื้น = จับลาก (DragClient) ไม่ฟัน
+		local drag = script.Parent:FindFirstChild("DragClient")
+		local ok, blocks = pcall(function()
+			return drag and require(drag).Blocks()
+		end)
+		if ok and blocks then
+			return
+		end
 		heldTool = c
 		onActivate(c)
 	end)
@@ -443,10 +457,17 @@ Handlers.Hurt = function(d)
 	end
 end
 
+-- แรงกระแทก: จำกัดความแรง (แนวนอน 120 / ขึ้น 110) กันกระเด็นหลุดแมพ
+local KB_SIDE, KB_UP = 120, 110
 Handlers.Knockback = function(d)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
-	if root then
-		root.AssemblyLinearVelocity = d.Velocity
+	if root and typeof(d.Velocity) == "Vector3" then
+		local v = d.Velocity
+		local flat = Vector3.new(v.X, 0, v.Z)
+		if flat.Magnitude > KB_SIDE then
+			flat = flat.Unit * KB_SIDE
+		end
+		root.AssemblyLinearVelocity = flat + Vector3.new(0, math.clamp(v.Y, -KB_UP, KB_UP), 0)
 	end
 end
 Handlers.Launch = Handlers.Knockback
@@ -1213,7 +1234,7 @@ do
 			return -- หีบในซาก: ฝาค้างเปิดไว้ ไม่หาย
 		end
 		task.delay(instant and 0 or (lid and 2.6 or 1.3), function()
-			if not model:GetAttribute(KEY) then
+			if not (model:GetAttribute(KEY) or model:GetAttribute("Taken")) then
 				return
 			end
 			for _, d in ipairs(model:GetDescendants()) do
@@ -1238,11 +1259,18 @@ do
 		if not model:IsA("Model") then
 			return
 		end
-		if model:GetAttribute(KEY) then
+		-- แท่นหินกะโหลก: มีคนเก็บไปแล้ว (Taken) = หายจากจอทุกคน ไม่ใช่แค่คนเก็บ
+		local function gone()
+			return model:GetAttribute(KEY) or model:GetAttribute("Taken")
+		end
+		if gone() then
 			setShown(model, false, true)
 		end
 		model:GetAttributeChangedSignal(KEY):Connect(function()
-			setShown(model, not model:GetAttribute(KEY), false)
+			setShown(model, not gone(), false)
+		end)
+		model:GetAttributeChangedSignal("Taken"):Connect(function()
+			setShown(model, not gone(), false)
 		end)
 	end
 	for _, tag in ipairs({ "SupplyCrate", "Chest", "SkullAltar" }) do
@@ -1320,8 +1348,9 @@ function CombatClient.Init(state, hud)
 		local hum = char and char:FindFirstChildOfClass("Humanoid")
 		if hum and hum.Health > 0 and not player:GetAttribute("Downed") then
 			local perks = Classes.PerksFor(player:GetAttribute("Class") or "Survivor", player:GetAttribute("ClassLevel") or 1)
-			local speedMult = (perks.SpeedMult or 1) * (state:GetAttribute("SpiritAir") and 1.1 or 1) * (player:GetAttribute("DevSpeed") or 1) * (player:GetAttribute("MountSpeed") or 1) * (player:GetAttribute("CineRun") or 1) * (player:GetAttribute("SkillSpeed") or 1)
+			local speedMult = (perks.SpeedMult or 1) * (state:GetAttribute("SpiritAir") and 1.1 or 1) * (player:GetAttribute("DevSpeed") or 1) * (player:GetAttribute("MountSpeed") or 1) * (player:GetAttribute("CineRun") or 1) * (player:GetAttribute("SkillSpeed") or 1) * (player:GetAttribute("WeatherSpeed") or 1) * (((player:GetAttribute("Potion_Swift") or 0) > Workspace:GetServerTimeNow()) and 1.2 or 1) -- WeatherSpeed: ฟ้าแจ่มใส/ลมแรง (WeatherClient)
 			local staminaMult = (perks.StaminaMult or 1) / (player:GetAttribute("Aura_Air") and 0.85 or 1) -- ออร่าวิหารน้ำแข็ง
+			staminaMult /= player:GetAttribute("WeatherStamina") or 1 -- คลื่นความร้อน (ไม่อยู่ใต้ร่ม) = สตามิน่าหมดไว
 			local moving = hum.MoveDirection.Magnitude > 0.1
 			-- กำลังพันแผล/ใช้ยา (MedUse จากเซิร์ฟเวอร์): เดินได้แต่ช้าลงเหลือ 45% และวิ่งไม่ได้
 			local healing = player:GetAttribute("MedUse") ~= nil

@@ -277,6 +277,9 @@ function KrathongService:Trade(player, offerId)
 	for id, n in pairs(o.Give or {}) do
 		inv:Add(player, id, n)
 	end
+	if o.Ruby then
+		ctx.Services.DataService:AddDiamonds(player, o.Ruby, "Festival Shop", { Flat = true })
+	end
 	if o.Chest then
 		local at = self.stallPos + self.frame.LookVector * -6 + V(0, 3, 0)
 		local got = ctx.Services.LootService:GiveTierLoot(o.Chest, at)
@@ -709,16 +712,20 @@ function KrathongService:Start(ctx)
 			self:Trade(p, id)
 		end
 	end)
+	-- นับ "คืนที่เล่นจริง" (DirectorService.played) ไม่ใช่เลขวัน: ตัวคูณวัน (x2-x5) ข้ามเลขวันรวดตอนเช้า ขณะ Phase ยังเป็น Night
+	--   (เดิม: วันกระโดด 20 -> 21 ทันที = เปิดงานแล้วปิดในวินาทีเดียว ประตูไม่เคยโผล่)
+	local function played()
+		return ctx.Services.DirectorService.played or 0
+	end
 	st:GetAttributeChangedSignal("Night"):Connect(function()
 		local night = st:GetAttribute("Night") or 0
 		if not self.done and night >= NIGHT and ctx.Services.DirectorService:IsRunning() then
 			self.startNight = night
+			self.startPlayed = played()
 			self:StartEvent()
-		elseif self.active and night > (self.startNight or NIGHT) and st:GetAttribute("Phase") == "Night" then
-			self:EndEvent() -- คืนถัดไปมาถึง (ลำดับตั้งค่า Night/Phase สลับกันได้)
 		end
 	end)
-	-- อยู่แค่คืนนั้น + เช้านั้น: คืนถัดไปเริ่ม = ปิดงาน
+	-- อยู่ทั้งวันนั้น + คืนนั้นเต็มๆ: กลางคืนถัดไปที่เล่นจริงเริ่ม = ปิดงาน
 	st:GetAttributeChangedSignal("Phase"):Connect(function()
 		local phase = st:GetAttribute("Phase")
 		if phase == "Lobby" then
@@ -731,7 +738,7 @@ function KrathongService:Start(ctx)
 					p:SetAttribute("Fest_" .. o.Id, nil)
 				end
 			end
-		elseif phase == "Night" and self.active and (st:GetAttribute("Night") or 0) > (self.startNight or NIGHT) then
+		elseif phase == "Night" and self.active and played() >= (self.startPlayed or 0) + 2 then
 			self:EndEvent()
 		end
 	end)

@@ -37,6 +37,8 @@ Audio.Ambient = {
 	ForestNight = { Id = id(9112763735), Volume = 0.35 }, -- จิ้งหรีดกลางคืน
 	Campfire = { Id = id(9112780193), Volume = 0.55 }, -- ไฟปะทุ (ดังขึ้นเมื่อเข้าใกล้กองไฟ)
 	Wind = { Id = id(9114057104), Volume = 0.3 }, -- ลมหวีด (เขตวายุ)
+	Rain = { Id = id(9112853287), Volume = 0.45 }, -- ฝนตก (สภาพอากาศ: ฝนปรอย/พายุ · ProSoundEffects)
+	Hail = { Id = id(9112853422), Volume = 0.5 }, -- ลูกเห็บกระทบ (ฝนกระหน่ำบนหลังคาไม้)
 }
 
 -- เอฟเฟกต์สั้นๆ: เสียง GUI ของ Roblox + ProSoundEffects + APM

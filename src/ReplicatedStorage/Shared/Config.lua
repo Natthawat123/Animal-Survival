@@ -1,12 +1,12 @@
 --[[
 	Config — ค่าตั้งต้นของทั้งเกม (แก้ตรงนี้ที่เดียว)
-	ANIMAL SURVIVAL : 99 Nights of the Elements
+	109 NIGHTS: The Mysterious Portal (เดิมชื่อ Animal Survival)
 ]]
 
 local Config = {}
 
-Config.GameName = "ANIMAL SURVIVAL"
-Config.Subtitle = "Legends of the Four Elements"
+Config.GameName = "109 NIGHTS"
+Config.Subtitle = "The Mysterious Portal"
 
 ---------------------------------------------------------------- แมพ
 -- ขนาดแมพ (ด้านละกี่ studs) 6144 = ~1.7 กม. ต่อด้าน / ใส่ 8192 ได้ถ้าเครื่องเซิร์ฟเวอร์ไหว
@@ -21,7 +21,7 @@ Config.EdgeOcean = 420 -- ขอบแมพเป็นทะเลลึก �
 Config.PropDensity = 1.0 -- ความหนาแน่นต้นไม้/หิน (ลดได้ถ้าเครื่องช้า)
 
 ---------------------------------------------------------------- เวลา
-Config.TotalNights = 99 -- รอดครบ 99 คืน = "พิชิต" (จบเนื้อเรื่อง) แต่เล่นต่อได้ไม่จำกัดเพื่อทำสถิติ
+Config.TotalNights = 109 -- รอดครบ 109 คืน = "พิชิต" (จบเนื้อเรื่อง) แต่เล่นต่อได้ไม่จำกัดเพื่อทำสถิติ
 Config.EndlessBossEvery = 25 -- หลังคืน 99: บอสวนกลับมาบุกทุกกี่คืน (124, 149, ...)
 Config.DayLength = 150 -- วินาที (2:30 นาที รวมช่วงพลบค่ำ)
 Config.DayMaxLength = 240 -- กลางวันยาวรวมได้ไม่เกิน 4 นาที (รวมเวลาที่ได้เพิ่มจากวิหาร/ศาลเจ้า/ตีบอส + พลบค่ำ)
@@ -30,8 +30,13 @@ Config.NightLength = 90 -- 1:30 นาที
 Config.BossHoldMax = 120 -- คืนบอส: บอสยังไม่ตายตอนใกล้เช้า -> หยุดนาฬิการอได้สูงสุดกี่วินาที
 Config.FirstDayBonus = 0 -- วันแรกยาวเท่าวันอื่น
 Config.KrathongNight = 20 -- อีเวนต์ลอยกระทง: ประตูมิติโผล่คืนที่เท่านี้ (รอบละครั้ง · อยู่ถึงคืนถัดไป)
-Config.KrathongMax = 20 -- เก็บกระทงได้คนละกี่อัน (อันละ +1 Ruby · ครบ = หีบตำนาน + 10 Ruby)
-Config.TreeRegrowSeconds = 420 -- ต้นไม้ที่โค่นแล้วงอกคืนหลัง 7 นาที นับแยกทีละต้น (ต้นไหนตัดก่อนงอกก่อน)
+Config.SkyCitadelEnabled = false -- ปราสาทเกาะลอยฟ้า + ดันเจี้ยนชั้น 1 (SkyLighthouseService) · ปิดไว้ก่อน รอทำต่อเป็นอัปเดตหน้า -> true = เปิด
+Config.KrathongMax = 20 -- เก็บกระทงได้คนละกี่อัน (กระทงเข้ากระเป๋ากระทง ไว้แลกของที่ร้านงานวัด · ไม่ได้ Ruby)
+-- หม้อรางวัลประจำวัน: ต้องเข้าชุมชน (กลุ่ม Roblox) ก่อนถึงรับได้ · ยังไม่เข้า = เด้งหน้าต่าง "เข้าร่วมชุมชน" ให้กด
+--   GroupId 0 = ใช้กลุ่มที่เป็นเจ้าของเกมอัตโนมัติ (game.CreatorId) · เกมของ user / เปิดใน Studio ไฟล์ local = ไม่บังคับ
+Config.DailyNeedsGroup = true
+Config.GroupId = 825659092 -- ชุมชน "Follow My Dream" (roblox.com/share/g/825659092)
+Config.TreeRegrowSeconds = 900 -- ต้นไม้ที่โค่นแล้วงอกคืนหลัง 15 นาที (เดิม 7) นับแยกทีละต้น (ต้นไหนตัดก่อนงอกก่อน)
 Config.AnimalDropMult = 0.7 -- ของที่สัตว์/มอนดรอป (เนื้อ/หนัง/กระดูก/ฯลฯ) คูณเท่านี้ · ไม่รวมบอส
 
 ---------------------------------------------------------------- ผู้เล่น
@@ -64,8 +69,39 @@ Config.BossFirstSkill = 2 -- วินาทีหลังเกิดก่อ
 Config.MaxWildAnimals = 70 -- สัตว์ป่ากลางวันทั้งแมพ
 Config.WildSpawnRadius = { Min = 140, Max = 420 } -- เกิดรอบตัวผู้เล่น
 Config.WildDespawnRadius = 900
+-- สภาพอากาศทั่วไป (WeatherService) · สุ่มมาทุก MinGap-MaxGap วัน อยู่ช่วงกลางวัน · ดาเมจเบามาก ไม่มีทางทำให้ล้ม
+Config.Weather = {
+	Enabled = true,
+	MinGap = 3, MaxGap = 4, ChanceAtMin = 0.5, -- ห่างครั้งก่อนครบ 3 วัน = ลุ้น 50% · ครบ 4 วัน = มาแน่
+	Weights = { Clear = 20, Drizzle = 20, Fog = 15, Wind = 15, Heat = 12, Storm = 10, Hail = 8 },
+	DamageFloor = 0.2, -- ดาเมจจากอากาศหยุดเมื่อเลือดเหลือ 20%
+	ClearSpeed = 1.08,
+	DrizzleFuel = 1.2, DrizzleRegrow = 0.7, DrizzleStop = 0.62, RainbowChance = 0.6, RainbowTime = 75,
+	FogDensity = 0.82,
+	WindSpeed = 0.15, WindFuel = 1.3, WindArrow = 0.07,
+	HeatHunger = 1.3, HeatStamina = 1.25,
+	StormEvery = { 6, 10 }, StormWarn = 1.6, StormRadius = 7, StormSpread = 12, StormDamage = 2, StormMetalMult = 2, TreeCoal = { 3, 5 },
+	HailEvery = 3, HailDamage = 1, HailTreeSafe = 10,
+}
+
+-- สภาพอากาศเฉพาะไบโอม (BiomeWeatherService) · ดาเมจเบา 1-2 · หยุดที่เลือด 20% (Weather.DamageFloor)
+Config.BiomeWeather = {
+	Enabled = true,
+	FirstMin = 2, FirstMax = 5, -- รอบแรกของแต่ละไบโอม: วันที่ +2..5 จากต้นรอบ
+	GapMin = 4, GapMax = 6, MaxPerDay = 2,
+	StartDelay = { 10, 35 }, Duration = { 70, 100 }, TestDuration = 600,
+	VolcanoEvery = 3, LavaDamage = 2, EmberChance = 0.4,
+	FireStormDamage = 1, TwisterSpeed = 11,
+	Pearls = 8, OrcaEvery = 25, WaveEvery = 4, WaveDamage = 1,
+	BoltEvery = 5, BoltDamage = 2, FeatherChance = 0.5,
+	ColdEvery = 3, ColdDamage = 1, BlizzardSpeed = 0.8,
+	Shrooms = 10, ShroomEvery = 20, SporeDizzy = 20,
+	QuakeEvery = 20, QuakeWall = 0.05,
+}
 Config.MaxWaterAnimals = 6 -- สัตว์น้ำ (วาฬ) ว่ายในน้ำลึกพร้อมกันได้สูงสุด (กลางคืนครึ่งเดียว) · แยกโควตาจากสัตว์บก
 Config.WaterSpawnRadius = { Min = 50, Max = 260 } -- เกิดในน้ำลึกรอบตัวผู้เล่น (ใกล้พอให้เห็นจากริมน้ำ)
+Config.WaterRespawnDelay = 120 -- วาฬตาย/หายไป -> รอกี่วิ ถึงเกิดตัวใหม่ (เดิมเกิดทันที = ตายแล้วเกิดเลย)
+Config.WaterSpawnGap = 30 -- เกิดวาฬได้ทีละตัว ห่างกันอย่างน้อยกี่วิ
 -- กล่องทั่วแมพ: จำนวนทั้งหมด + จำนวนแต่ละระดับ (ธรรมดา / หายาก / ตำนาน) · วิหาร = ระดับ 3 เสมอ
 Config.CrateCount = 40
 Config.CrateTierWeight = { 18, 14, 8 }
@@ -98,15 +134,15 @@ Config.LeaderboardSize = 10
 --   Game Pass       : Creator Hub → เกม → การสร้างรายได้ → บัตรผ่าน
 --   Badge           : Creator Hub → เกม → การมีส่วนร่วม → ป้าย
 Config.DiamondPacks = {
-	{ Id = "Pack1", ProductId = 3726330739, Diamonds = 60, Bonus = 0, Robux = 25, Icon = "♦️", Name = "Small Ruby Pouch" },
-	{ Id = "Pack2", ProductId = 3726331233, Diamonds = 150, Bonus = 15, Robux = 59, Icon = "♦️", Name = "Ruby Pouch" },
-	{ Id = "Pack3", ProductId = 3726331718, Diamonds = 320, Bonus = 50, Robux = 119, Icon = "💰", Name = "Ruby Chest", Tag = "Popular" },
-	{ Id = "Pack4", ProductId = 3726332457, Diamonds = 700, Bonus = 150, Robux = 239, Icon = "👑", Name = "Huge Ruby Pile" },
-	{ Id = "Pack5", ProductId = 3726332759, Diamonds = 1500, Bonus = 400, Robux = 479, Icon = "🏆", Name = "King's Treasure", Tag = "Best Value" },
+	{ Id = "Pack1", ProductId = 3726330739, Diamonds = 60, Bonus = 0, Robux = 59, Icon = "♦️", Name = "Small Ruby Pouch" },
+	{ Id = "Pack2", ProductId = 3726331233, Diamonds = 150, Bonus = 15, Robux = 149, Icon = "♦️", Name = "Ruby Pouch" },
+	{ Id = "Pack3", ProductId = 3726331718, Diamonds = 320, Bonus = 50, Robux = 299, Icon = "💰", Name = "Ruby Chest", Tag = "Popular" },
+	{ Id = "Pack4", ProductId = 3726332457, Diamonds = 700, Bonus = 150, Robux = 599, Icon = "👑", Name = "Huge Ruby Pile" },
+	{ Id = "Pack5", ProductId = 3726332759, Diamonds = 1500, Bonus = 400, Robux = 1199, Icon = "🏆", Name = "King's Treasure", Tag = "Best Value" },
 }
 -- Game Pass (ซื้อครั้งเดียว) · PassId 0 = ยังไม่ได้สร้างใน Creator Hub
 Config.GamePasses = {
-	{ Id = "SeasonPass", PassId = 2063569631, Robux = 499, Icon = "🎟", Name = "Season Pass", Desc = "Unlocks the Season Pass premium track every season · More Ruby + special titles/title colors · Wildwood Druid class" },
+	{ Id = "SeasonPass", PassId = 2063569631, Robux = 599, Icon = "🎟", Name = "Season Pass", Desc = "Unlocks the Season Pass premium track every season · More Ruby + special titles/title colors · Wildwood Druid class" },
 	{ Id = "SaveRun", PassId = 2064000575, Robux = 799, Icon = "💾", Name = "Save Run", Desc = "Retired — owners got 1 free world (Worlds menu)" }, -- เลิกขาย: แทนด้วยสร้างโลกจ่ายต่อครั้ง (Config.WorldProductId)
 }
 -- คืนชีพทันที (Developer Product ซื้อซ้ำได้) · 0 = ยังไม่ได้สร้าง -> ไม่มีปุ่มซื้อ
@@ -114,8 +150,8 @@ Config.ReviveProductId = 3726412294
 -- ชุบทั้งทีมจ่ายทีเดียว (ราคาเดียว 129 Robux ไม่ว่ากี่คน): Developer Product "Revive All" · 0 = ยังไม่ตั้ง -> ซื้อทีละคนแทน
 Config.ReviveAllProductId = 3728747675
 Config.ReviveAllRobux = 129 -- ราคาที่โชว์ระหว่างรอดึงราคาจริงจาก Roblox
-Config.WorldRobux = 199 -- ราคาที่โชว์ระหว่างรอดึงราคาจริง
-Config.WorldProductId = 3728749227 -- Developer Product "Create World" 199 Robux (จ่ายต่อ 1 โลก) · 0 = Studio สร้างฟรี / เกมจริงปิดปุ่มสร้าง
+Config.WorldRobux = 399 -- ราคาที่โชว์ระหว่างรอดึงราคาจริง
+Config.WorldProductId = 3728749227 -- Developer Product "Create World" 399 Robux (จ่ายต่อ 1 โลก) · 0 = Studio สร้างฟรี / เกมจริงปิดปุ่มสร้าง
 Config.WorldMaxSlots = 5 -- เก็บโลกได้สูงสุดกี่โลกต่อคน
 Config.WorldNightGate = 20 -- เข้าห้องโลกได้ถึงคืน = คืนที่ตัวเองเคยรอดไกลสุด + เท่านี้ (ยังไม่เคยเล่น = คืน 20)
 Config.WorldMaxSize = 8 -- คนในห้องโลกสูงสุด (เซิร์ฟเวอร์ทีมต้องรับได้ >= เท่านี้: Creator Hub > Places > Server size)
@@ -128,7 +164,7 @@ Config.Badges = {
 	{ Id = "Night10", BadgeId = 0, Name = "Survive to Night 10", Stat = "BestNight", Need = 10 },
 	{ Id = "Night25", BadgeId = 0, Name = "Survive to Night 25", Stat = "BestNight", Need = 25 },
 	{ Id = "Night50", BadgeId = 0, Name = "Survive to Night 50", Stat = "BestNight", Need = 50 },
-	{ Id = "Night99", BadgeId = 0, Name = "Conquer 99 Nights", Stat = "BestNight", Need = 99 },
+	{ Id = "Night109", BadgeId = 0, Name = "Conquer 109 Nights", Stat = "BestNight", Need = 109 },
 	{ Id = "Night150", BadgeId = 0, Name = "Legend of the Wilds (150 Nights)", Stat = "BestNight", Need = 150 },
 	{ Id = "Boss1", BadgeId = 0, Name = "Beast Slayer", Stat = "BossKills", Need = 1 },
 	{ Id = "Spirits4", BadgeId = 0, Name = "Guardian of Four Elements", Stat = "TrueEndings", Need = 1 },

@@ -238,7 +238,12 @@ function SoundController.Init(state)
 		set("ForestNight", (inRun and night or not inRun) and 1 or 0)
 		set("Campfire", campK)
 		local biome = SoundController.Biome and SoundController.Biome() or ""
-		set("Wind", inRun and biome == "Air" and 1 or 0)
+		local okW, WC = pcall(require, script.Parent:FindFirstChild("WeatherClient"))
+		local weather = inRun and not night and ((okW and WC and WC.Key) or state:GetAttribute("Weather")) or nil
+		local windy = weather == "Wind" or weather == "Blizzard" or weather == "Tornado" or weather == "DustStorm" or weather == "FireStorm"
+		set("Wind", inRun and (biome == "Air" or windy) and (windy and 1.8 or 1) or 0)
+		set("Rain", (weather == "Drizzle" and 0.6) or ((weather == "Storm" or weather == "SeaStorm") and 1.3) or (weather == "BlueLightning" and 0.5) or 0)
+		set("Hail", weather == "Hail" and 1 or 0)
 	end)
 end
 

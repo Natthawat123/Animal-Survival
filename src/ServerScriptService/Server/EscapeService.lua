@@ -12,6 +12,7 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local PropBuilder = require(Shared.PropBuilder)
+local RunStats = require(script.Parent:WaitForChild("RunStats"))
 
 local EscapeService = {}
 
@@ -358,13 +359,18 @@ function EscapeService:Leave()
 		end
 		pcall(S.DataService.Save, S.DataService, p)
 	end
+	local inRun = {}
+	for _, p in ipairs(game:GetService("Players"):GetPlayers()) do
+		if p:GetAttribute("InRun") then
+			table.insert(inRun, p)
+		end
+	end
 	ctx.FireRun("Cinematic", "Escape", {
 		Gate = self.gate, Center = center, Normal = normal, Ground = gy, Nights = nights, Spirits = spirits,
-		Time = self.EndingTime, Camp = ctx.CampPosition,
+		Time = self.EndingTime, Camp = ctx.CampPosition, Team = RunStats.Summary(inRun),
 	})
-	task.delay(self.EndingTime, function()
-		dir:EndRun({ Result = "Escape", Night = nights })
-	end)
+	-- หน้าสรุปค้างจนทุกคนกด OK แล้วค่อยกลับล็อบบี้ (DirectorService:AwaitSummary)
+	dir:AwaitSummary({ Result = "Escape", Night = nights })
 end
 
 function EscapeService:Start(ctx)

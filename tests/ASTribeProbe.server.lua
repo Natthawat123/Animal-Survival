@@ -91,6 +91,75 @@ if village then
 	end
 end
 
+-- 1b) ทุกหมู่บ้าน (ดิน/น้ำ/ลม): กล่องอยู่ในโถงหัวหน้า · เดินผ่านประตูกว้างถึงกล่อง · ไม่มีหินภูมิประเทศโผล่ในลาน
+do
+	local terrainOnly = RaycastParams.new()
+	terrainOnly.FilterType = Enum.RaycastFilterType.Include
+	terrainOnly.FilterDescendantsInstances = { workspace.Terrain }
+	terrainOnly.IgnoreWater = true
+	for _, v in ipairs(CollectionService:GetTagged("Village")) do
+		if not v:GetAttribute("Capital") then
+			local el = tostring(v:GetAttribute("Element"))
+			local c = center(v)
+			local chest
+			for _, d in ipairs(v:GetDescendants()) do
+				if d:IsA("Model") and CollectionService:HasTag(d, "Chest") then
+					chest = d
+				end
+			end
+			-- หินภูมิประเทศ: ยิงลงตารางในลาน r<64 พื้นต้องเรียบ (สูงกว่ากลางลานไม่เกิน 4)
+			local bumps = 0
+			for gx = -60, 60, 6 do
+				for gz = -60, 60, 6 do
+					if gx * gx + gz * gz < 64 * 64 then
+						local hit = workspace:Raycast(Vector3.new(c.X + gx, c.Y + 80, c.Z + gz), Vector3.new(0, -160, 0), terrainOnly)
+						if hit and hit.Position.Y > c.Y + 4 then
+							bumps += 1
+							if bumps <= 6 then
+								print(string.format("[AS] TRIBEPROBE bump %s at (%d,%d) dy=%.1f mat=%s", el, gx, gz, hit.Position.Y - c.Y, hit.Material.Name))
+							end
+						end
+					end
+				end
+			end
+			check("no_rock_" .. el, bumps == 0, "bumps=" .. bumps)
+			if chest then
+				local cp = chest:GetPivot().Position
+				local toGate = Vector3.new(c.X - cp.X, 0, c.Z - cp.Z)
+				check("chest_in_hall_" .. el, toGate.Magnitude > 36 and toGate.Magnitude < 46, string.format("dist=%.1f", toGate.Magnitude))
+				local dir = toGate.Unit
+				-- เดินจากหน้าประตูโถงเข้าไปถึงกล่อง
+				local start = Vector3.new(cp.X, c.Y + 4, cp.Z) + dir * 19
+				player.Character:PivotTo(CFrame.lookAt(start, Vector3.new(cp.X, start.Y, cp.Z)))
+				task.wait(0.6)
+				local hum = player.Character:FindFirstChildOfClass("Humanoid")
+				local root = player.Character.HumanoidRootPart
+				local goal = Vector3.new(cp.X, c.Y, cp.Z) + dir * 3.6
+				local t0 = os.clock()
+				while os.clock() - t0 < 7 do
+					hum:MoveTo(goal)
+					if (Vector3.new(root.Position.X - goal.X, 0, root.Position.Z - goal.Z)).Magnitude < 2 then
+						break
+					end
+					task.wait(0.2)
+				end
+				local dd = Vector3.new(root.Position.X - goal.X, 0, root.Position.Z - goal.Z).Magnitude
+				check("walk_in_" .. el, dd < 2.5, string.format("left=%.1f", dd))
+				-- ภาพ: จากกลางลานมองโถงหัวหน้า + จากประตูมองกล่องข้างใน
+				for k, camAt in ipairs({ Vector3.new(cp.X, c.Y + 12, cp.Z) + dir * 44, Vector3.new(cp.X, c.Y + 7, cp.Z) + dir * 15 }) do
+					local sh = Instance.new("CFrameValue")
+					sh.Name = "VillageShot"
+					sh.Value = CFrame.lookAt(camAt, Vector3.new(cp.X, c.Y + 3, cp.Z))
+					sh:SetAttribute("Tag", el .. "_" .. k)
+					sh.Parent = ReplicatedStorage
+					task.wait(2.5)
+					sh:Destroy()
+				end
+			end
+		end
+	end
+end
+
 -- 2) ป้อมไบโอมไฟ: ปีนบันไดขึ้นหอ/เสาประตูถึงยอดจริง (เดินชนบันได Humanoid ปีนเอง)
 if capital then
 	local ladders = {}

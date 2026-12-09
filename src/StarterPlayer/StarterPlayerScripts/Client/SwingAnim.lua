@@ -179,6 +179,11 @@ S.TorchB = { Impact = 0.45, Keys = { -- คบเพลิง: ปัดไฟ�
 	{ 0.45, RS = { 90, 50, 0 }, RE = { 0 }, W = { 0, 25, 0 } },
 	{ 0.7, RS = { 90, 55, 0 }, W = { 0, 26, 0 } },
 } }
+S.RodCast = { Impact = 0.45, Keys = { -- เบ็ด: ง้างไปข้างหลังเหนือไหล่ แล้วเหวี่ยงไปข้างหน้า
+	{ 0.25, RS = { 170, 10, 0 }, RE = { 40 }, W = { 6, -10, 0 } },
+	{ 0.45, RS = { 95, 0, 0 }, RE = { 0 }, W = { -10, 5, 0 } },
+	{ 0.75, RS = { 80, 0, 0 }, W = { -6, 5, 0 } },
+} }
 S.CastFire = { Impact = 0.4, Keys = { -- คทาไฟ: กระแทกคทาไปข้างหน้า มือซ้ายผลักฝ่ามือตาม
 	{ 0.2, RS = { 70, -10, 0 }, RE = { 60 }, LS = { 60, 30, 0 }, LE = { 50 }, W = { 6, -15, 0 } },
 	{ 0.4, RS = { 100, 5, 0 }, RE = { 0 }, LS = { 95, -15, 0 }, LE = { 0 }, W = { -10, 10, 0 } },
@@ -218,9 +223,10 @@ local SETS = {
 	EmberBlade = { "Cleave", "Sweep" }, FourfoldBlade = { "Cleave", "Sweep", "Leap" },
 	Scythe = { "ReapA", "ReapB", "ReapC" }, BloodScythe = { "ReapA", "ReapB", "ReapC" },
 	Spear = { "ThrustA", "ThrustB" }, TidalTrident = { "ThrustA", "ThrustB", "ThrustC" },
-	Torch = { "TorchA", "TorchB" },
+	Torch = { "TorchA", "TorchB" }, FishingRod = { "RodCast" },
 	EmberStaff = { "CastFire" }, ArcaneStaff = { "CastArcane" }, VerdantStaff = { "CastVerdant" },
 	Bow = { "Bow" }, GaleBow = { "Bow" }, Crossbow = { "Crossbow" },
+	TribeSpear = { "ThrustA", "ThrustB" }, TribeBow = { "Bow" },
 }
 SwingAnim.Styles, SwingAnim.Sets = S, SETS -- เทสต์ถ่ายภาพทุกท่า (tests/ASSwingProbe)
 local BY_KIND = { Axe = { "ChopA", "ChopX" }, Pick = { "Pick" }, Hammer = { "ClubA", "ClubB" }, Sword = { "SwordA", "SwordB", "SwordC" },

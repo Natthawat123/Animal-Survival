@@ -1,11 +1,184 @@
 --[[ ASDropProbe (server) — build_rbxlx.py --dropprobe · เสกของตกหน้าผู้เล่น แล้ว log ชิ้นส่วน/ตำแหน่งฝั่งเซิร์ฟเวอร์ ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-if not ReplicatedStorage:FindFirstChild("ASDropProbe") then
-	return
+if not ReplicatedStorage:FindFirstChild("ASDropProbe") or (ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "drag") then
+	return -- (--dropprobe=drag: ASDragProbe.*)
 end
 local Server = game:GetService("ServerScriptService"):WaitForChild("Server")
 
 -- --dropprobe=worldsave / --resumejson: เซฟโลกตอนเจ้าของออก -> เปิดใหม่จากเซฟ ได้ของเดิมไหม
+if ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "bossfling" then
+	task.spawn(function()
+		local Players = game:GetService("Players")
+		local PhysicsService = game:GetService("PhysicsService")
+		local player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+		local state = ReplicatedStorage:WaitForChild("GameState")
+		repeat
+			task.wait(1)
+		until state:GetAttribute("Ready") and player.Character
+		task.wait(4)
+		local S = function(n)
+			return require(Server:WaitForChild(n))
+		end
+		S("LobbyService"):Depart(player)
+		task.wait(8)
+		player:SetAttribute("TestGod", true)
+		local animals = S("AnimalService")
+		print("[AS] BOSSFLING collidable Bosses/ASPlayers=" .. tostring(PhysicsService:CollisionGroupsAreCollidable("Bosses", "ASPlayers")))
+		local fails = 0
+		for _, id in ipairs({ "Terragon", "Leviathan", "TempestRoc", "Solfang" }) do
+			local root = player.Character.HumanoidRootPart
+			local start = root.Position
+			local a = animals:Spawn(id, start + Vector3.new(0, 4, 30), { Kind = "Boss" })
+			if not a then
+				print("[AS] BOSSFLING missing " .. id)
+				continue
+			end
+			local grp = a.Root.CollisionGroup
+			local pgrp = root.CollisionGroup
+			-- วางผู้เล่นใต้ตัวบอส (โดนเหยียบ) แล้วปล่อยบอสไล่ 20 วิ
+			player.Character:PivotTo(CFrame.new(a.Root.Position + Vector3.new(0, -2, 0)))
+			local maxV, minY, maxDist = 0, math.huge, 0
+			local t0 = os.clock()
+			while os.clock() - t0 < 20 do
+				local r = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+				if r then
+					maxV = math.max(maxV, r.AssemblyLinearVelocity.Magnitude)
+					minY = math.min(minY, r.Position.Y)
+					maxDist = math.max(maxDist, ((r.Position - start) * Vector3.new(1, 0, 1)).Magnitude)
+				end
+				task.wait(0.1)
+			end
+			local fell = minY < start.Y - 60
+			if fell or maxV > 200 then
+				fails += 1
+			end
+			print(string.format("[AS] BOSSFLING %s bossGroup=%s playerGroup=%s maxSpeed=%.0f lowestY=%.0f (startY %.0f) maxDrift=%.0f %s", id, grp, pgrp, maxV, minY, start.Y, maxDist,
+				(fell or maxV > 200) and "FAIL" or "PASS"))
+			animals:Remove(a)
+			player.Character:PivotTo(CFrame.new(start + Vector3.new(0, 3, 0)))
+			task.wait(3)
+		end
+		print(string.format("[AS] BOSSFLING FINISHED fails=%d", fails))
+	end)
+	return
+end
+if ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "guide" then
+	task.spawn(function()
+		local Players = game:GetService("Players")
+		local player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+		local state = ReplicatedStorage:WaitForChild("GameState")
+		repeat
+			task.wait(1)
+		until state:GetAttribute("Ready") and player.Character
+		local S = function(n)
+			return require(Server:WaitForChild(n))
+		end
+		local ds = S("DataService")
+		local data = ds:Get(player)
+		data.Guide, data.BestNight, data.NightsTotal, data.Hints = nil, 0, 0, {}
+		local ruby0 = data.Diamonds or 0
+		task.wait(4)
+		S("LobbyService"):Depart(player)
+		task.wait(12)
+		print("[AS] GUIDE start step=" .. tostring(player:GetAttribute("GuideStep")) .. " bench=" .. tostring(state:GetAttribute("BenchPos")))
+		local q, drops = S("QuestService"), S("DropService")
+		local function report(tag)
+			print(string.format("[AS] GUIDE %s -> step=%s data.Guide=%s", tag, tostring(player:GetAttribute("GuideStep")), tostring(data.Guide)))
+		end
+		task.wait(8) -- client ถ่ายขั้น 1 (ลูกศรไปต้นไม้)
+		q:Progress(player, "Gather", 1, "Stone") -- ไม่ใช่ไม้: ต้องไม่ข้ามขั้น
+		report("gather-stone")
+		q:Progress(player, "Gather", 2, "Wood")
+		report("gather-wood")
+		local root = player.Character.HumanoidRootPart
+		drops:Spawn("Wood", 1, root.Position + root.CFrame.LookVector * 30 + Vector3.new(0, 3, 0))
+		task.wait(8) -- ขั้น 2: ลูกศรไปไม้บนพื้น
+		local m
+		for _, c in ipairs(workspace.Drops:GetChildren()) do
+			if c:GetAttribute("ItemId") == "Wood" then
+				m = c
+			end
+		end
+		if m then
+			player.Character:PivotTo(CFrame.new(m:GetPivot().Position + Vector3.new(2, 3, 0)))
+			task.wait(0.5)
+			drops:Pickup(player, m) -- ทางจริง: เก็บเข้ากระสอบ
+		end
+		report("pickup-real")
+		task.wait(8) -- ขั้น 3: กองไฟ
+		q:Progress(player, "Fuel", 10)
+		report("fuel")
+		task.wait(8) -- ขั้น 4: โต๊ะคราฟต์
+		q:Progress(player, "Craft", 1)
+		report("craft")
+		task.wait(8) -- ขั้น 5: รอดคืน
+		player:SetAttribute("Hunger", 10) -- คำแนะนำ "หิว" ต้องเด้ง
+		task.wait(6)
+		q:Progress(player, "Night", 1, 1)
+		report("night")
+		task.wait(3)
+		print(string.format("[AS] GUIDE FINISHED step=%s data.Guide=%s ruby %d -> %d hints=%s", tostring(player:GetAttribute("GuideStep")), tostring(data.Guide), ruby0, data.Diamonds or 0,
+			tostring(player:GetAttribute("GuideHints"))))
+		-- กลับล็อบบี้/เข้ารอบใหม่: จบแล้วต้องไม่ขึ้นอีก
+		player:SetAttribute("InRun", false)
+		player:SetAttribute("InRun", true)
+		task.wait(1)
+		print("[AS] GUIDE rerun step=" .. tostring(player:GetAttribute("GuideStep")))
+		task.wait(8)
+		print("[TEST] DONE guide")
+	end)
+	return
+end
+if ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "salvage" then
+	task.spawn(function()
+		local Players = game:GetService("Players")
+		local player = Players:GetPlayers()[1] or Players.PlayerAdded:Wait()
+		local state = ReplicatedStorage:WaitForChild("GameState")
+		repeat
+			task.wait(1)
+		until state:GetAttribute("Ready") and player.Character
+		task.wait(4)
+		local S = function(n)
+			return require(Server:WaitForChild(n))
+		end
+		S("LobbyService"):Depart(player)
+		task.wait(8)
+		local camp, inv = S("CampService"), S("InventoryService")
+		print("[AS] SALVAGE hopper=" .. tostring(camp.hopper and camp.hopper:GetFullName()))
+		for _, id in ipairs({ "BuildHammer", "SpikedClub" }) do
+			inv:Add(player, id, 1, true)
+			task.wait(1)
+			local tool = player.Backpack:FindFirstChild(id, true) or player.Character:FindFirstChild(id, true)
+			for _, t in ipairs(player.Backpack:GetChildren()) do
+				if t:IsA("Tool") and t:GetAttribute("ItemId") == id then
+					tool = t
+				end
+			end
+			if tool then
+				player.Character.Humanoid:EquipTool(tool)
+			end
+			task.wait(0.5)
+			if camp.hopper then
+				player.Character:PivotTo(CFrame.new(camp.hopper.Position + Vector3.new(0, 2, 8)))
+			end
+			task.wait(1)
+			local held = player.Character:FindFirstChildOfClass("Tool")
+			local before = table.clone(inv.Camp)
+			camp:SalvageHeld(player)
+			task.wait(3)
+			local diff = {}
+			for k, v in pairs(inv.Camp) do
+				if v ~= (before[k] or 0) then
+					table.insert(diff, k .. "+" .. (v - (before[k] or 0)))
+				end
+			end
+			print(string.format("[AS] SALVAGE %s toolFound=%s held=%s heldItemId=%s cost=%s count=%d campGain=%s", id, tostring(tool ~= nil),
+				tostring(held and held.Name), tostring(held and held:GetAttribute("ItemId")), tostring(camp.SalvageCost(id) ~= nil), inv:Count(player, id), table.concat(diff, ",")))
+		end
+		print("[AS] SALVAGE FINISHED")
+	end)
+	return
+end
 if ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "story" then
 	return -- ป้ายเรื่องราว: เครื่องผู้เล่นถ่ายเอง
 end

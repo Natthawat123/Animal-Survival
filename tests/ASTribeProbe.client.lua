@@ -13,6 +13,12 @@ RunService:BindToRenderStep("TribeCam", Enum.RenderPriority.Last.Value, function
 	end
 end)
 ReplicatedStorage.ChildAdded:Connect(function(c)
+	if c.Name == "VillageShot" then
+		look = c.Value
+		task.wait(1)
+		print("[SHOT] village_" .. tostring(c:GetAttribute("Tag")))
+		return
+	end
 	if c.Name ~= "TribeShot" then
 		return
 	end

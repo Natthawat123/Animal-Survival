@@ -104,8 +104,8 @@
 103	40 Wood, 20 Stone, 2 Wood Walls
 104	8 Coal, Torch, Lantern
 105	8CEB96
-106	99 NIGHTS CONQUERED
-107	99 nights... and beyond
+106	109 NIGHTS CONQUERED
+107	109 nights... and beyond
 108	<font color="#%s">%s %d/%d</font>
 109	<font color="#FFCD32">%s</font>  ·  %s  ·  %s
 110	<font color="#FFE066" size="40">Camp News</font>\n\nSurvive milestone nights (every 5-25 nights)\n= Earn Ruby ♦️\n\nRescue a Spirit Pup = ♦️15\n<font color="#8CFF8C">Free Ruby at the green cauldron every day!</font>
@@ -210,7 +210,7 @@
 209	Boss
 210	Boss lairs are at the heart of each element zone — get ready before you go in
 211	Boss still alive · Dawn in %s
-212	Bosses attack on nights 25 · 50 · 75 · 99 — dodge the warning circles on the ground!
+212	Bosses attack on nights 25 · 50 · 75 · 109 — dodge the warning circles on the ground!
 213	Boulder
 214	Boundary
 215	Bow
@@ -275,7 +275,7 @@
 274	Combat
 275	Come here
 276	Coming soon
-277	Conquer 99 Nights
+277	Conquer 109 Nights
 278	Continue only works in the published game — starting a new run
 279	Continue · Night 
 280	Continuing the saved run from Night 
@@ -771,7 +771,6 @@
 770	Pickaxe. Mines rock and ore fast
 771	Picked
 772	Pine Forest
-773	Ping
 774	Pioneer
 775	Place
 776	Place it to rest and skip 1 day (counts +1 day survived · placed at night, it counts in the morning) · Max 1 bed per server per run
@@ -977,10 +976,10 @@
 976	Survival Instinct
 977	Survive %d nights
 978	Survive %d nights with friends
-979	Survive 99 nights
-980	Survive 99 nights = conquered! But you can keep playing endlessly to climb the leaderboard
-981	Survive 99 nights = conquered! Keep playing to climb the leaderboard
-982	Survive 99 nights in the wilds of Earth, Water, Frost and Fire
+979	Survive 109 nights
+980	Survive 109 nights = conquered! But you can keep playing endlessly to climb the leaderboard
+981	Survive 109 nights = conquered! Keep playing to climb the leaderboard
+982	Survive 109 nights in the wilds of Earth, Water, Frost and Fire
 983	Survive nights
 984	Survive to Night 10
 985	Survive to Night 25
@@ -1142,7 +1141,6 @@
 1141	Wandering Trader
 1142	War Hammer
 1143	Warn
-1144	Warp
 1145	Warrior
 1146	Warrior Kit
 1147	Water
@@ -1183,8 +1181,8 @@
 1182	You already bought this kit (you'll get it when you depart)
 1183	You already have 
 1184	You already have the %s class — got %d Ruby instead
-1185	You conquered 99 Nights in the Wilds!
-1186	You conquered 99 nights — the true ending
+1185	You conquered 109 Nights in the Wilds!
+1186	You conquered 109 nights — the true ending
 1187	You died on night %d — watch your teammates survive, or go back to the lobby
 1188	You died... no respawning this run
 1189	You died... no respawning this run · %d teammates still alive
@@ -1218,7 +1216,7 @@
 1217	per game (whole server)
 1218	per player
 1219	the team
-1220	~ SURVIVE 99 NIGHTS ~
+1220	~ SURVIVE 109 NIGHTS ~
 1221	—  The team departs when full, or when time runs out  —
 1222	— Element Boss —
 1223	… (stand still)
@@ -1492,7 +1490,6 @@
 1491	Pass coming soon
 1492	Pass exclusive — coming soon
 1493	Pending
-1494	Pick Up
 1495	Sage
 1496	Sage's Blessing
 1497	THE MOONFANG
@@ -1612,14 +1609,13 @@
 1611	Reconnecting to camp...
 1612	Go to the crafting bench to craft
 1613	The %s Sanctum is cleared · you can still enter, but it won't reset this run
-1614	No wood in your sack
+1614	Every 5 nights a Blood Moon rises and every element's pack attacks at once
 1615	No wood or raw meat in your sack to throw into the fire
 1616	Only wood and raw meat can go into the fire
 1617	Throw wood into the campfire — if it goes out, the safe zone is gone!
 1618	🔥 The fire is dying! About %s left — throw wood in, quick
 1619	🔒 Needs Campfire Lv.%d
 1620	🔥 Upgrade the campfire to Lv.%d to enter this shrine
-1614	Every 5 nights a Blood Moon rises and every element's pack attacks at once
 1621	Waystone
 1622	Waystone Teleporter
 1623	Waystone teleporter. Place it anywhere on the map, not just in camp · Stand on it, press E and pick any other Waystone to warp there · Max 8 per server
@@ -1653,9 +1649,9 @@
 1651	%s opened the portal vote · If most of the team agrees, the run ends with a cutscene and everyone returns to the lobby
 1652	A PORTAL HOME
 1653	It opened at the edge of camp — vote there to leave, or keep surviving
-1654	The 99th night is over — a way out of the wilds has opened
+1654	The 109th night is over — a way out of the wilds has opened
 1655	Gather at the portal and vote — leave together, or stay and keep surviving
-1656	Night 99 has passed...
+1656	Night 109 has passed...
 1657	For the first time, the forest is silent
 1658	The campfire that kept you alive burns bright one last time
 1659	Night after night, it held back the dark
@@ -1790,17 +1786,17 @@
 1788	Spirit pups of the four lands are lost here too. Rescue them all and take them home with you.
 1789	THE FOUR LANDS
 1790	Brave Earth, Water, Frost and Fire — clear the shrines and sanctums, and defeat each land's boss.
-1791	99 NIGHTS
-1792	Survive 99 nights until the portal opens again — and bring everyone home!
-1793	99 NIGHTS IN THE WILDS
+1791	109 NIGHTS
+1792	Survive 109 nights until the portal opens again — and bring everyone home!
+1793	109 NIGHTS IN THE WILDS
 1794	Skip ⏭
 1795	Begin ▶
 1796	🎬 Story
-1797	Our story:\nOur time machine broke and threw us into the ancient past!\n1. Survive the Moonfang\n2. Rescue the 4 Spirit Pups\n3. Go home when the portal opens on night 99
-1798	Survive 99 nights until the portal home opens
+1797	Our story:\nOur time machine broke and threw us into the ancient past!\n1. Survive the Moonfang\n2. Rescue the 4 Spirit Pups\n3. Go home when the portal opens on night 109
+1798	Survive 109 nights until the portal home opens
 1799	Lost in time
-1800	Survive 99 nights in the ancient wilds of Earth, Water, Frost and Fire until the portal home opens
-1801	<font color="#FFE066" size="36">Our Story</font>\n\nA time machine test went wrong and threw us into the ancient past!\n\nSurvive the Moonfang · Rescue the 4 Spirit Pups\nClear the shrines, sanctums and bosses of the 4 lands\n\n<font color="#8CFF8C">The portal home opens on night 99!</font>
+1800	Survive 109 nights in the ancient wilds of Earth, Water, Frost and Fire until the portal home opens
+1801	<font color="#FFE066" size="36">Our Story</font>\n\nA time machine test went wrong and threw us into the ancient past!\n\nSurvive the Moonfang · Rescue the 4 Spirit Pups\nClear the shrines, sanctums and bosses of the 4 lands\n\n<font color="#8CFF8C">The portal home opens on night 109!</font>
 1802	Loy Krathong Festival
 1803	Enter Festival
 1804	Collect
@@ -1833,13 +1829,13 @@
 1831	Earth, Water, Frost and Fire — clear the shrines and sanctums, defeat each land's boss
 1832	Rescue all 4 pups
 1833	Find the shrines where the spirit pups are caged, beat the guardians and bring them to camp
-1834	Survive 99 nights, go home
-1835	Survive all 99 nights with the 4 pups — the portal opens and takes everyone home!
+1834	Survive 109 nights, go home
+1835	Survive all 109 nights with the 4 pups — the portal opens and takes everyone home!
 1836	Start the adventure! ▶
 1837	Beware the mysterious tribe
 1838	Explore the 4 biomes
 1839	Rescue all 4 animals
-1840	Survive 99 nights & go home
+1840	Survive 109 nights & go home
 1841	An experiment went wrong\nand everyone was pulled through the portal\ninto the ancient world
 1842	Chop trees, mine rocks, collect materials\nto craft tools, weapons\nand upgrade your camp
 1843	Build shelter, walls and defenses\nto get ready for the attacks at night
@@ -1847,7 +1843,7 @@
 1845	Fight off attacks, set traps\nand stop the tribe\nthat gets in the way of your mission
 1846	Explore 4 lands: the primeval forest,\nthe forgotten desert, the ice kingdom and the volcano lands\nand face the boss of each biome
 1847	Find where the captured animals are held,\ndefeat the enemies and free them\nback to camp — all 4 of them
-1848	Survive all 99 nights,\nrescue all 4 animals\nand activate the portal\nto travel back to the present!
+1848	Survive all 109 nights,\nrescue all 4 animals\nand activate the portal\nto travel back to the present!
 1849	📖 Survival Guide
 1850	You must be at the festival shop
 1851	🌸 Not enough krathongs
@@ -1875,8 +1871,6 @@
 1873	⛺ Chief's chest · Frost tribe village
 1874	Place Stone
 1875	SKULL STRONGHOLD
-Place the 3 Skull Stones to break the seal
-(chief's chests of the Earth, Water and Frost tribe villages)
 1876	You need the %s — open the chief's chest in the %s tribe village
 1877	%s placed the %s (%d/%d)
 1878	🔥 The seal is broken — the Skull Stronghold gate is open!
@@ -1909,3 +1903,499 @@ Place the 3 Skull Stones to break the seal
 1905	On the glowing altar in the center of the Frost tribe village · Bring all 3 Skull Stones to the Fire stronghold gate
 1906	Defeat all the tribe guards first! (%d left)
 1907	Defeat all the tribe guards first!
+1908	Skull Tribe Spear
+1909	Skull Tribe Bow
+1910	Skull Tribe Shield
+1911	Skull Tribe Mask
+1912	Skull tribe war spear · Long reach and sets enemies on fire
+1913	Skull tribe bone bow · Long range, arrows pierce 2 enemies
+1914	Skull tribe shield · Block only (can't attack) · take 50% less damage while holding it
+1915	Skull tribe war mask · Worn on the head (on top of body armor) · Max HP +30
+1916	📦 Skull tribe chest · Earth/Water/Frost tribe villages
+1917	👑 Skull chief's chest · top of the Fire stronghold
+1918	🛡 Take %d%% less damage while holding
+1919	Skull Chief's Chest
+1920	Skull Tribe Chest
+1921	Tribe Chest
+1922	🎭 You put on the Skull Tribe Mask! Max HP +30
+1923	🗼 The Sky Lighthouse has appeared over the Earth wilds — a dungeon gate opened beneath it!
+1924	🗼 The Crystal Guardian fell — its treasure is open!
+1925	🗼 Guardian's Treasure claimed! It refills when the Guardian returns
+1926	Sky Lighthouse · Floor 1
+1927	Enter Dungeon
+1928	Sky Lighthouse
+1929	Guardian's Treasure
+1930	SKY LIGHTHOUSE · FLOOR 1
+1931	THE SKY LIGHTHOUSE
+1932	A floating citadel appeared over the Earth wilds — a dungeon gate opened beneath it
+1933	Something is descending from the clouds over the Earth wilds...
+1934	A floating citadel — its crystal lamp sweeps the wilds
+1935	A dungeon gate opened beneath it — Floor 1 awaits: monsters, crystals and treasure
+1936	Sky Crystal
+1937	Sky Lighthouse Treasure
+1938	Crystal Guardian
+1939	🏰 The Sky Citadel descended over the Earth wilds — a dungeon gate opened beneath it!
+1940	🏰 The Crystal Guardian fell — its treasure is open!
+1941	🏰 Guardian's Treasure claimed! It refills when the Guardian returns
+1942	Sky Citadel · Floor 1
+1943	Sky Citadel
+1944	SKY CITADEL · FLOOR 1
+1945	THE SKY CITADEL
+1946	A floating citadel descended over the Earth wilds — a dungeon gate opened beneath it
+1947	The sky is splitting open over the Earth wilds...
+1948	A floating citadel descends from the heavens
+1949	Sky Citadel Treasure
+1950	Upgrades all built + future ones
+1951	Player
+1952	Damage
+1953	Crafted
+1954	Auto Sack
+1955	Press E on an item and your sack comes out by itself
+1956	🐺 Tonight the animals raid the camp — get ready!
+1957	💀 Tonight the Skull Tribe raids the camp — get ready!
+1958	🩸 Tonight is the Blood Moon — crazed beasts will attack!
+1959	👑 Tonight the boss is coming — get ready!
+1960	Animal raid in %d nights
+1961	Skull Tribe raid in %d nights
+1962	Blood Moon in %d nights
+1963	Skull Tribe wave %d has arrived
+1964	Blood Moon wave %d has arrived
+1965	Tonight: Animal Raid!
+1966	Tonight: Skull Tribe Raid!
+1967	Tonight: Blood Moon!
+1968	Tonight: Boss Night!
+1969	Animals are coming — back to the campfire!
+1970	The Skull Tribe is coming — back to the campfire!
+1971	The Blood Moon rises — back to the campfire!
+1972	The boss is coming — back to the campfire!
+1973	  (busy)
+1974	  ·  waiting for the host to enter the world
+1975	 (host) left the world
+1976	 -> respawn
+1977	 Lv.
+1978	 closed the room
+1979	 is busy right now
+1980	 joined your world room
+1981	 left your world room
+1982	 revived the whole team!
+1983	 revived you!
+1984	 · %s %d m
+1985	 · +%d more
+1986	 · Night 
+1987	 · whole run
+1988	 · whole team, whole run
+1989	 — wait for the host to enter the world
+1990	! Max HP +
+1991	%d %s
+1992	%d %s → Camp
+1993	%d / %d players
+1994	%dk
+1995	%s can't join — their best night (%d) isn't within ±%d of yours (%d)
+1996	%s recovered to full HP — you left the arena
+1997	%s · %dm
+1998	%s%s\n%d m
+1999	%s+$
+2000	&w=48&h=48
+2001	(empty = anyone can join)
+2002	+ Create World
+2003	+ Create World   
+2004	+%d %s
+2005	109 nights of survival, full of danger, mystery and friendship. The portal opens only for the brave who stand together!
+2006	A team of inventors built a portal to travel back in time. But the test went terribly wrong: the portal tore open and pulled everyone into an ancient world that no one had ever seen before.
+2007	Absolute Blizzard!
+2008	Abyssal Charge!
+2009	Again!
+2010	Already at max level
+2011	Any one of these
+2012	Avalanche Leap!
+2013	Avatar
+2014	BUFF GAINED
+2015	Back to Lobby
+2016	Base
+2017	Behind
+2018	Broken
+2019	Build
+2020	Builder's hammer. Hold it and click a building to move it or remove it (picks it up whole)
+2021	But the journey is never easy. Every night, packs of wild animals hunt and raid your camp, while the mysterious tribe ambushes you, sets traps, steals resources and harasses the camp. Be ready for anything each night: defend the camp, fight the tribe and face beasts that grow stronger and stronger.
+2022	Capital
+2023	Cell
+2024	Checking...
+2025	Chest
+2026	Clear
+2027	Close Room
+2028	Common
+2029	Contents
+2030	Cost
+2031	Couldn't join
+2032	Couldn't load your save data right now — please rejoin in a moment. Your progress is safe.
+2033	Create World   
+2034	Create a New World
+2035	Creating worlds is coming soon
+2036	Elite
+2037	Escape
+2038	Everyone is already up — got 1 Revive Ticket instead
+2039	Find new codes on the game page and in the game's group
+2040	Forest
+2041	Free (dev)
+2042	Free (test)
+2043	Gale
+2044	Gate
+2045	Get the Season Pass, then reach premium tier %d
+2046	Glacial Lances!
+2047	Glacier Quake!
+2048	Heal
+2049	Health
+2050	Host %s  ·  %s  ·  %s
+2051	Host %s (best %d)  ·  %s  ·  %d/%d players
+2052	Hydro Missiles!
+2053	Inferno Sweep!
+2054	Invite players in this server
+2055	Invited ✓
+2056	Key
+2057	Leave Room
+2058	Lighthouse
+2059	Look
+2060	Maelstrom!
+2061	Magma Quake!
+2062	Mask
+2063	Max %d worlds
+2064	Meteor Storm!
+2065	Monument
+2066	Moonfang
+2067	Multi
+2068	My Worlds
+2069	Need Night %d-%d
+2070	New world
+2071	No one else in this server yet
+2072	No world rooms open right now
+2073	No worlds yet — press + Create World
+2074	Not enough materials: 
+2075	Open Room
+2076	Open to everyone
+2077	Pets
+2078	Pic
+2079	Picked up %s — it's back in your hotbar
+2080	Prism
+2081	Put
+2082	Radius
+2083	Raid
+2084	Range
+2085	Reach Pass Lv.
+2086	Remove = pick it up whole (back to your hotbar)
+2087	Removed %s (its day bonus was already used, so it isn't returned)
+2088	Retired — owners got 1 free world (Worlds menu)
+2089	Reveal
+2090	Revive All (%d)  %s %d
+2091	Revive Me  
+2092	Revive Me (Ticket %d)
+2093	Revived the whole team (%d)!
+2094	Reward at Season Pass premium tier %d — claim it in Quests
+2095	Riding
+2096	Ring
+2097	Ring of Inferno!
+2098	Rolling Avalanche!
+2099	Season Pass Lv.
+2100	Season Pass tier 
+2101	Set
+2102	Sites
+2103	Skill: summon 5 bats (200 HP) that attack monsters (half damage to bosses) · Lasts 80s · Cooldown 120s · Using it again replaces the old swarm
+2104	Someone already took this Skull Stone
+2105	Spirit Pups in camp
+2106	Storage
+2107	Stronghold Treasure
+2108	Sure?
+2109	Survive 109 Nights
+2110	THE MYSTERIOUS PORTAL
+2111	Tectonic Slam!
+2112	Teleporter
+2113	Terra
+2114	That world room is full
+2115	That world room is gone
+2116	The host
+2117	The host removed you from the world room
+2118	The world is saved. Returning to the lobby in %d...
+2119	Tide
+2120	Tough
+2121	Tribe
+2122	Triple Earth Rift!
+2123	Triple Tidal Wave!
+2124	Tsunami Slam!
+2125	Tut
+2126	Use any one: 
+2127	Victory
+2128	Waiting for team (%d/%d)
+2129	Walk
+2130	Waypoint
+2131	When they woke up, they were stranded in a mysterious land of ancient forests, wild animals and dangerous creatures lurking in the shadows, above all the wolves and shadow foxes that hunt at night. Work together to build a camp, gather resources, find food, craft weapons and set up defenses to survive.
+2132	While exploring, you discover 4 mysterious animals captured by fierce beasts and a strange tribe and locked away across the ancient world. Journey through 4 biomes: the Primeval Forest, the Forgotten Desert, the Frozen Kingdom and the Volcanic Lands. Each is full of ancient temples and shrines hiding puzzles, treasure and the secrets of the portal, guarded by beasts and a boss you must defeat to open the way and free the captured animals.
+2133	Wild
+2134	Workbench
+2135	World
+2136	World name
+2137	Worlds in this server
+2138	You can keep up to %d worlds — delete one first
+2139	Your Room
+2140	Your best is Night %d — this host's best is Night %d. You can only join hosts within ±%d nights (Night %d-%d)
+2141	Your best: Night %d · you can join hosts whose best is within ±%d nights
+2142	Your room is full
+2143	Your ultimate goal: survive all 109 nights and bring the 4 animals home. Clear the trials of all 4 biomes, defeat their bosses and gather the energy pieces, and the portal that brought you here will open once more. Defend it from one final danger, then lead the 4 animals safely back to the present.
+2144	Your world saves every dawn until the whole team falls. Friends with the password (or your invite) can join your room.
+2145	[%c]
+2146	^%s+
+2147	^Shrine(%a+)$
+2148	e.g. Wolf Den
+2149	new world
+2150	… (you walk slower)
+2151	▶ Enter World
+2152	▶ Enter World (
+2153	♦️ +50 Ruby
+2154	♦️ Ruby x%d
+2155	⚔ %d
+2156	✔ Correct password — joining...
+2157	✚ %d
+2158	❤ %d
+2159	⬆ %s upgraded to Lv.%d!
+2160	⭕ %d
+2161	🌍 %s  ·  Night %d
+2162	🌍 %s is open%s — invite friends or wait for them to join
+2163	🌍 Created 
+2164	🌍 Joined 
+2165	🌍 Thanks for buying Save Run — you got 1 free world (press + Create World)
+2166	🌍 The host closed the world room
+2167	🌍 The host deleted the world
+2168	🌍 The world host isn't here — this world is closed
+2169	🌍 The world owner left — their world is saved
+2170	🌍 World purchased — press + Create to make it
+2171	🌍 World room closed
+2172	🌍 World saved · Night %d
+2173	🌍 Worlds
+2174	🌸 %d
+2175	🎟 Get Season Pass
+2176	🎟 Season 
+2177	🎭 You put on the 
+2178	🎯 %d
+2179	🐢 %d%%
+2180	🐺 The Moonfang's howl chills you — you slow down!
+2181	💀 Skull Tribe Raid · 
+2182	💀 The whole team fell — this world is lost
+2183	💀 The whole team is down — %ds to revive
+2184	📨 %s invited you to %s (%s)
+2185	📨 Invite Players
+2186	📨 Invited 
+2187	🔒 Join
+2188	🔒 Password
+2189	🔒 Password for 
+2190	🔒 Password: 
+2191	🔒 Wrong password — ask the host for it
+2192	🔥 Camp   ⛩ Spirit Pup Shrine   💀 Boss Lair   🏛 Ancient Sanctum   👹 Tribe Village   ▣ Chest   ☄ Events   ▲ You   ● Teammates   (places show up once the campfire light reaches them or you visit) · 📍 Click the map to place a marker
+2193	🔥 In camp: uses items in your sack first, then takes from camp storage
+2194	🔥 Stored %d items in the camp storage
+2195	🗑 World deleted
+2196	No wood in your sack
+2197	🎭 You put on the %s! Max HP +%d
+2198	Reach Pass Lv.%d
+2199	Decline
+2200	OK
+2201	Place the 3 Skull Stones to break the seal
+2202	(chief's chests of the Earth, Water and Frost tribe villages)
+2203	[Click] Hit   [Shift] Sprint   [C] Craft   [E] Pick up   [Tab] Sack   [M] Map
+2204	The Mysterious Portal
+2205	~ THE MYSTERIOUS PORTAL ~
+2206	TUTORIAL %d/%d
+2207	Chop a tree
+2208	Follow the arrow to a tree and hit it with your axe
+2209	Pick up the wood
+2210	Walk to the wood on the ground and press E (or tap the card) to put it in your sack
+2211	Feed the campfire
+2212	Go back to the campfire and hold E to throw the wood in. The fire keeps you safe at night
+2213	Craft at the bench
+2214	Go to the crafting bench, press C (or tap Craft) and make something
+2215	Survive the night
+2216	When night falls, stay near the campfire and fight off the beasts until morning
+2217	TUTORIAL COMPLETE!
+2218	♦️ +5 Ruby — now survive all 109 nights!
+2219	🌆 Night is coming soon — head back to the campfire!
+2220	🌙 Night has fallen! Beasts will raid your camp — stay in the firelight and fight back
+2221	❤️ Low health! Eat food to heal, or back off from the fight
+2222	🍖 You're getting hungry — eat berries or cooked meat
+2223	🔥 The campfire is burning low — throw in more wood or coal!
+2224	🆘 A teammate is down! Go to them and revive them with a bandage
+2225	💫 You're down! Wait for a teammate to revive you
+2226	🏹 Tribe village ahead! Watch out for traps and ambushes
+2227	👹 A boss is near! It's much stronger — bring your team
+2228	🎒 Your items
+2229	Teammate's Body
+2230	A fallen teammate · Put it in your sack (or drag it) and bring it back to camp to revive them
+2231	Teammate
+2232	%s brought %s back to camp — revived!
+2233	%s was brought back to camp — revived!
+2234	🎁 CODES
+2235	Redeem: Quests ▸ Codes
+2236	Gather food
+2237	Chop wood
+2238	Heal / revive
+2239	Place buildings
+2240	Open chests
+2241	🍓 Food
+2242	🪓 Wood
+2243	🩹 Heal
+2244	🔨 Build
+2245	📦 Chests
+2246	Food %d/%d
+2247	Wood %d/%d
+2248	Heals %d/%d
+2249	Builds %d/%d
+2250	Chests %d/%d
+2251	Join our community first to claim the daily reward!
+2252	Now survive all 109 nights!
+2253	 (bring back to camp to revive)
+2254	Aim at water nearby to cast your line
+2255	Builds
+2256	Chests
+2257	Fishing Rod
+2258	Fishing rod. Click on water to cast, then click again when a fish bites to reel it in
+2259	Grilled Fish
+2260	Grilled fish. Eases hunger and heals a little
+2261	Heals
+2262	Medal
+2263	Plank
+2264	Portal
+2265	Raw Fish
+2266	Raw fish. Edible but costs HP — grill it at the campfire first
+2267	Rod
+2268	Seat
+2269	TUTORIAL 1/5
+2270	The fish got away...
+2271	Too early — the fish swam away
+2272	Your sack is full — the fish dropped at your feet
+2273	^%w+$
+2274	♦️ +10 Ruby
+2275	❗ A fish is biting! Click to reel it in!
+2276	❗ A fish is biting! Tap to reel it in!
+2277	🎣 Cast! Wait for a bite...
+2278	🐟 Fish is grilled! Put it in your sack or press R to eat
+2279	🐟 Grilling fish x%d
+2280	🐟 You caught %d fish!
+2281	🐾 %d m
+2282	💖 Reviving… %d
+2283	🆘 HELP!
+2284	Revive now!
+2285	Go revive!
+2286	%d min
+2287	🎒 You need a sack to carry materials
+2288	%s <b>%s</b> · %s
+2289	(%a+):(%a+)
+2290	2 Glow Shroom + 1 Bone
+2291	2 Glow Shroom + 1 Coal
+2292	2 Glow Shroom + 1 Cooked Meat
+2293	2 Glow Shroom + 2 Berries
+2294	</font>
+2295	<font color="#7CFF8A">✔ Sheltered</font>
+2296	<font color="#7CFF8A">✔ Warm near the fire</font>
+2297	<font color="#FF8A7A">⚠ 
+2298	Ash Rain
+2299	Blue Lightning
+2300	Brew %s (%s)
+2301	Brewing Cauldron
+2302	Brewing cauldron. Turns Glow Shrooms into potions: Swift, Regen, Night Sight, Ward
+2303	Brews potions from Glow Shrooms
+2304	Clear Skies
+2305	Cracks reveal ore · Walls take damage
+2306	Dodge falling lava rocks · Craters hold Ember Shards
+2307	Dodge the red circles
+2308	Dodge the waves (blue circles)
+2309	Dust Storm
+2310	Fire Tornado
+2311	Fire burns faster · Trees regrow faster
+2312	Freezing! Stay near fire or hold a torch
+2313	Get under a roof or tree
+2314	Glow Shroom
+2315	Glow Shrooms sprout · Too much makes you dizzy
+2316	Glowing mushroom from the spore rain (Earth biome). Brew it into potions
+2317	Go revive! · %dm
+2318	Gray skies over the Fire biome
+2319	Heat Wave
+2320	High Tide
+2321	Keep away from the fire twisters
+2322	Light Rain
+2323	Low Tide
+2324	Low visibility · Earth beasts are restless
+2325	Low visibility · Keep a torch close
+2326	Move faster
+2327	Night Sight Potion
+2328	Orcas swim close to shore
+2329	Pearls washed up on the shore
+2330	Rainbow
+2331	Rainbow Chest
+2332	Recover 2 HP every second for 30s
+2333	Regen
+2334	Regen Potion
+2335	Rest in the shade
+2336	Run 20% faster for 60s
+2337	Sea Storm
+2338	See clearly in the dark for 90s
+2339	Sight
+2340	Slow against it · Arrows drift
+2341	Spore Rain
+2342	Strikes the same spots · Frost Feathers drop there
+2343	Strong Wind
+2344	Sucks up animals · Loot falls from the sky
+2345	Swift
+2346	Swift Potion
+2347	Take 20% less damage for 60s
+2348	Thick Fog
+2349	Ward
+2350	Ward Potion
+2351	☀️ Clear skies today: you move a little faster
+2352	⚗️ Brewed: 
+2353	⚡ Blue lightning strikes the same spots in the Frost biome · Frost Feathers drop there
+2354	⚡ Thunderstorm today: watch for red circles, metal weapons attract lightning
+2355	❄️ Blizzard in the Frost biome! Stay near fire or hold a torch
+2356	❤️ Regen Potion: +2 HP every second for 30s
+2357	🌈 %s found the rainbow treasure!
+2358	🌈 A rainbow appeared! A treasure chest waits at its end, first one there takes it
+2359	🌊 High tide in the Water biome! Orcas swim close to shore
+2360	🌊 Low tide in the Water biome! Pearls washed up on the shore
+2361	🌊 Sea storm in the Water biome! Waves knock you back
+2362	🌋 Ash is falling over the Fire biome
+2363	🌋 The volcano is erupting! Lava rocks rain on the Fire biome · craters hold Ember Shards
+2364	🌧️ Light rain today: the fire burns faster, trees regrow faster
+2365	🌪️ A tornado roams the Frost biome! It sucks up animals and drops their loot
+2366	🌫️ Thick fog today: keep a torch close, beasts sneak up
+2367	🍄 Spore rain in the Earth biome! Glow Shrooms are sprouting
+2368	👁 Night Sight Potion: see in the dark for 90s
+2369	💨 Strong wind today: slow against it, fast with it, arrows drift
+2370	💨 Swift Potion: run 20% faster for 60s
+2371	🔥 Fire tornadoes sweep the Fire biome! Keep away
+2372	🔥 Heat wave today: hunger and stamina drain faster, rest in the shade
+2373	🛡 Ward Potion: take 20% less damage for 60s
+2374	🟫 Dust storm in the Earth biome! Earth beasts are restless
+2375	🧊 Hailstorm today: stay under roofs or trees
+2376	🪨 Earthquake in the Earth biome! Cracks reveal ore
+2377	 <b>
+2378	</b> · 
+2379	<font color="#7CFF8A">✔ 
+2380	Beacon
+2381	Config
+2382	Drizzle
+2383	Earthquake
+2384	Eruption
+2385	Fog
+2386	Hail
+2387	Hailstorm
+2388	Heat
+2389	Sheltered
+2390	Spores
+2391	Storm
+2392	Stroke
+2393	Thunderstorm
+2394	Tornado
+2395	Volcano
+2396	Warm near the fire
+2397	Weather
+2398	Needs 
+2399	Brew Potions
+2400	Brew
+2401	Ingredients:
+2402	Not enough ingredients
+2403	Glow Shrooms grow in the Earth biome during spore rain. Drink a potion from your sack to get its effect

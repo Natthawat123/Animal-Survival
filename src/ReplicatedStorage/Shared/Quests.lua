@@ -39,7 +39,7 @@ function Quests.FormatTime(s)
 	elseif s >= 3600 then
 		return string.format("%dh %dm", s // 3600, (s % 3600) // 60)
 	end
-	return string.format("%dm", math.max(1, s // 60))
+	return string.format("%d min", math.max(1, s // 60)) -- ไม่ใช้ "%dm" (= ระยะเมตร ในลูกศร/ป้าย)
 end
 
 ---------------------------------------------------------------- ภารกิจ
@@ -63,6 +63,46 @@ for _, q in ipairs(Quests.Pool) do
 end
 Quests.PerDay = 3
 Quests.PerWeek = 3
+-- Ruby รวมของภารกิจทั้งชุด (สุ่มแบ่งให้แต่ละภารกิจ ไม่ต่ำกว่า MinEach) · รายวัน 3 อัน = 10 · รายสัปดาห์ 3 อัน = 60
+Quests.RubyTotal = { Daily = 10, Weekly = 60 }
+Quests.RubyMinEach = { Daily = 1, Weekly = 10 }
+-- เปลี่ยนเลขนี้ทุกครั้งที่ปรับ RubyTotal/RubyMinEach -> ภารกิจที่สุ่มไว้แล้วในเซฟ (ยังไม่รีเซ็ต) ถูกปรับ Ruby ตามเกณฑ์ใหม่ตอนโหลด
+Quests.RubyVersion = 2
+
+-- ปรับ Ruby ของชุดที่สุ่มไว้ก่อนเปลี่ยนเกณฑ์: อันที่กดรับแล้วคงเดิม · อันที่ยังไม่รับ แบ่งงบที่เหลือ (รวม - ที่รับไปแล้ว)
+-- ตามสัดส่วนเดิม ไม่ต่ำกว่า MinEach · คืน true ถ้ามีการเปลี่ยน
+function Quests.Rebalance(scope, list)
+	local total = Quests.RubyTotal[scope]
+	if not total or type(list) ~= "table" or #list == 0 then
+		return false
+	end
+	local minEach = math.min(Quests.RubyMinEach[scope] or 0, total // #list)
+	local claimed, open, weight = 0, {}, 0
+	for _, e in ipairs(list) do
+		if e.Claimed then
+			claimed += tonumber(e.Ruby) or 0
+		else
+			table.insert(open, e)
+			weight += math.max(tonumber(e.Ruby) or 1, 1)
+		end
+	end
+	if #open == 0 then
+		return false
+	end
+	local budget = math.max(total - claimed, minEach * #open)
+	local left = budget - minEach * #open
+	local given, changed = 0, false
+	for i, e in ipairs(open) do
+		local add = (i == #open) and (left - given) or math.floor(left * math.max(tonumber(e.Ruby) or 1, 1) / weight)
+		given += add
+		local ruby = minEach + add
+		if e.Ruby ~= ruby then
+			e.Ruby = ruby
+			changed = true
+		end
+	end
+	return changed
+end
 Quests.DailyXP = 60 -- Season XP ต่อภารกิจรายวันที่กดรับ
 Quests.WeeklyXP = 250
 
@@ -98,6 +138,23 @@ function Quests.Roll(scope, period, userId, count)
 		local ruby = math.floor(spec[3] + (spec[4] - spec[3]) * t + 0.5)
 		table.insert(out, { Id = q.Id, Need = need, Ruby = ruby, Prog = 0, Claimed = false })
 	end
+	-- แบ่ง Ruby รวมของทั้งชุดแบบสุ่ม (ทุกอันได้อย่างน้อย MinEach · รวมครบพอดี)
+	local total = Quests.RubyTotal[scope]
+	if total and #out > 0 then
+		local minEach = math.min(Quests.RubyMinEach[scope] or 0, total // #out)
+		local left = total - minEach * #out
+		local w, sum = {}, 0
+		for i = 1, #out do
+			w[i] = rng:NextNumber() + 0.25
+			sum += w[i]
+		end
+		local given = 0
+		for i, e in ipairs(out) do
+			local add = (i == #out) and (left - given) or math.floor(left * w[i] / sum)
+			given += add
+			e.Ruby = minEach + add
+		end
+	end
 	return out
 end
 
@@ -110,11 +167,11 @@ function Quests.Describe(entry)
 end
 
 ---------------------------------------------------------------- ล็อกอิน 7 วัน (วันที่ 7 = รางวัลใหญ่ แล้ววนกลับวันที่ 1)
-Quests.LoginRewards = { 5, 8, 10, 12, 15, 20, 60 }
+Quests.LoginRewards = { 5, 10, 15, 20, 25, 30, 35 }
 Quests.LoginXP = 40
 
 ---------------------------------------------------------------- Season Pass
-Quests.SeasonEpoch = 1793404800 -- 31 ต.ค. 2026 00:00 UTC = เริ่มซีซั่น 1
+Quests.SeasonEpoch = 1796083200 -- 1 ธ.ค. 2026 00:00 UTC = เริ่มซีซั่น 1 (เดิม 31 ต.ค. -> เคยขึ้นซีซั่น 2 · เซฟ Id=2 ย้ายเป็น 1 ใน SeasonService:Ensure)
 Quests.SeasonLength = 30 * 86400
 Quests.SeasonTiers = 30
 Quests.XPPerTier = 300
@@ -204,33 +261,33 @@ end
 ---------------------------------------------------------------- ความสำเร็จ (หน้า "ป้าย")
 -- Stat = ช่องในเซฟ (หรือค่าคำนวณ OwnedCount / MaxClassLevel) · Need = เป้า · Ruby = รางวัลครั้งเดียว
 Quests.Achievements = {
-	{ Id = "Night5", Text = "🌙 Survive to Night 5", Stat = "BestNight", Need = 5, Ruby = 10 },
-	{ Id = "Night10", Text = "🌙 Survive to Night 10", Stat = "BestNight", Need = 10, Ruby = 20 },
-	{ Id = "Night25", Text = "🌕 Survive to Night 25", Stat = "BestNight", Need = 25, Ruby = 40 },
-	{ Id = "Night50", Text = "🌕 Survive to Night 50", Stat = "BestNight", Need = 50, Ruby = 80 },
-	{ Id = "Night99", Text = "👑 Conquer the Final Night", Stat = "BestNight", Need = 99, Ruby = 200 },
-	{ Id = "Kills50", Text = "🐾 Hunt 50 animals", Stat = "Kills", Need = 50, Ruby = 10 },
-	{ Id = "Kills250", Text = "🐾 Hunt 250 animals", Stat = "Kills", Need = 250, Ruby = 30 },
-	{ Id = "Kills1000", Text = "🐺 Hunt 1000 animals", Stat = "Kills", Need = 1000, Ruby = 80 },
-	{ Id = "Nights20", Text = "🔥 Survive 20 nights total", Stat = "NightsTotal", Need = 20, Ruby = 15 },
-	{ Id = "Nights100", Text = "🔥 Survive 100 nights total", Stat = "NightsTotal", Need = 100, Ruby = 50 },
-	{ Id = "Owned3", Text = "🎒 Own 3 classes", Stat = "OwnedCount", Need = 3, Ruby = 15 },
-	{ Id = "Owned6", Text = "🎒 Own 6 classes", Stat = "OwnedCount", Need = 6, Ruby = 30 },
-	{ Id = "OwnedAll", Text = "🏆 Collect every class", Stat = "OwnedCount", Need = "AllClasses", Ruby = 100 },
-	{ Id = "ClassLv3", Text = "⭐ Class level 3", Stat = "MaxClassLevel", Need = 3, Ruby = 20 },
-	{ Id = "Revive10", Text = "🩹 Revive teammates 10 times", Stat = "Revives", Need = 10, Ruby = 25 },
-	{ Id = "Revive50", Text = "🩹 Revive teammates 50 times", Stat = "Revives", Need = 50, Ruby = 60 },
-	{ Id = "Fuel1000", Text = "🔥 Add 1,000 fuel", Stat = "FuelAdded", Need = 1000, Ruby = 15 },
-	{ Id = "Fuel10000", Text = "🔥 Add 10,000 fuel", Stat = "FuelAdded", Need = 10000, Ruby = 50 },
-	{ Id = "Craft50", Text = "🔨 Craft 50 items", Stat = "Crafts", Need = 50, Ruby = 25 },
-	{ Id = "Craft250", Text = "🔨 Craft 250 items", Stat = "Crafts", Need = 250, Ruby = 60 },
-	{ Id = "Gather1000", Text = "🪵 Gather 1,000 materials", Stat = "Gathered", Need = 1000, Ruby = 30 },
-	{ Id = "Runs20", Text = "🚪 Go on 20 expeditions", Stat = "Runs", Need = 20, Ruby = 25 },
-	{ Id = "Runs100", Text = "🚪 Go on 100 expeditions", Stat = "Runs", Need = 100, Ruby = 80 },
-	{ Id = "Spirits4", Text = "✨ Rescue 4 element spirits", Stat = "SpiritsSaved", Need = 4, Ruby = 40 },
-	{ Id = "Boss10", Text = "👹 Defeat 10 bosses", Stat = "BossKills", Need = 10, Ruby = 60 },
-	{ Id = "Quest30", Text = "📜 Complete 30 quests", Stat = "QuestsDone", Need = 30, Ruby = 40 },
-	{ Id = "Streak7", Text = "📅 Log in 7 days in a row", Stat = "BestStreak", Need = 7, Ruby = 30 },
+	{ Id = "Night5", Text = "🌙 Survive to Night 5", Stat = "BestNight", Need = 5, Ruby = 4 },
+	{ Id = "Night10", Text = "🌙 Survive to Night 10", Stat = "BestNight", Need = 10, Ruby = 8 },
+	{ Id = "Night25", Text = "🌕 Survive to Night 25", Stat = "BestNight", Need = 25, Ruby = 15 },
+	{ Id = "Night50", Text = "🌕 Survive to Night 50", Stat = "BestNight", Need = 50, Ruby = 30 },
+	{ Id = "Night109", Text = "👑 Conquer the Final Night", Stat = "BestNight", Need = 109, Ruby = 80 },
+	{ Id = "Kills50", Text = "🐾 Hunt 50 animals", Stat = "Kills", Need = 50, Ruby = 4 },
+	{ Id = "Kills250", Text = "🐾 Hunt 250 animals", Stat = "Kills", Need = 250, Ruby = 12 },
+	{ Id = "Kills1000", Text = "🐺 Hunt 1000 animals", Stat = "Kills", Need = 1000, Ruby = 30 },
+	{ Id = "Nights20", Text = "🔥 Survive 20 nights total", Stat = "NightsTotal", Need = 20, Ruby = 6 },
+	{ Id = "Nights100", Text = "🔥 Survive 100 nights total", Stat = "NightsTotal", Need = 100, Ruby = 20 },
+	{ Id = "Owned3", Text = "🎒 Own 3 classes", Stat = "OwnedCount", Need = 3, Ruby = 6 },
+	{ Id = "Owned6", Text = "🎒 Own 6 classes", Stat = "OwnedCount", Need = 6, Ruby = 12 },
+	{ Id = "OwnedAll", Text = "🏆 Collect every class", Stat = "OwnedCount", Need = "AllClasses", Ruby = 40 },
+	{ Id = "ClassLv3", Text = "⭐ Class level 3", Stat = "MaxClassLevel", Need = 3, Ruby = 8 },
+	{ Id = "Revive10", Text = "🩹 Revive teammates 10 times", Stat = "Revives", Need = 10, Ruby = 10 },
+	{ Id = "Revive50", Text = "🩹 Revive teammates 50 times", Stat = "Revives", Need = 50, Ruby = 25 },
+	{ Id = "Fuel1000", Text = "🔥 Add 1,000 fuel", Stat = "FuelAdded", Need = 1000, Ruby = 6 },
+	{ Id = "Fuel10000", Text = "🔥 Add 10,000 fuel", Stat = "FuelAdded", Need = 10000, Ruby = 20 },
+	{ Id = "Craft50", Text = "🔨 Craft 50 items", Stat = "Crafts", Need = 50, Ruby = 10 },
+	{ Id = "Craft250", Text = "🔨 Craft 250 items", Stat = "Crafts", Need = 250, Ruby = 25 },
+	{ Id = "Gather1000", Text = "🪵 Gather 1,000 materials", Stat = "Gathered", Need = 1000, Ruby = 12 },
+	{ Id = "Runs20", Text = "🚪 Go on 20 expeditions", Stat = "Runs", Need = 20, Ruby = 10 },
+	{ Id = "Runs100", Text = "🚪 Go on 100 expeditions", Stat = "Runs", Need = 100, Ruby = 30 },
+	{ Id = "Spirits4", Text = "✨ Rescue 4 element spirits", Stat = "SpiritsSaved", Need = 4, Ruby = 15 },
+	{ Id = "Boss10", Text = "👹 Defeat 10 bosses", Stat = "BossKills", Need = 10, Ruby = 25 },
+	{ Id = "Quest30", Text = "📜 Complete 30 quests", Stat = "QuestsDone", Need = 30, Ruby = 15 },
+	{ Id = "Streak7", Text = "📅 Log in 7 days in a row", Stat = "BestStreak", Need = 7, Ruby = 12 },
 }
 Quests.AchievementById = {}
 for _, a in ipairs(Quests.Achievements) do

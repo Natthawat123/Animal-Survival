@@ -129,6 +129,7 @@ function LootService:Open(chest, player)
 		return
 	end
 	chest:SetAttribute(key, true)
+	self.ctx.Services.DataService:AddClassStat(player, "Chests", 1) -- เลเวลคลาส (Scout: เปิดหีบ)
 	local el = chest:GetAttribute("Element") or "Earth"
 	local rng = Random.new()
 	local got = {}
@@ -141,18 +142,42 @@ function LootService:Open(chest, player)
 		got[key] = 1
 		self.ctx.Notify(player, "You found a Skull Stone! Bring all 3 to the Fire stronghold gate", "Good")
 	end
-	if treasure then
-		self.ctx.Services.DataService:AddDiamonds(player, rng:NextInteger(5, 10), "Stronghold Treasure")
-	end
-	for _, entry in ipairs(treasure and LootTables.Stronghold or LOOT[el]) do
+	-- กล่องชนเผ่า: boxmon (หมู่บ้าน) / boxboss (ยอดป้อมไฟ) · ทุกคนเปิดได้คนละครั้ง (Opened_<UserId>)
+	local tribe = chest:GetAttribute("TribeBox")
+	local table_ = (tribe == "Mon" and LootTables.TribeMon) or (treasure and LootTables.Stronghold) or LOOT[el]
+	local pos = chest:GetPivot().Position + Vector3.new(0, 1, 0)
+	for _, entry in ipairs(table_) do
 		local n = rng:NextInteger(entry[2], entry[3])
 		if n > 0 then
-			n = self.ctx.Services.DropService:SpawnLoot(entry[1], n, chest:GetPivot().Position + Vector3.new(0, 1, 0))
+			n = self.ctx.Services.DropService:SpawnLoot(entry[1], n, pos)
 			got[entry[1]] = n > 0 and n or nil
 		end
 	end
-	if rng:NextNumber() < 0.15 then
-		self.ctx.Services.DataService:AddDiamonds(player, rng:NextInteger(1, 3), "Treasure Chest")
+	if tribe then
+		local drops = self.ctx.Services.DropService
+		local give = tribe == "Boss" and LootTables.TribeBossGive or LootTables.TribeMonGive
+		for id, n in pairs(give) do
+			drops:Spawn(id, n, pos + Vector3.new(0, 1, 0), { Spread = 3 })
+			got[id] = (got[id] or 0) + n
+		end
+		-- อาวุธชนเผ่า: สุ่มแยกแต่ละชิ้นตามโอกาส (นอกเหนือจากอาวุธสุ่ม 1 ชิ้นด้านล่าง)
+		for _, e in ipairs((tribe == "Boss" and LootTables.TribeBossChance or LootTables.TribeMonChance) or {}) do
+			if rng:NextNumber() < e[2] then
+				drops:Spawn(e[1], 1, pos + Vector3.new(0, 1, 0), { Spread = 3 })
+				got[e[1]] = (got[e[1]] or 0) + 1
+			end
+		end
+		if tribe == "Mon" then
+			local ess = LootTables.TribeMonEssence[el]
+			if ess then
+				local n = drops:SpawnLoot(ess, rng:NextInteger(2, 3), pos)
+				got[ess] = n > 0 and ((got[ess] or 0) + n) or got[ess]
+			end
+		end
+		-- + ของสุ่มแบบกล่องม่วง (หมู่บ้าน) / กล่องทอง (ป้อม): อาวุธ/กระสอบ/ของหายาก
+		for id, n in pairs(self:GiveTierLoot(tribe == "Boss" and 3 or 2, pos, rng, LootTables.TribeExclude[tribe])) do
+			got[id] = (got[id] or 0) + n
+		end
 	end
 	self.ctx.Remotes.Get("HitFx"):FireClient(player, "Loot", { Items = got, Position = chest:GetPivot().Position, Chest = true })
 	self:ChestFx(chest, chest:GetPivot().Position, 2, nil, player)
@@ -165,7 +190,8 @@ function LootService:SetupChest(chest)
 	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open Chest"
-	prompt.ObjectText = chest:GetAttribute("Treasure") and "Chieftain's Treasure" or (chest:GetAttribute("KeyStone") and "Chief's Chest" or "Ancient Chest")
+	local tribe = chest:GetAttribute("TribeBox")
+	prompt.ObjectText = (tribe == "Boss" and "Skull Chief's Chest") or (tribe == "Mon" and "Skull Tribe Chest") or (chest:GetAttribute("Treasure") and "Chieftain's Treasure") or (chest:GetAttribute("KeyStone") and "Chief's Chest" or "Ancient Chest")
 	prompt.HoldDuration = 0.8
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false -- ชิ้นปั้นล่องหนอยู่ในเมชหีบ 3D: ต้องมองเห็น = เมชบังปุ่มกด เปิดไม่ได้
@@ -177,7 +203,7 @@ function LootService:SetupChest(chest)
 	table.insert(self.chests, chest)
 end
 
--- แท่นหินกะโหลกกลางหมู่บ้านชนเผ่า: กด E เก็บเข้ากระเป๋าตรงๆ (คนละ 1 ก้อนต่อรอบ)
+-- แท่นหินกะโหลกกลางหมู่บ้านชนเผ่า: กด E เก็บเข้ากระเป๋าตรงๆ · แท่นละ 1 ก้อน คนแรกที่เก็บได้ไป (attribute Taken -> หายจากจอทุกคน)
 function LootService:SetupAltar(altar)
 	local stone = altar.PrimaryPart or altar:FindFirstChildWhichIsA("BasePart")
 	local id = altar:GetAttribute("KeyStone")
@@ -203,10 +229,19 @@ function LootService:TakeAltar(altar, player)
 	if not id or altar:GetAttribute(key) or not player:GetAttribute("InRun") then
 		return
 	end
+	if altar:GetAttribute("Taken") then
+		self.ctx.Notify(player, "Someone already took this Skull Stone", "Info")
+		return
+	end
 	if self:TribeLocked(altar, player) then
 		return
 	end
+	altar:SetAttribute("Taken", player.UserId)
 	altar:SetAttribute(key, true)
+	local vs = self.ctx.Services.VillageService
+	if vs and vs.OnStoneTaken then
+		vs:OnStoneTaken(altar)
+	end
 	-- เข้ากระเป๋าตรงๆ เสมอ (ไม่นับที่ว่างกระสอบ)
 	self.ctx.Services.InventoryService:Add(player, id, 1)
 	self.ctx.Notify(player, "You found a Skull Stone! Bring all 3 to the Fire stronghold gate", "Good")
@@ -220,6 +255,7 @@ function LootService:OpenCrate(crate, player)
 		return
 	end
 	crate:SetAttribute(key, true)
+	self.ctx.Services.DataService:AddClassStat(player, "Chests", 1) -- เลเวลคลาส (Scout: เปิดกล่อง)
 	local pin = self.pins and self.pins[crate]
 	if pin then
 		pin:SetAttribute(key, true)
@@ -228,17 +264,24 @@ function LootService:OpenCrate(crate, player)
 	local tier = math.clamp(crate:GetAttribute("Tier") or 1, 1, 3)
 	local pos = crate:GetPivot().Position + Vector3.new(0, 2, 0)
 	local got = self:GiveTierLoot(tier, pos, rng)
-	if tier >= 2 then
-		self.ctx.Services.DataService:AddDiamonds(player, rng:NextInteger(tier == 3 and 3 or 1, tier == 3 and 4 or 2), TIER_NAME[tier])
-	end
 	self.ctx.Remotes.Get("HitFx"):FireClient(player, "Loot", { Items = got, Position = pos, Chest = true })
 	-- เอฟเฟกต์ + ปิดปุ่ม + กล่องจางหาย: เฉพาะเครื่องคนเปิด (CombatClient) · คนอื่นยังเปิดกล่องนี้ได้
 	self:ChestFx(crate, pos, tier, nil, player)
 end
 
 -- ของในกล่องระดับ tier (1-3) วางพื้นรอบ pos · คืน { [id] = จำนวน } (วิหารใช้ระดับ 3)
-function LootService:GiveTierLoot(tier, pos, rng)
+function LootService:GiveTierLoot(tier, pos, rng, exclude)
 	rng = rng or Random.new()
+	exclude = exclude or {}
+	local function keep(list)
+		local out = {}
+		for _, e in ipairs(list) do
+			if not exclude[e[1]] then
+				table.insert(out, e)
+			end
+		end
+		return out
+	end
 	local drops = self.ctx.Services.DropService
 	local got = {}
 	local function give(id, n)
@@ -250,18 +293,21 @@ function LootService:GiveTierLoot(tier, pos, rng)
 			got[id] = (got[id] or 0) + n
 		end
 	end
-	give(weighted(rng, TIER_TOOLS[tier]), 1)
+	local tools = keep(TIER_TOOLS[tier])
+	if #tools > 0 then
+		give(weighted(rng, tools), 1)
+	end
 	for _, e in ipairs(TIER_SACKS[tier]) do
 		if rng:NextNumber() < e[2] then
 			give(e[1], 1)
 		end
 	end
-	for _, e in ipairs(TIER_FIXED) do
+	for _, e in ipairs(keep(TIER_FIXED)) do
 		give(e[1], e[2])
 	end
 	local ex = TIER_EXTRA[tier]
-	local pool = table.clone(ex.pool)
-	for _ = 1, rng:NextInteger(ex.count[1], ex.count[2]) do
+	local pool = keep(ex.pool)
+	for _ = 1, math.min(#pool, rng:NextInteger(ex.count[1], ex.count[2])) do
 		local e = table.remove(pool, rng:NextInteger(1, #pool))
 		give(e[1], rng:NextInteger(e[2], e[3]))
 	end
@@ -407,6 +453,30 @@ function LootService:PublishPins()
 	pins.Parent = ReplicatedStorage
 end
 
+-- หมู่บ้าน/ป้อมชนเผ่ารีเซ็ต (ทหารชุดใหม่มา): หีบ + แท่นหินในนั้นเปิดได้ใหม่ทุกคน
+function LootService:ResetVillage(village)
+	for _, altar in ipairs(self.altars or {}) do
+		if altar:IsDescendantOf(village) then
+			clearOpened(altar)
+			altar:SetAttribute("Taken", nil)
+		end
+	end
+	for _, chest in ipairs(self.chests or {}) do
+		if chest:IsDescendantOf(village) then
+			clearOpened(chest)
+			LootService.CloseLid(chest)
+			local lid = chest:FindFirstChild("Lid")
+			if lid and chest:GetAttribute("LidCF") then
+				lid.CFrame = chest:GetAttribute("LidCF")
+			end
+			local prompt = chest:FindFirstChildWhichIsA("ProximityPrompt", true)
+			if prompt then
+				prompt.Enabled = true
+			end
+		end
+	end
+end
+
 function LootService:Reset()
 	for _, pin in pairs(self.pins or {}) do
 		clearOpened(pin)
@@ -428,6 +498,7 @@ function LootService:Reset()
 	end
 	for _, altar in ipairs(self.altars or {}) do
 		clearOpened(altar)
+		altar:SetAttribute("Taken", nil)
 	end
 	for _, chest in ipairs(self.chests) do
 		clearOpened(chest)

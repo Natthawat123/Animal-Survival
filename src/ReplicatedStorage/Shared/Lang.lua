@@ -88,6 +88,7 @@ end
 local data, templates, cache = {}, {}, {}
 -- alt[code][ข้อความไม่มีไอคอน/ช่องว่างหัวท้าย] = คำแปล · low[code][ตัวพิมพ์เล็ก] = คำแปล (ใช้กับข้อความตัวใหญ่ล้วน)
 local alt, low = {}, {}
+local prefixes, suffixes = {}, {}
 
 -- "⚔ Weapons/Tools " -> "Weapons/Tools" + ไอคอนที่ตัดออก
 local function bare(src)
@@ -146,6 +147,24 @@ local function load(code)
 		end
 	end
 	alt[code], low[code] = a, l
+	-- ชิ้นข้อความที่โค้ดเอาไปต่อกับชื่อ/ค่า: "🌍 Created " .. ชื่อ (หัว) · ชื่อ .. " revived you!" (ท้าย)
+	local pf, sf = {}, {}
+	for src, dst in pairs(t) do
+		if #src >= 4 and src:find("%a%a") and not src:find("%", 1, true) then
+			if src:sub(-1) == " " and src:sub(1, 1) ~= " " then
+				table.insert(pf, { src, dst })
+			elseif src:sub(1, 1) == " " and src:sub(-1) ~= " " then
+				table.insert(sf, { src, dst })
+			end
+		end
+	end
+	table.sort(pf, function(x, y)
+		return #x[1] > #y[1]
+	end)
+	table.sort(sf, function(x, y)
+		return #x[1] > #y[1]
+	end)
+	prefixes[code], suffixes[code] = pf, sf
 	return t
 end
 
@@ -210,7 +229,7 @@ translate = function(text, code)
 		end
 	end
 	-- ข้อความต่อกันด้วยตัวคั่น ("A · B" · "A  -  B") แปลทีละส่วน
-	for _, sep in ipairs({ "  -  ", " · " }) do
+	for _, sep in ipairs({ "  —  ", "  -  ", " · " }) do
 		if not r and text:find(sep, 1, true) then
 			local parts, changed = {}, false
 			local esc = sep:gsub("%-", "%%-")
@@ -256,6 +275,26 @@ translate = function(text, code)
 					th = th .. " "
 				end
 				r = th .. tr
+			end
+		end
+	end
+	if not r then
+		-- หัวข้อความที่รู้จัก + ส่วนที่เหลือ ("🌍 Created " .. "Wolf Den!")
+		for _, p in ipairs(prefixes[code]) do
+			local k = p[1]
+			if #text > #k and text:sub(1, #k) == k then
+				r = p[2] .. translate(text:sub(#k + 1), code)
+				break
+			end
+		end
+	end
+	if not r then
+		-- ส่วนต้น + ท้ายข้อความที่รู้จัก ("Bob" .. " revived you!")
+		for _, s in ipairs(suffixes[code]) do
+			local k = s[1]
+			if #text > #k and text:sub(-#k) == k then
+				r = translate(text:sub(1, #text - #k), code) .. s[2]
+				break
 			end
 		end
 	end

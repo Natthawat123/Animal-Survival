@@ -32,6 +32,10 @@ local FALL_LIMIT = 40 -- ตกต่ำกว่าจุดเกิดเก�
 
 local folder
 local drops = {} -- model -> { Id, Count, Born }
+local dragging = {} -- model -> player (กำลังจับลากอยู่)
+local DRAG_START = 16 -- ระยะเริ่มจับ
+local DRAG_KEEP = 24 -- ลากห่างตัวเกินนี้ = หลุดมือ
+local BODY = "PlayerBody"
 local order = {}
 
 ---------------------------------------------------------------- หาพื้นใต้ของ
@@ -292,6 +296,23 @@ local LOOKS = {
 		piece(m, V(0.9, 0.18, 0.18), C(240, 232, 214), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, CF(0.8, 0, 0))
 		return r
 	end,
+	-- ปลา: ตัวรี + หางสามเหลี่ยม + ตา (ดิบ = เงินฟ้า · ย่าง = น้ำตาลไหม้ เสียบไม้)
+	RawFish = function(m)
+		local r = piece(m, V(1.5, 0.55, 0.7), C(120, 170, 200), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		piece(m, V(0.12, 0.6, 0.55), C(90, 130, 170), Enum.Material.SmoothPlastic, nil, CF(-0.85, 0, 0) * ANG(0, 0, math.rad(45)))
+		piece(m, V(0.12, 0.12, 0.12), C(20, 20, 24), Enum.Material.SmoothPlastic, Enum.PartType.Ball, CF(0.55, 0.08, 0.26))
+		piece(m, V(0.12, 0.12, 0.12), C(20, 20, 24), Enum.Material.SmoothPlastic, Enum.PartType.Ball, CF(0.55, 0.08, -0.26))
+		return r
+	end,
+	CookedFish = function(m)
+		local r = piece(m, V(1.5, 0.55, 0.7), C(176, 112, 52), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		piece(m, V(0.12, 0.6, 0.55), C(120, 70, 30), Enum.Material.SmoothPlastic, nil, CF(-0.85, 0, 0) * ANG(0, 0, math.rad(45)))
+		piece(m, V(2.4, 0.1, 0.1), C(200, 170, 120), Enum.Material.Wood, Enum.PartType.Cylinder, CF(0.1, 0, 0))
+		for i = -1, 1 do
+			piece(m, V(0.08, 0.5, 0.08), C(70, 40, 20), Enum.Material.SmoothPlastic, nil, CF(i * 0.35, 0.05, 0) * ANG(0, 0, math.rad(15)))
+		end
+		return r
+	end,
 	CookedMeat = function(m)
 		local r = piece(m, V(1.4, 0.6, 1), C(136, 70, 36), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
 		piece(m, V(0.9, 0.18, 0.18), C(240, 232, 214), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder, CF(0.8, 0, 0))
@@ -318,8 +339,10 @@ end
 
 -- ขนาดของตก (ด้านยาวสุด, stud) เมื่อใช้โมเดลจาก Creator Store
 local STORE_SIZE = {
+	RawFish = 2, CookedFish = 1.6,
 	Fiber = 1.8, Bone = 1.9, Berries = 1.9, RawMeat = 1.6, CookedMeat = 1.6, Stew = 1.6, Bandage = 1.4, BerryJuice = 1.7, BerryPie = 1.6, HerbSalve = 1.2,
 	Wood = 2.4, Pelt = 2, TerraCore = 1.4, TidePearl = 1.3, GaleFeather = 1.8,
+	SwiftPotion = 1.4, RegenPotion = 1.4, SightPotion = 1.4, WardPotion = 1.3, GlowShroom = 1.7,
 	Stone = 1.8, Iron = 1.7, Coal = 1.8, TerraHeart = 1.5, TideHeart = 1.5, FrostHeart = 1.5, EmberHeart = 1.5, Medkit = 1.4, EmberShard = 1.5,
 }
 
@@ -501,6 +524,28 @@ local function armorLook(m, id)
 	return placeLook(m, tmp, 2.4, false)
 end
 
+-- สิ่งก่อสร้าง (ชุดที่ยังไม่ได้วาง): โมเดลเดียวกับตอนวางจริง (StructureModels) ย่อเหลือชิ้นเล็กตั้งบนพื้น
+--   เดิมสิ่งก่อสร้างที่ไม่มีโมเดล Store (ประตู/กล่องเก็บของ/หม้อปรุงยา/หินวาร์ป) = กล่องผ้าสำรอง
+local function structLook(m, id)
+	local ok, src = pcall(require(ReplicatedStorage.Shared.StructureModels).Build, id)
+	if not ok or not src then
+		return nil
+	end
+	local tmp = Instance.new("Model")
+	for _, c in ipairs(src:GetChildren()) do
+		c.Parent = tmp
+	end
+	src:Destroy()
+	for _, d in ipairs(tmp:GetDescendants()) do
+		if d:IsA("ProximityPrompt") or d:IsA("ClickDetector") or d:IsA("BillboardGui") or d:IsA("SurfaceGui") then
+			d:Destroy()
+		elseif d:IsA("Light") then
+			d.Range = math.min(d.Range, 8)
+		end
+	end
+	return placeLook(m, tmp, 3, false)
+end
+
 local function build(id, n)
 	local item = Items.Data[id]
 	local m = Instance.new("Model")
@@ -518,6 +563,9 @@ local function build(id, n)
 	elseif item.Category == "Armor" then
 		root = armorLook(m, id)
 		m:SetAttribute("LookSource", root and "Armor" or nil)
+	elseif item.Category == "Structure" then
+		root = structLook(m, id)
+		m:SetAttribute("LookSource", root and "Structure" or nil)
 	end
 	if root then
 		-- (ได้โมเดลแล้ว)
@@ -607,6 +655,7 @@ end
 
 function DropService:Remove(m)
 	drops[m] = nil
+	dragging[m] = nil
 	m:Destroy()
 end
 
@@ -667,7 +716,7 @@ function DropService:Spawn(id, n, pos, opts)
 		local fling = opts.Fling or 7 -- แรงกระเด็นด้านข้าง (ResourceService ใช้ค่าต่ำ ให้ของแต่ละชนิดกองแยกกัน ไม่ปนกัน)
 		root.AssemblyLinearVelocity = opts.Velocity or V(math.cos(a) * fling, 16, math.sin(a) * fling)
 		root.AssemblyAngularVelocity = V(rng:NextNumber() * 4, rng:NextNumber() * 4, rng:NextNumber() * 4)
-		drops[m] = { Id = id, Count = c, Born = os.clock(), By = opts.By }
+		drops[m] = { Id = id, Count = c, Born = os.clock(), By = opts.By, NoStat = opts.NoStat or opts.Place } -- NoStat: ของที่ผู้เล่นทิ้ง/วาง ไม่นับเลเวลคลาสซ้ำ
 		table.insert(order, m)
 		refresh(m)
 		root.Pickup.Triggered:Connect(function(player)
@@ -753,6 +802,9 @@ function DropService:Spawn(id, n, pos, opts)
 				place(m, to, true)
 			end)
 		end
+		if id == BODY and self.ctx.Services.BodyService then
+			self.ctx.Services.BodyService:Dress(m, opts.BodyOf)
+		end
 		last = m
 	end
 	-- จำกัดจำนวนรวม: ทิ้งของเก่านอกแคมป์ก่อน (ของที่กองไว้ในแคมป์ไม่โดน)
@@ -763,7 +815,7 @@ function DropService:Spawn(id, n, pos, opts)
 			over += 1
 		end
 		for _, old in ipairs(order) do
-			if drops[old] and over > 0 and not self:InCamp(old) then
+			if drops[old] and over > 0 and not self:InCamp(old) and drops[old].Id ~= BODY then
 				over -= 1
 				self:Remove(old)
 			elseif drops[old] then
@@ -814,14 +866,24 @@ function DropService:Pickup(player, m)
 		inv:Add(player, id, count)
 		return
 	end
-	if not inv:HoldingSack(player) then
-		self.ctx.Notify(player, "🎒 Hold your sack first (select it in the hotbar), then pick up items", "Info")
+	-- Auto Sack: หยิบกระสอบขึ้นมือให้เอง (ปิดในตั้งค่าได้) · ปิดอยู่ก็ยังเก็บเข้ากระสอบได้ ขอแค่มีกระสอบ
+	if not inv:EquipSack(player) and inv:Capacity(player) <= 0 then
+		self.ctx.Notify(player, "🎒 You need a sack to carry materials", "Info")
 		return
 	end
 	local got = inv:AddToSack(player, d.Id, d.Count)
+	if got > 0 and d.Id == BODY and self.ctx.Services.BodyService then
+		self.ctx.Services.BodyService:PushCarried(player, m:GetAttribute("BodyOf")) -- จำว่าร่างในกระสอบเป็นของใคร
+	end
+	if got > 0 and self.ctx.Services.GuideService then
+		pcall(self.ctx.Services.GuideService.OnEvent, self.ctx.Services.GuideService, player, "Pickup", d.Id) -- ไกด์ขั้น "เก็บไม้"
+	end
 	if got <= 0 then
 		self.ctx.Notify(player, string.format("🎒 Sack is full (%d/%d) — unload it at the crafting bench in camp", inv:Used(player), inv:Capacity(player)), "Warn")
 		return
+	end
+	if Items.Data[d.Id].Category == "Food" and not d.NoStat and not d.By then
+		self.ctx.Services.DataService:AddClassStat(player, "Food", got) -- เลเวลคลาส (Forager: เก็บอาหารจากสัตว์/หีบ)
 	end
 	d.Count -= got
 	if d.Count <= 0 then
@@ -861,7 +923,7 @@ function DropService:Near(pos, radius, height)
 	local out = {}
 	for m, d in pairs(drops) do
 		local r = m.PrimaryPart
-		if r then
+		if r and not dragging[m] then
 			local off = r.Position - pos
 			if Vector3.new(off.X, 0, off.Z).Magnitude < radius and math.abs(off.Y) < (height or radius) then
 				table.insert(out, { Model = m, Id = d.Id, Count = d.Count, By = d.By })
@@ -923,8 +985,69 @@ function DropService:DropFromPlayer(player, id, n)
 				end
 			end
 		end
+		if id == BODY then
+			-- ร่างเพื่อน: ทีละร่าง พร้อมเจ้าของ (วางในแคมป์ = นับถอยหลังฟื้น)
+			local bs = self.ctx.Services.BodyService
+			for _ = 1, n do
+				local m = self:Spawn(id, 1, pos, { Spread = 0.5, Place = true, BodyOf = bs and bs:PopCarried(player) or 0 })
+				if m and bs then
+					bs:OnMoved(m, player)
+				end
+			end
+			return
+		end
 		self:Spawn(id, n, pos, { Spread = 0.5, Place = true })
 	end
+end
+
+---------------------------------------------------------------- จับ/ลากของ (แบบ 99 Nights · ฝั่ง client: DragClient)
+function DropService:StartDrag(player, m)
+	local d = drops[m]
+	local char = player.Character
+	local root = m and m.PrimaryPart
+	if not (d and root and char) or m:GetAttribute("Thrown") or m:GetAttribute("Cooking") or not player:GetAttribute("InRun") then
+		return
+	end
+	if (dragging[m] and dragging[m] ~= player) or self.ctx.Services.SurvivalService:IsIncapacitated(player) then
+		return
+	end
+	if (char:GetPivot().Position - root.Position).Magnitude > DRAG_START then
+		return
+	end
+	for om, op in pairs(dragging) do
+		if op == player and om ~= m then
+			self:StopDrag(player, om) -- จับได้ทีละชิ้น
+		end
+	end
+	dragging[m] = player
+	d.By, d.Land = player, nil
+	m:SetAttribute("DraggedBy", player.UserId)
+	root.Anchored = false
+	root.CanCollide = true
+	pcall(root.SetNetworkOwner, root, player)
+	if d.Id == BODY and self.ctx.Services.BodyService then
+		self.ctx.Services.BodyService:OnMoved(m, player)
+	end
+end
+
+function DropService:StopDrag(player, m)
+	if dragging[m] ~= player then
+		return
+	end
+	dragging[m] = nil
+	m:SetAttribute("DraggedBy", nil)
+	local d = drops[m]
+	local root = m.PrimaryPart
+	if not (d and root and m.Parent) then
+		return
+	end
+	d.Born = os.clock()
+	pcall(root.SetNetworkOwner, root, nil)
+	settle(m, root.Position) -- ตกลงพื้นตามฟิสิกส์แล้วตรึง
+end
+
+function DropService:IsDragged(m)
+	return dragging[m] ~= nil
 end
 
 -- [Backspace] ทิ้งของในมือ: ถือกระสอบ = ทิ้งชิ้นล่าสุดในกระสอบ · ถืออาวุธ/เครื่องมือ = ทิ้งทั้งชิ้น · สิ่งปลูกสร้าง/ยา = ทิ้งทีละ 1
@@ -982,6 +1105,32 @@ function DropService:Start(ctx)
 			self:Pickup(player, m)
 		end
 	end)
+	ctx.Remotes.Get("DragDrop").OnServerEvent:Connect(function(player, m, on)
+		if typeof(m) ~= "Instance" or not drops[m] then
+			return
+		end
+		if on == true then
+			self:StartDrag(player, m)
+		else
+			self:StopDrag(player, m)
+		end
+	end)
+	-- ตรวจคนลาก: ออกเกม/ล้ม/ลากห่างตัวเกิน -> หลุดมือ
+	task.spawn(function()
+		while true do
+			task.wait(0.25)
+			for m, p in pairs(dragging) do
+				local char = p.Parent and p.Character
+				local r = m.PrimaryPart
+				if not (m.Parent and r) then
+					dragging[m] = nil
+				elseif not char or ctx.Services.SurvivalService:IsIncapacitated(p)
+					or (char:GetPivot().Position - r.Position).Magnitude > DRAG_KEEP then
+					self:StopDrag(p, m)
+				end
+			end
+		end
+	end)
 	ctx.Remotes.Get("DropHeld").OnServerEvent:Connect(function(player, pick)
 		if not ctx.Services.SurvivalService:IsIncapacitated(player) then
 			self:DropHeld(player, pick)
@@ -1004,8 +1153,12 @@ function DropService:Start(ctx)
 				local r = m.PrimaryPart
 				if not (m.Parent and r) then
 					self:Remove(m)
-				elseif now - d.Born > LIFETIME and not self:InCamp(m) then
+				elseif dragging[m] then
+					-- (กำลังลากอยู่)
+				elseif now - d.Born > LIFETIME and not self:InCamp(m) and d.Id ~= BODY then
 					self:Remove(m)
+				elseif not r.Anchored and not m:GetAttribute("Thrown") and r.AssemblyLinearVelocity.Magnitude < 2 then
+					place(m, r.Position) -- (ตัวกันพลาด) ปล่อยมือแล้วไม่ถูกตรึง -> ตรึงลงพื้น
 				elseif r.Anchored then
 					local surf = surfaceFor(r.Position, r.Position)
 					local gap = surf and (r.Position.Y - r.Size.Y / 2 - surf.Position.Y)

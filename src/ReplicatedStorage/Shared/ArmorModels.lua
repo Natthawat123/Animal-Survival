@@ -141,6 +141,77 @@ local function layeredHum(char)
 	return hum and hum.RigType == Enum.HumanoidRigType.R15 and hum or nil
 end
 
+-- หน้ากาก (ช่องหัว): โมเดลจาก Assets.Armor/<id> ครอบหัว (ย่อตามขนาดหัวจริง) เชื่อมกับ Head · ชื่อ "MaskVisual"
+--   HEAD_FIT[id]: Cover = กว้างกว่าหัวกี่เท่า · Y = เลื่อนขึ้นลง (สัดส่วนความสูงหัว) · Z = เลื่อนไปหน้า(-)/หลัง(+) · Yaw = หมุน (องศา)
+local HEAD_FIT = {
+	TribeMask = { Cover = 1.6, Y = 0.08, Z = -0.08, Yaw = 0 },
+}
+ArmorModels.HEAD_FIT = HEAD_FIT
+local HEAD_ACC = { [Enum.AccessoryType.Hat] = true, [Enum.AccessoryType.Hair] = true, [Enum.AccessoryType.Face] = true }
+function ArmorModels.AttachHead(char, id)
+	ArmorModels.RemoveHead(char)
+	local head = char and char:FindFirstChild("Head")
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local src = assets and assets:FindFirstChild("Armor") and assets.Armor:FindFirstChild(id)
+	local fit = HEAD_FIT[id] or { Cover = 1.3 }
+	if not (head and head:IsA("BasePart") and src) then
+		return nil
+	end
+	local m = src:Clone()
+	m.Name = "MaskVisual"
+	local parts = {}
+	for _, d in ipairs(m:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.Massless = false, false, false, false, true
+			table.insert(parts, d)
+		end
+	end
+	if #parts == 0 then
+		m:Destroy()
+		return nil
+	end
+	local _, size = m:GetBoundingBox()
+	local k = head.Size.X * fit.Cover / math.max(size.X, size.Z, 0.05)
+	pcall(function()
+		m:ScaleTo(m:GetScale() * k)
+	end)
+	local bcf = m:GetBoundingBox()
+	m.WorldPivot = CFrame.new(bcf.Position)
+	m:PivotTo(head.CFrame * CFrame.new(0, (fit.Y or 0) * head.Size.Y, (fit.Z or 0) * head.Size.Z) * CFrame.Angles(0, math.rad(fit.Yaw or 0), 0))
+	for _, p in ipairs(parts) do
+		local w = Instance.new("WeldConstraint")
+		w.Part0, w.Part1 = head, p
+		w.Parent = p
+	end
+	m.Parent = char
+	-- หมวก/ผม/ของบนหน้าของอวตาร (ชิ้นที่ติดอยู่รอบหัว) บังหน้ากาก -> ซ่อนไว้ตอนสวม (คืนค่าตอนถอด)
+	--   เฉพาะหมวก/ผม/หน้า (ไม่ยุ่งเสื้อผ้าเลเยอร์ WrapLayer — ซ่อนแล้วตัวหาย)
+	for _, acc in ipairs(char:GetChildren()) do
+		local h = acc:IsA("Accessory") and HEAD_ACC[acc.AccessoryType] and acc:FindFirstChild("Handle")
+		if h and h:IsA("BasePart") and not h:FindFirstChildOfClass("WrapLayer") then
+			if h:GetAttribute("MaskHidTr") == nil then
+				h:SetAttribute("MaskHidTr", h.Transparency)
+			end
+			h.Transparency = 1
+		end
+	end
+	return m
+end
+
+function ArmorModels.RemoveHead(char)
+	local old = char and char:FindFirstChild("MaskVisual")
+	if old then
+		old:Destroy()
+	end
+	for _, acc in ipairs(char and char:GetChildren() or {}) do
+		local h = acc:IsA("Accessory") and acc:FindFirstChild("Handle")
+		if h and h:GetAttribute("MaskHidTr") ~= nil then
+			h.Transparency = h:GetAttribute("MaskHidTr")
+			h:SetAttribute("MaskHidTr", nil)
+		end
+	end
+end
+
 function ArmorModels.Remove(char)
 	if not char then
 		return

@@ -22,6 +22,7 @@ local RunService = game:GetService("RunService")
 local TeleportService = game:GetService("TeleportService")
 
 local Items = require(game:GetService("ReplicatedStorage").Shared.Items)
+local RunStats = require(script.Parent:WaitForChild("RunStats"))
 
 local RejoinService = {}
 RejoinService.TTL = 3600
@@ -161,6 +162,7 @@ function RejoinService:Snapshot(player)
 		Hunger = player:GetAttribute("Hunger"),
 		Downed = player:GetAttribute("Downed") == true,
 		Equipped = tool and tool:GetAttribute("ItemId") or nil,
+		Stats = RunStats.Row(player.UserId), -- สถิติหน้าสรุปจบรอบ (ไม่หายตอนหลุด/เซิร์ฟเวอร์ปิดแล้วเปิดใหม่)
 		Expire = os.time() + self.TTL,
 	}
 end
@@ -319,6 +321,7 @@ function RejoinService:TryRestore(player)
 	local inv = ctx.Services.InventoryService
 	player:SetAttribute("InRun", true)
 	player:SetAttribute("StartItemsGiven", true)
+	RunStats.Restore(player, snap.Stats)
 	-- คลาสเดิม (ถ้ายังเป็นเจ้าของ)
 	local data = ctx.Services.DataService:Get(player)
 	local cls = snap.Class
@@ -577,6 +580,38 @@ function RejoinService:Start(ctx)
 		end
 	end)
 	game:BindToClose(function()
+		-- เซิร์ฟเวอร์ถูกปิดกลางรอบ (อัปเดตเกม: Migrate to Latest Update / Shut Down All Servers) -> ไม่ล้างรอบ
+		--   เก็บทั้งรอบ + ของทุกคนลง MemoryStore แบบเดียวกับ "ทุกคนหลุดออก" แล้วเขียนบันทึกกลับเข้ารอบให้ทุกคน
+		--   เข้ามาใหม่ = รหัสเซิร์ฟเวอร์เดิม -> โหลดแมพ/คืนที่/แคมป์/ของเดิม (เวอร์ชันเกมใหม่)
+		local world = self.ctx.Services.WorldService
+		if world then -- โลกที่สร้าง: เซฟโลกลงช่องของเจ้าของ (DataService รอเขียนให้เสร็จก่อนปิด)
+			for _, p in ipairs(Players:GetPlayers()) do
+				pcall(self.SaveRunFor, self, p, true)
+			end
+		end
+		local st = self.ctx.State
+		if not st:GetAttribute("WorldOwner") and isTeamServer(self) and self.map and runActive(self) then
+			for _, p in ipairs(Players:GetPlayers()) do
+				if not self.saved[p.UserId] and p:GetAttribute("InRun") and not p:GetAttribute("Dead") then
+					local ok, snap = pcall(self.Snapshot, self, p)
+					if ok and snap then
+						self.saved[p.UserId] = snap
+					end
+				end
+			end
+			if next(self.saved) then
+				self.held = true
+				self:WriteRun()
+				local code = self:ServerCode()
+				if code then
+					for uid, snap in pairs(self.saved) do
+						self:MSet("u_" .. uid, { PlaceId = game.PlaceId, Code = code, ServerId = game.PrivateServerId, Expire = snap.Expire }, self.TTL)
+					end
+				end
+				print("[AS] server closing mid-run: run held for", #Players:GetPlayers(), "players")
+				return
+			end
+		end
 		if self.held then
 			self:WriteRun()
 			return

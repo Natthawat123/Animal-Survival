@@ -80,8 +80,8 @@
 102	4 Anak Roh terkurung di altar. Selamatkan semuanya untuk akhir sejati
 103	40 Kayu, 20 Batu, 2 Dinding Kayu
 104	8 Arang, Obor, Lentera
-106	99 MALAM DITAKLUKKAN
-107	99 malam... dan seterusnya
+106	109 MALAM DITAKLUKKAN
+107	109 malam... dan seterusnya
 110	<font color="#FFE066" size="40">Kabar Kemah</font>\n\nBertahan di malam penting (tiap 5-25 malam)\n= Dapat Ruby ♦️\n\nSelamatkan Anak Roh = ♦️15\n<font color="#8CFF8C">Ruby gratis di kuali hijau setiap hari!</font>
 111	Meteor elemen %s jatuh · Tambang inti kristalnya
 112	Seorang teman
@@ -172,7 +172,7 @@
 209	Bos
 210	Sarang bos ada di jantung tiap zona elemen — bersiaplah sebelum masuk
 211	Bos masih hidup · Fajar dalam %s
-212	Bos menyerang di malam 25 · 50 · 75 · 99 — hindari lingkaran peringatan di tanah!
+212	Bos menyerang di malam 25 · 50 · 75 · 109 — hindari lingkaran peringatan di tanah!
 213	Bongkahan Batu
 215	Busur
 216	Bawa
@@ -227,7 +227,7 @@
 273	Warna
 275	Ke sini
 276	Segera hadir
-277	Taklukkan 99 Malam
+277	Taklukkan 109 Malam
 278	Lanjutkan hanya bisa di game yang sudah dirilis — memulai run baru
 279	Lanjutkan · Malam
 280	Melanjutkan run tersimpan dari Malam
@@ -846,10 +846,10 @@
 976	Naluri Bertahan
 977	Bertahan %d malam
 978	Bertahan %d malam bersama teman
-979	Bertahan 99 malam
-980	Bertahan 99 malam = takluk! Tapi kamu bisa terus main tanpa batas untuk naik peringkat
-981	Bertahan 99 malam = takluk! Terus main untuk naik peringkat
-982	Bertahan 99 malam di alam liar Tanah, Air, Es, dan Api
+979	Bertahan 109 malam
+980	Bertahan 109 malam = takluk! Tapi kamu bisa terus main tanpa batas untuk naik peringkat
+981	Bertahan 109 malam = takluk! Terus main untuk naik peringkat
+982	Bertahan 109 malam di alam liar Tanah, Air, Es, dan Api
 983	Bertahan malam
 984	Bertahan sampai Malam 10
 985	Bertahan sampai Malam 25
@@ -1031,8 +1031,8 @@
 1182	Kamu sudah membeli kit ini (dapat saat berangkat)
 1183	Kamu sudah punya
 1184	Kamu sudah punya kelas %s — dapat %d Ruby sebagai gantinya
-1185	Kamu menaklukkan 99 Malam di Alam Liar!
-1186	Kamu menaklukkan 99 malam — akhir sejati
+1185	Kamu menaklukkan 109 Malam di Alam Liar!
+1186	Kamu menaklukkan 109 malam — akhir sejati
 1187	Kamu mati di malam %d — tonton rekanmu bertahan, atau kembali ke lobi
 1188	Kamu mati... tidak ada respawn di run ini
 1189	Kamu mati... tidak ada respawn di run ini · %d rekan masih hidup
@@ -1060,7 +1060,7 @@
 1217	per game (seluruh server)
 1218	per pemain
 1219	tim
-1220	~ BERTAHAN 99 MALAM ~
+1220	~ BERTAHAN 109 MALAM ~
 1221	—  Tim berangkat saat penuh, atau saat waktu habis  —
 1222	— Bos Elemen —
 1223	… (diam di tempat)
@@ -1416,9 +1416,9 @@
 1651	%s membuka voting portal · Jika sebagian besar tim setuju, permainan berakhir dengan cutscene dan semua kembali ke lobi
 1652	PORTAL PULANG
 1653	Terbuka di tepi kemah — voting di sana untuk pergi, atau terus bertahan
-1654	Malam ke-99 telah berlalu — jalan keluar dari alam liar terbuka
+1654	Malam ke-109 telah berlalu — jalan keluar dari alam liar terbuka
 1655	Berkumpul di portal dan voting — pergi bersama, atau tetap bertahan hidup
-1656	Malam ke-99 telah berlalu...
+1656	Malam ke-109 telah berlalu...
 1657	Untuk pertama kalinya, hutan menjadi sunyi
 1658	Api unggun yang menjagamu tetap hidup menyala terang untuk terakhir kali
 1659	Malam demi malam, ia menahan kegelapan
@@ -1494,3 +1494,574 @@
 1820	Loy Krathong
 1906	Kalahkan semua penjaga suku dulu! (sisa %d)
 1907	Kalahkan semua penjaga suku dulu!
+1950	Meningkatkan semua yang dibangun + yang berikutnya
+1951	Pemain
+1952	Damage
+1953	Dibuat
+1954	Karung Otomatis
+1955	Tekan E pada item dan karungmu keluar sendiri
+1956	🐺 Malam ini hewan menyerbu kemah — bersiaplah!
+1957	💀 Malam ini Suku Tengkorak menyerbu kemah — bersiaplah!
+1958	🩸 Malam ini Bulan Darah — binatang gila akan menyerang!
+1959	👑 Malam ini bos datang — bersiaplah!
+1960	Serbuan hewan dalam %d malam
+1961	Serbuan Suku Tengkorak dalam %d malam
+1962	Bulan Darah dalam %d malam
+1963	Gelombang %d Suku Tengkorak telah tiba
+1964	Gelombang %d Bulan Darah telah tiba
+1965	Malam ini: Serbuan Hewan!
+1966	Malam ini: Serbuan Suku Tengkorak!
+1967	Malam ini: Bulan Darah!
+1968	Malam ini: Malam Bos!
+1969	Hewan datang — kembali ke api unggun!
+1970	Suku Tengkorak datang — kembali ke api unggun!
+1971	Bulan Darah terbit — kembali ke api unggun!
+1972	Bos datang — kembali ke api unggun!
+2110	PORTAL MISTERIUS
+2109	Bertahan 109 Malam
+2006	Sekelompok penemu membuat portal untuk menjelajah waktu. Tapi uji cobanya gagal total: portal itu robek dan menyedot semua orang ke dunia kuno yang belum pernah dilihat siapa pun.
+2131	Saat terbangun, mereka terdampar di negeri misterius berisi hutan kuno, hewan liar, dan makhluk berbahaya yang mengintai dalam bayangan, terutama serigala dan rubah bayangan yang berburu di malam hari. Bekerja sama untuk membangun kemah, mengumpulkan sumber daya, mencari makanan, membuat senjata, dan memasang pertahanan agar bisa bertahan hidup.
+2132	Saat menjelajah, kamu menemukan 4 hewan misterius yang ditangkap oleh binatang buas dan suku aneh, lalu dikurung di berbagai penjuru dunia kuno. Jelajahi 4 bioma: Hutan Purba, Gurun yang Terlupakan, Kerajaan Beku, dan Tanah Vulkanik. Masing-masing penuh kuil dan altar kuno yang menyimpan teka-teki, harta karun, dan rahasia portal, dijaga oleh binatang buas dan bos yang harus kamu kalahkan untuk membuka jalan dan membebaskan hewan yang ditangkap.
+2021	Tapi perjalanan ini tidak pernah mudah. Setiap malam, kawanan hewan liar berburu dan menyerbu kemahmu, sementara suku misterius menyergap, memasang jebakan, mencuri sumber daya, dan mengganggu kemah. Bersiaplah untuk apa pun setiap malam: pertahankan kemah, lawan suku itu, dan hadapi binatang buas yang makin lama makin kuat.
+2143	Tujuan akhirmu: bertahan selama 109 malam dan membawa 4 hewan pulang. Selesaikan ujian di keempat bioma, kalahkan bos-bosnya dan kumpulkan kepingan energi, maka portal yang membawamu ke sini akan terbuka sekali lagi. Lindungi portal dari satu bahaya terakhir, lalu antar 4 hewan itu kembali ke masa kini dengan selamat.
+2005	109 malam bertahan hidup, penuh bahaya, misteri, dan persahabatan. Portal hanya terbuka bagi para pemberani yang bersatu!
+1457	Tongkat api milik Elementalis. Serangannya meluncurkan bola api meledak ke musuh · Tidak bisa menebang pohon atau menambang batu
+1458	⚔ Kalahkan dulu 3 gelombang penjaga
+1459	⚔ Penjaga Kuil Kuno %s bangkit! Gelombang 1/%d — %d penjaga
+1460	⚔ Gelombang %d/%d — %d penjaga!
+1461	✔ Gelombang %d/%d selesai! Gelombang berikutnya (%d penjaga) dalam %d detik
+1462	✨ Semua penjaga kalah! Ingat urutan pilar rune yang menyala, lalu bangkitkan dengan urutan itu
+1497	RUBAH BULAN
+1504	Kuil Kuno
+1505	Altar
+1506	ditambahkan ke hari ini
+1507	ditambahkan ke hari berikutnya
+1511	⏳ %s masuk ke %s — +%d menit %s
+1517	🫧 Tenggelam!
+1520	Gajah Kerajaan Biru
+1530	Ranjang Kerajaan
+1531	Ranjang Kerajaan (+1 Hari)
+1576	Beli
+1578	Game Pass · beli sekali
+1579	Tidak, terima kasih
+1580	Dimiliki · Malam
+1584	Tim tumbang di Malam %d
+1585	Seluruh tim tumbang
+1587	Dengan Simpan Run, run kamu disimpan setiap fajar. Lain kali seluruh tim tumbang, lanjutkan dari malam terakhir yang tersimpan, tidak perlu mulai lagi dari Malam 1. Bisa dibeli kapan saja di Toko.
+1588	Run kamu disimpan setiap fajar dan saat kamu keluar. Jika seluruh tim tumbang, lanjutkan dari malam terakhir yang tersimpan dengan tombol Lanjutkan di pad mulai.
+1602	Bongkar senjata di tangan (dapatkan kembali bahannya)
+1603	Pegang senjata di tangan untuk membongkarnya (mengembalikan bahan pembuatannya)
+1604	🔧 Senjata dibongkar — bahannya masuk ke gudang kemah
+1606	⏳ Bertarung di %s — siang +%d menit
+1607	sarang bos
+1608	🔥 Upgrade api unggun ke Lv.%d untuk membebaskan anak roh ini
+1609	Butuh Api Unggun Lv.%d
+1610	Segel Altar %s melemah · butuh Api Unggun Lv.%d untuk membebaskan anak roh
+1611	Menyambung kembali ke kemah...
+1613	Kuil Kuno %s sudah selesai · kamu masih bisa masuk, tapi tidak akan direset di run ini
+1709	+1 menit siang saat pertama kali masuk
+1710	📦 Kotak penyimpanan ini penuh
+1711	🎒 Karung penuh
+1712	🎒 Kamu butuh karung untuk membawa barang
+1713	Kamu butuh karung untuk membawa barang
+1714	Pintu Kayu
+1715	Kotak Penyimpanan
+1716	Kotak Penyimpanan Besar
+1717	📦 Kotak Penyimpanan
+1718	📦 Di dalam kotak
+1719	🎒 Karungmu
+1720	⬆ Ambil semua
+1721	⬇ Simpan semua
+1722	Ambil
+1723	📦 %s  %d/%d
+1724	Dinding kayu dengan pintu yang bisa dibuka dan ditutup · Tersambung ke dinding · Hewan bisa merusaknya
+1725	Kotak kayu yang menyimpan 20 barang dari karungmu
+1726	Kotak kayu besar yang menyimpan 40 barang dari karungmu
+1727	Dinding berpintu · Buka/tutup
+1728	Menyimpan 20 barang
+1729	Menyimpan 40 barang
+1730	Masukkan
+1733	📍 Tempat menemukan
+1734	🪓 Tebang pohon
+1735	🪓 Pohon hangus di tanah Api (bonus)
+1736	⛏ Tambang batu
+1737	⛏ Batu bara (bonus)
+1738	⛏ Tambang batu bijih besi (berkilau)
+1739	⛏ Tambang batu bara
+1740	🪓 Tebang pohon hangus (tanah Api)
+1741	🫐 Petik semak beri
+1742	🌱 Tanam di Kebun Beri
+1743	🫐 Semak beri (bonus)
+1744	💎 Pecahkan kristal hijau (tanah Tanah)
+1745	💎 Pecahkan kristal biru (tanah Air)
+1746	💎 Pecahkan kristal putih (tanah Es)
+1747	💎 Pecahkan kristal merah (tanah Api)
+1748	☄ Meteor Tanah
+1749	☄ Meteor Air
+1750	☄ Meteor Es
+1751	☄ Meteor Api
+1752	🏛 Hadiah Kuil Kuno Tanah
+1753	🏛 Hadiah Kuil Kuno Air
+1754	🏛 Hadiah Kuil Kuno Es
+1755	🏛 Hadiah Kuil Kuno Api
+1756	🏛 Hadiah Kuil Kuno Tanah (kadang-kadang)
+1757	🏛 Hadiah Kuil Kuno Air (kadang-kadang)
+1758	🏛 Hadiah Kuil Kuno Es (kadang-kadang)
+1759	🏛 Hadiah Kuil Kuno Api (kadang-kadang)
+1760	🍲 Panci Rebus: 2 daging + 2 beri
+1761	🍲 Panci Rebus: 5 beri + 1 kayu
+1762	🐾 Buru: %s
+1764	👑 Bos: %s
+1765	🔥 Masak %s di api unggun
+1766	🔨 Buat di meja Lv.%d
+1767	📦 Semua peti (masing-masing 1)
+1768	📦 Peti: %s
+1769	Peti Hijau
+1770	Peti Ungu
+1771	Peti Emas
+1772	🗝 Peti kuno (semua tanah)
+1773	🗝 Peti kuno: %s
+1774	🪂 Peti kiriman udara
+1775	🧳 Pedagang keliling
+1776	🛒 Paket toko lobi
+1777	🎒 Barang awal beberapa kelas
+1778	🎒 Semua orang mulai dengan satu
+1779	🎒 Semua orang mulai dengan satu (jika kelasnya tidak punya kapak)
+1780	EKSPERIMEN
+1781	Sekelompok penjelajah muda membuat mesin yang bisa menjelajah waktu.
+1782	ADA YANG SALAH
+1783	Tapi uji coba pertama gagal — portal menyedot mereka jauh ke masa lalu kuno!
+1784	NEGERI LIAR NAN KUNO
+1785	Mereka terbangun di hutan liar yang kuno. Portalnya hilang — dan malam mulai turun.
+1786	Saat gelap tiba, Rubah Bulan — rubah bayangan — memburu siapa saja di luar cahaya api.
+1787	PARA ANAK ROH
+1788	Anak roh dari empat tanah juga tersesat di sini. Selamatkan semuanya dan bawa pulang bersamamu.
+1789	EMPAT TANAH
+1790	Hadapi Tanah, Air, Es, dan Api — selesaikan altar dan kuil kuno, lalu kalahkan bos di tiap tanah.
+1791	109 MALAM
+1792	Bertahanlah 109 malam sampai portal terbuka lagi — dan bawa semua orang pulang!
+1793	109 MALAM DI ALAM LIAR
+1794	Lewati ⏭
+1795	Mulai ▶
+1796	🎬 Cerita
+1798	Bertahan 109 malam sampai portal pulang terbuka
+1821	Ke masa lalu
+1823	Kumpulkan sumber daya
+1825	Bangun kemah yang kuat
+1827	Bertahan setiap malam
+1836	Mulai petualangan! ▶
+1837	Waspadai suku misterius
+1838	Jelajahi 4 bioma
+1839	Selamatkan 4 hewan
+1840	Bertahan 109 malam & pulang
+1849	📖 Panduan Bertahan Hidup
+1850	Kamu harus berada di toko festival
+1851	🌸 Krathong tidak cukup
+1852	🌸 Penukaran selesai!
+1853	🌸 Toko Festival
+1854	Toko Festival
+1855	🌸 Tukar krathong di sini
+1856	Tukar krathong dengan hadiah di toko festival
+1857	Semua %d: +%d krathong bonus
+1858	"Krathong untuk hadiah festival, sayang! Festival berakhir malam ini"
+1860	Kamu mengumpulkan semua krathong · +%d krathong bonus untuk toko festival
+1861	Penombak Suku Tengkorak
+1862	Pemanah Suku Tengkorak
+1863	Pembawa Perisai Suku Tengkorak
+1865	Batu Tengkorak Tanah
+1866	Batu Tengkorak Air
+1867	Batu Tengkorak Es
+1876	Kamu butuh %s — buka peti kepala suku di desa suku %s
+1877	%s meletakkan %s (%d/%d)
+1878	🔥 Segel hancur — gerbang Benteng Tengkorak terbuka!
+1879	Harta Kepala Suku
+1880	Peti Kepala Suku
+1882	Kamu menemukan Batu Tengkorak! Bawa ketiganya ke gerbang benteng Api
+1884	SERBUAN HEWAN!
+1885	BULAN DARAH!
+1886	SERBUAN SUKU!
+1887	MALAM BOS!
+1888	Hewan menyerang kemah
+1889	Binatang buas yang mengamuk menyerang kemah
+1890	Suku Tengkorak menyerang kemah
+1891	🐺 SERBUAN HEWAN
+1892	🔴 BULAN DARAH
+1893	💀 SERBUAN SUKU
+1894	👹 MALAM BOS
+1895	Serbuan berhasil ditahan!
+1896	Sisa %d
+1897	⛺ Altar bercahaya di tengah desa suku Tanah
+1899	Di altar bercahaya di tengah desa suku Tanah · Bawa 3 Batu Tengkorak ke gerbang benteng Api
+1900	⛺ Altar bercahaya di tengah desa suku Air
+1902	Di altar bercahaya di tengah desa suku Air · Bawa 3 Batu Tengkorak ke gerbang benteng Api
+1903	⛺ Altar bercahaya di tengah desa suku Es
+1905	Di altar bercahaya di tengah desa suku Es · Bawa 3 Batu Tengkorak ke gerbang benteng Api
+1908	Tombak Suku Tengkorak
+1909	Busur Suku Tengkorak
+1910	Perisai Suku Tengkorak
+1911	Topeng Suku Tengkorak
+1912	Tombak perang suku tengkorak · Jangkauan panjang dan membakar musuh
+1913	Busur tulang suku tengkorak · Jarak jauh, panah menembus 2 musuh
+1914	Perisai suku tengkorak · Hanya menangkis (tidak bisa menyerang) · damage diterima 50% lebih sedikit saat dipegang
+1915	Topeng perang suku tengkorak · Dipakai di kepala (di atas armor) · HP Maks +30
+1916	📦 Peti suku tengkorak · Desa suku Tanah/Air/Es
+1917	👑 Peti kepala suku tengkorak · puncak benteng Api
+1918	🛡 Damage diterima %d%% lebih sedikit saat dipegang
+1919	Peti Kepala Suku Tengkorak
+1920	Peti Suku Tengkorak
+1921	Peti Suku
+1927	Masuk Dungeon
+1929	Harta Penjaga
+1935	Gerbang dungeon terbuka di bawahnya — Lantai 1 menanti: monster, kristal, dan harta
+1936	Kristal Langit
+1938	Penjaga Kristal
+1939	🏰 Benteng Langit turun di atas alam liar Tanah — gerbang dungeon terbuka di bawahnya!
+1940	🏰 Penjaga Kristal tumbang — hartanya terbuka!
+1941	🏰 Harta Penjaga sudah diambil! Akan terisi lagi saat Penjaga kembali
+1942	Benteng Langit · Lantai 1
+1943	Benteng Langit
+1944	BENTENG LANGIT · LANTAI 1
+1945	BENTENG LANGIT
+1946	Benteng melayang turun di atas alam liar Tanah — gerbang dungeon terbuka di bawahnya
+1947	Langit terbelah di atas alam liar Tanah...
+1948	Benteng melayang turun dari langit
+1949	Harta Benteng Langit
+1973	  (sibuk)
+1974	  ·  menunggu host masuk ke dunia
+1975	 (host) keluar dari dunia
+1976	 -> bangkit lagi
+1978	 menutup ruangan
+1979	 sedang sibuk
+1980	 bergabung ke ruang duniamu
+1981	 keluar dari ruang duniamu
+1982	 menghidupkan seluruh tim!
+1983	 menghidupkanmu!
+1985	 · +%d lagi
+1986	 · Malam
+1987	 · sepanjang run
+1988	 · seluruh tim, sepanjang run
+1989	 — tunggu host masuk ke dunia
+1992	%d %s → Kemah
+1993	%d / %d pemain
+1995	%s tidak bisa bergabung — malam terbaiknya (%d) tidak dalam ±%d dari milikmu (%d)
+1996	%s pulih ke HP penuh — kamu keluar dari arena
+2001	(kosong = siapa saja bisa bergabung)
+2002	+ Buat Dunia
+2003	+ Buat Dunia
+2007	Badai Salju Mutlak!
+2008	Terjangan Jurang!
+2009	Lagi!
+2010	Sudah level maksimal
+2011	Salah satu dari ini
+2012	Lompatan Longsoran!
+2014	BUFF DIDAPAT
+2015	Kembali ke Lobi
+2018	Rusak
+2020	Palu tukang. Pegang lalu klik bangunan untuk memindahkan atau membongkarnya (diambil utuh)
+2024	Memeriksa...
+2027	Tutup Ruangan
+2028	Biasa
+2031	Gagal bergabung
+2032	Data simpananmu tidak bisa dimuat sekarang — masuk lagi sebentar lagi. Progresmu aman.
+2033	Buat Dunia
+2034	Buat Dunia Baru
+2035	Pembuatan dunia segera hadir
+2036	Elite
+2038	Semua sudah berdiri — dapat 1 Tiket Hidupkan sebagai gantinya
+2039	Cari kode baru di halaman game dan grup game
+2041	Gratis (dev)
+2042	Gratis (tes)
+2045	Beli Season Pass, lalu capai tingkat premium %d
+2046	Tombak Gletser!
+2047	Gempa Gletser!
+2050	Host %s  ·  %s  ·  %s
+2051	Host %s (terbaik %d)  ·  %s  ·  %d/%d pemain
+2052	Misil Hidro!
+2053	Sapuan Inferno!
+2054	Undang pemain di server ini
+2055	Diundang ✓
+2057	Keluar Ruangan
+2060	Pusaran Maut!
+2061	Gempa Magma!
+2063	Maks %d dunia
+2064	Badai Meteor!
+2068	Duniaku
+2069	Butuh Malam %d-%d
+2070	Dunia baru
+2071	Belum ada orang lain di server ini
+2072	Belum ada ruang dunia yang terbuka
+2073	Belum ada dunia — tekan + Buat Dunia
+2074	Bahan tidak cukup:
+2075	Buka Ruangan
+2076	Terbuka untuk semua
+2079	Mengambil %s — sudah kembali ke hotbar
+2085	Capai Pass Lv.
+2086	Bongkar = ambil utuh (kembali ke hotbar)
+2087	Membongkar %s (bonus harinya sudah dipakai, jadi tidak dikembalikan)
+2088	Dihentikan — pemilik dapat 1 dunia gratis (menu Dunia)
+2090	Hidupkan Semua (%d)  %s %d
+2091	Hidupkan Aku
+2092	Hidupkan Aku (Tiket %d)
+2093	Menghidupkan seluruh tim (%d)!
+2094	Hadiah tingkat premium %d Season Pass — klaim di Misi
+2097	Cincin Inferno!
+2098	Longsoran Bergulir!
+2099	Season Pass Lv.
+2100	Season Pass tingkat
+2103	Skill: panggil 5 kelelawar (200 HP) yang menyerang monster (setengah damage ke bos) · Bertahan 80 dtk · Cooldown 120 dtk · Memakai lagi mengganti kawanan lama
+2104	Seseorang sudah mengambil Batu Tengkorak ini
+2105	Anak roh di kemah
+2107	Harta Benteng
+2108	Yakin?
+2111	Hantaman Tektonik!
+2112	Teleporter
+2114	Ruang dunia itu penuh
+2115	Ruang dunia itu sudah tidak ada
+2116	Host
+2117	Host mengeluarkanmu dari ruang dunia
+2118	Dunia tersimpan. Kembali ke lobi dalam %d...
+2120	Tangguh
+2122	Retakan Tanah Tiga Kali!
+2123	Gelombang Pasang Tiga Kali!
+2124	Hantaman Tsunami!
+2126	Pakai salah satu:
+2128	Menunggu tim (%d/%d)
+2134	Meja Kerja
+2136	Nama dunia
+2137	Dunia di server ini
+2138	Kamu bisa menyimpan hingga %d dunia — hapus satu dulu
+2139	Ruanganmu
+2140	Rekor terbaikmu Malam %d — rekor host ini Malam %d. Kamu hanya bisa bergabung dengan host yang selisihnya ±%d malam (Malam %d-%d)
+2141	Terbaikmu: Malam %d · kamu bisa bergabung dengan host yang rekornya dalam ±%d malam
+2142	Ruanganmu penuh
+2144	Duniamu tersimpan setiap fajar sampai seluruh tim tumbang. Teman dengan kata sandi (atau undanganmu) bisa masuk ke ruanganmu.
+2148	mis. Sarang Serigala
+2149	dunia baru
+2150	… (jalanmu melambat)
+2151	▶ Masuk Dunia
+2152	▶ Masuk Dunia (
+2156	✔ Kata sandi benar — bergabung...
+2159	⬆ %s di-upgrade ke Lv.%d!
+2161	🌍 %s  ·  Malam %d
+2162	🌍 %s terbuka%s — undang teman atau tunggu mereka bergabung
+2163	🌍 Dibuat:
+2164	🌍 Bergabung ke
+2165	🌍 Terima kasih sudah membeli Simpan Run — kamu dapat 1 dunia gratis (tekan + Buat Dunia)
+2166	🌍 Host menutup ruang dunia
+2167	🌍 Host menghapus dunia
+2168	🌍 Host dunia tidak ada — dunia ini ditutup
+2169	🌍 Pemilik dunia keluar — dunianya tersimpan
+2170	🌍 Dunia dibeli — tekan + Buat untuk membuatnya
+2171	🌍 Ruang dunia ditutup
+2172	🌍 Dunia tersimpan · Malam %d
+2173	🌍 Dunia
+2175	🎟 Beli Season Pass
+2176	🎟 Musim
+2177	🎭 Kamu memakai:
+2180	🐺 Lolongan Rubah Bulan membuatmu merinding — kamu melambat!
+2181	💀 Serbuan Suku Tengkorak ·
+2182	💀 Seluruh tim tumbang — dunia ini hilang
+2183	💀 Seluruh tim tumbang — %d dtk untuk menghidupkan
+2184	📨 %s mengundangmu ke %s (%s)
+2185	📨 Undang Pemain
+2186	📨 Mengundang
+2187	🔒 Gabung
+2188	🔒 Kata sandi
+2189	🔒 Kata sandi untuk
+2190	🔒 Kata sandi:
+2191	🔒 Kata sandi salah — minta ke host
+2192	🔥 Kemah   ⛩ Altar Anak Roh   💀 Sarang Bos   🏛 Kuil Kuno   👹 Desa Suku   ▣ Peti   ☄ Event   ▲ Kamu   ● Rekan tim   (tempat muncul saat cahaya api unggun mencapainya atau kamu mengunjunginya) · 📍 Klik peta untuk memasang penanda
+2193	🔥 Di kemah: pakai barang di karungmu dulu, lalu ambil dari gudang kemah
+2194	🔥 Menyimpan %d barang ke gudang kemah
+2195	🗑 Dunia dihapus
+2196	Tidak ada kayu di karungmu
+2197	🎭 Kamu memakai %s! HP Maks +%d
+2198	Capai Pass Lv.%d
+274	Tempur
+1763	+%d lagi
+1797	Kisah kami:\nMesin waktu kami rusak dan melempar kami ke masa lalu kuno!\n1. Bertahan dari Rubah Bulan\n2. Selamatkan 4 Anak Roh\n3. Pulang saat portal terbuka di malam ke-109
+1841	Sebuah eksperimen gagal\ndan semua orang tersedot portal\nke dunia kuno
+1842	Tebang pohon, tambang batu, kumpulkan bahan\nuntuk membuat alat, senjata\ndan meng-upgrade kemahmu
+1843	Bangun tempat berlindung, dinding dan pertahanan\nuntuk bersiap menghadapi serangan malam
+1844	Pertahankan kemah dari binatang buas\ndan serigala-rubah bayangan yang terus menyerang
+1845	Tangkis serangan, pasang jebakan\ndan hentikan suku\nyang menghalangi misimu
+1846	Jelajahi 4 tanah: hutan purba,\ngurun yang terlupakan, kerajaan es dan tanah vulkanik\nlalu hadapi bos tiap bioma
+1847	Temukan tempat hewan yang ditangkap dikurung,\nkalahkan musuh dan bebaskan mereka\nkembali ke kemah — keempatnya
+1848	Bertahanlah 109 malam,\nselamatkan 4 hewan\ndan aktifkan portal\nuntuk kembali ke masa kini!
+1859	Terkumpul
+1874	Letakkan Batu
+1875	BENTENG TENGKORAK
+2199	Tolak
+2200	OK
+2201	Letakkan 3 Batu Tengkorak untuk menghancurkan segel
+2202	(peti kepala suku di desa suku Tanah, Air dan Es)
+2203	[Klik] Pukul   [Shift] Lari   [C] Buat   [E] Ambil   [Tab] Karung   [M] Peta
+2204	Portal Misterius
+2205	~ Portal Misterius ~
+2206	TUTORIAL %d/%d
+2207	Tebang pohon
+2208	Ikuti panah ke pohon dan pukul dengan kapakmu
+2209	Ambil kayunya
+2210	Jalan ke kayu di tanah lalu tekan E (atau ketuk kartunya) untuk memasukkannya ke karung
+2211	Isi api unggun
+2212	Kembali ke api unggun dan tahan E untuk melempar kayu. Api menjagamu tetap aman di malam hari
+2213	Buat di meja kerja
+2214	Pergi ke meja kerja, tekan C (atau ketuk Buat) dan buat sesuatu
+2215	Bertahan malam ini
+2216	Saat malam tiba, tetap dekat api unggun dan lawan para binatang buas sampai pagi
+2217	TUTORIAL SELESAI!
+2218	♦️ +5 Ruby — sekarang bertahanlah 109 malam!
+2219	🌆 Malam segera tiba — kembali ke api unggun!
+2220	🌙 Malam telah tiba! Binatang buas akan menyerbu kemah — tetap di cahaya api dan lawan
+2221	❤️ Darah rendah! Makan untuk memulihkan, atau mundur dari pertarungan
+2222	🍖 Kamu mulai lapar — makan beri atau daging matang
+2223	🔥 Api unggun hampir padam — tambahkan kayu atau batu bara!
+2224	🆘 Rekan tim tumbang! Datangi dan bangkitkan dengan perban
+2225	💫 Kamu tumbang! Tunggu rekan tim membangkitkanmu
+2226	🏹 Desa suku di depan! Waspadai jebakan dan penyergapan
+2227	👹 Ada bos di dekat sini! Jauh lebih kuat — ajak timmu
+2228	🎒 Barang kamu
+2229	Jasad Rekan
+2230	Rekan yang gugur · Masukkan ke karung (atau seret) dan bawa ke kemah untuk menghidupkannya
+2231	Rekan
+2232	%s membawa %s kembali ke kemah — hidup lagi!
+2233	%s dibawa kembali ke kemah — hidup lagi!
+2234	🎁 KODE
+2235	Tukar: Misi ▸ Kode
+2236	Kumpulkan makanan
+2237	Tebang kayu
+2238	Sembuhkan / hidupkan
+2239	Pasang bangunan
+2240	Buka peti
+2241	🍓 Makanan
+2242	🪓 Kayu
+2243	🩹 Sembuh
+2244	🔨 Bangun
+2245	📦 Peti
+2246	Makanan %d/%d
+2247	Kayu %d/%d
+2248	Penyembuhan %d/%d
+2249	Bangunan %d/%d
+2250	Peti %d/%d
+2251	Gabung komunitas kami dulu untuk klaim hadiah harian!
+2252	Sekarang bertahan hidup selama 109 malam!
+2253	 (bawa kembali ke kemah untuk dihidupkan)
+2254	Arahkan ke air terdekat untuk melempar kail
+2257	Pancing
+2258	Pancing. Klik air untuk melempar kail, lalu klik lagi saat ikan menggigit untuk menariknya
+2259	Ikan Bakar
+2260	Ikan bakar. Mengurangi lapar dan memulihkan sedikit HP
+2265	Ikan Mentah
+2266	Ikan mentah. Bisa dimakan tapi mengurangi HP — bakar dulu di api unggun
+2270	Ikannya lepas...
+2271	Terlalu cepat — ikannya kabur
+2272	Karungmu penuh — ikannya jatuh di kakimu
+2275	❗ Ada ikan menggigit! Klik untuk menarik!
+2276	❗ Ada ikan menggigit! Ketuk untuk menarik!
+2277	🎣 Kail dilempar! Tunggu ikan menggigit...
+2278	🐟 Ikan sudah matang! Masukkan ke karung atau tekan R untuk makan
+2279	🐟 Membakar ikan x%d
+2280	🐟 Kamu menangkap %d ikan!
+2282	💖 Menghidupkan… %d
+2283	🆘 TOLONG!
+2284	Bangkitkan sekarang!
+2285	Ayo tolong!
+2286	%d mnt
+2287	🎒 Kamu butuh karung untuk membawa bahan
+2290	2 Jamur Bercahaya + 1 Tulang
+2291	2 Jamur Bercahaya + 1 Arang
+2292	2 Jamur Bercahaya + 1 Daging Matang
+2293	2 Jamur Bercahaya + 2 Beri
+2298	Hujan Abu
+2299	Petir Biru
+2300	Racik %s (%s)
+2301	Kuali Ramuan
+2302	Kuali ramuan. Ubah Jamur Bercahaya menjadi ramuan: Cepat, Pemulihan, Penglihatan Malam, Pelindung
+2303	Meracik ramuan dari Jamur Bercahaya
+2304	Cerah
+2305	Retakan memunculkan bijih · Dinding rusak
+2306	Hindari batu lava · Kawah berisi Pecahan Bara
+2307	Hindari lingkaran merah
+2308	Hindari ombak (lingkaran biru)
+2309	Badai Debu
+2310	Tornado Api
+2311	Api lebih cepat habis · Pohon tumbuh lebih cepat
+2312	Membeku! Tetap dekat api atau pegang obor
+2313	Berlindung di bawah atap atau pohon
+2314	Jamur Bercahaya
+2315	Jamur Bercahaya tumbuh · Terlalu banyak bikin pusing
+2316	Jamur bercahaya dari hujan spora (bioma Tanah). Racik jadi ramuan
+2317	Ayo bangkitkan! · %dm
+2318	Langit kelabu di bioma Api
+2319	Gelombang Panas
+2320	Air Pasang
+2321	Jauhi pusaran api
+2322	Gerimis
+2323	Air Surut
+2324	Jarak pandang rendah · Hewan Tanah gelisah
+2325	Jarak pandang rendah · Siapkan obor
+2326	Bergerak lebih cepat
+2327	Ramuan Penglihatan Malam
+2328	Orca berenang dekat pantai
+2329	Mutiara terdampar di pantai
+2330	Pelangi
+2331	Peti Pelangi
+2332	Pulihkan 2 HP tiap detik selama 30 dtk
+2333	Pemulihan
+2334	Ramuan Pemulihan
+2335	Istirahat di tempat teduh
+2336	Lari 20% lebih cepat selama 60 dtk
+2337	Badai Laut
+2338	Melihat jelas dalam gelap selama 90 dtk
+2339	Penglihatan
+2340	Lambat melawan angin · Panah melenceng
+2341	Hujan Spora
+2342	Menyambar titik yang sama · Bulu Es jatuh di sana
+2343	Angin Kencang
+2344	Menyedot hewan · Jarahan jatuh dari langit
+2345	Cepat
+2346	Ramuan Cepat
+2347	Terima 20% lebih sedikit damage selama 60 dtk
+2348	Kabut Tebal
+2349	Pelindung
+2350	Ramuan Pelindung
+2351	☀️ Cerah hari ini: kamu bergerak sedikit lebih cepat
+2352	⚗️ Diracik: 
+2353	⚡ Petir biru menyambar titik yang sama di bioma Es · Bulu Es jatuh di sana
+2354	⚡ Badai petir hari ini: awas lingkaran merah, senjata logam menarik petir
+2355	❄️ Badai salju di bioma Es! Tetap dekat api atau pegang obor
+2356	❤️ Ramuan Pemulihan: +2 HP tiap detik selama 30 dtk
+2357	🌈 %s menemukan harta pelangi!
+2358	🌈 Pelangi muncul! Peti harta menunggu di ujungnya, yang pertama sampai dapat
+2359	🌊 Air pasang di bioma Air! Orca berenang dekat pantai
+2360	🌊 Air surut di bioma Air! Mutiara terdampar di pantai
+2361	🌊 Badai laut di bioma Air! Ombak menghempaskanmu
+2362	🌋 Abu berjatuhan di bioma Api
+2363	🌋 Gunung berapi meletus! Batu lava menghujani bioma Api · Kawah berisi Pecahan Bara
+2364	🌧️ Gerimis hari ini: api lebih cepat habis, pohon tumbuh lebih cepat
+2365	🌪️ Tornado berkeliaran di bioma Es! Menyedot hewan dan menjatuhkan jarahannya
+2366	🌫️ Kabut tebal hari ini: siapkan obor, hewan buas menyelinap
+2367	🍄 Hujan spora di bioma Tanah! Jamur Bercahaya bermunculan
+2368	👁 Ramuan Penglihatan Malam: lihat dalam gelap selama 90 dtk
+2369	💨 Angin kencang hari ini: lambat melawan, cepat searah, panah melenceng
+2370	💨 Ramuan Cepat: lari 20% lebih cepat selama 60 dtk
+2371	🔥 Tornado api menyapu bioma Api! Menjauhlah
+2372	🔥 Gelombang panas hari ini: lapar dan stamina cepat habis, istirahat di tempat teduh
+2373	🛡 Ramuan Pelindung: terima 20% lebih sedikit damage selama 60 dtk
+2374	🟫 Badai debu di bioma Tanah! Hewan Tanah gelisah
+2375	🧊 Hujan es hari ini: berlindung di bawah atap atau pohon
+2376	🪨 Gempa di bioma Tanah! Retakan memunculkan bijih
+2383	Gempa Bumi
+2384	Letusan
+2387	Hujan Es
+2389	Terlindung
+2393	Badai Petir
+2394	Tornado
+2395	Gunung Berapi
+2396	Hangat dekat api
+2398	Butuh 
+2399	Racik Ramuan
+2400	Racik
+2401	Bahan:
+2402	Bahan tidak cukup
+2403	Jamur Bercahaya tumbuh di bioma Tanah saat hujan spora. Minum ramuan dari karungmu untuk mendapat efeknya

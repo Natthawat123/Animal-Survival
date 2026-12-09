@@ -93,13 +93,21 @@ function UIKit.GetScale(frame)
 		local o = type(scaled[frame]) == "table" and scaled[frame] or {}
 		local w = (dev == "Phone" and o.phoneW) or o.w or (frame.Size.X.Scale == 0 and frame.Size.X.Offset) or 0
 		local h = o.h or (frame.Size.Y.Scale == 0 and frame.Size.Y.Offset) or 0
+		if dev == "Phone" and o.phoneMul then
+			base *= o.phoneMul -- แผง HUD บนมือถือ: เล็กลงอีกนิด (จอเตี้ย การ์ดใหญ่บังฉาก)
+		end
+		-- แท็บเล็ต: หน้าต่างกลางจอกินจอได้ไม่เกิน ~80% (จอจริงเล็กกว่าคอม -> เต็มจอแล้วดูใหญ่เทอะทะ/บังแถบบน)
+		local tabW, tabH = 1, 1
+		if dev == "Tablet" then
+			tabW, tabH = 0.82, 0.8
+		end
 		if o.envW then
 			-- หน้าต่างที่บอกขอบเขตจริงมา (รวมป้ายชื่อ/ธง/หัวสัตว์ที่ยื่นออกนอกกรอบ) -> พอดีจอแบบเป๊ะ
-			return math.max(math.min(base, (vp.X - 12) / o.envW, (vp.Y - 12) / o.envH), 0.3)
+			return math.max(math.min(base, (vp.X - 12) * tabW / o.envW, (vp.Y - 12) * tabH / o.envH), 0.3)
 		end
 		if frame.AnchorPoint == Vector2.new(0.5, 0.5) and w > 0 and h > 0 and not o.maxW then
 			-- หน้าต่างกลางจอ — เผื่อขอบ: แถบหัวหน้าต่าง (ยื่นขึ้น ~24) + ปุ่มปิด (ยื่นออก ~30) + ระยะห่างจากขอบจอ
-			base = math.min(base, (vp.X - 16) / (w + 70), (vp.Y - 16) / (h + 70))
+			base = math.min(base, (vp.X - 16) * tabW / (w + 70), (vp.Y - 16) * tabH / (h + 70))
 		else
 			if w > 0 then
 				base = math.min(base, vp.X * ((dev == "Phone" and o.phoneMaxW) or o.maxW or 0.96) / w)

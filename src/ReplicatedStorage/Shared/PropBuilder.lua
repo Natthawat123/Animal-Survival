@@ -11,6 +11,21 @@
 ]]
 
 local CollectionService = game:GetService("CollectionService")
+-- ต้นไม้อยู่กลุ่มชน "Flora": มอน (กลุ่ม "Mobs" · AnimalService) เดินทะลุต้นไม้ได้ ไม่ติดลำต้น · ผู้เล่นยังชนตามปกติ
+local FLORA_GROUP = "Flora"
+local floraReady = false
+local function floraGroup()
+	if not floraReady then
+		floraReady = true
+		pcall(function()
+			local PhysicsService = game:GetService("PhysicsService")
+			if not PhysicsService:IsCollisionGroupRegistered(FLORA_GROUP) then
+				PhysicsService:RegisterCollisionGroup(FLORA_GROUP)
+			end
+		end)
+	end
+	return FLORA_GROUP
+end
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Biomes = require(script.Parent.Biomes)
@@ -727,10 +742,70 @@ local function variantsOf(model, split)
 end
 
 local variantSeed = 0
+
+-- เปลือกลำต้นตัวจริง: โมเดล Store มาเป็นกล่องชน (Box) -> โหลด mesh เดิมใหม่แบบชนตามรูปทรงจริง (Precise)
+--   แล้วให้เปลือกเป็นตัวชน/ตัวตีโดน (เดิมเปลือกทะลุได้ มีแค่แท่งล่องหนเล็กๆ ข้างใน -> ต้องมุดเข้าไปในต้นถึงจะตีโดน)
+local preciseCache = {}
+local function preciseBark(p)
+	if not p:IsA("MeshPart") or p.MeshId == "" then
+		return false
+	end
+	local src = preciseCache[p.MeshId]
+	if src == nil then
+		local ok, mp = pcall(function()
+			return game:GetService("AssetService"):CreateMeshPartAsync(p.MeshId, { CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition })
+		end)
+		src = ok and mp or false
+		preciseCache[p.MeshId] = src
+	end
+	if not src then
+		return false
+	end
+	local size, cf = p.Size, p.CFrame
+	local ok = pcall(function()
+		p:ApplyMesh(src)
+	end)
+	p.Size, p.CFrame = size, cf
+	p.CanQuery = ok -- แม่แบบ Store ปิด CanQuery มา: ต้องเปิดก่อนยิงเรย์วัด
+	return ok
+end
+
+-- วัดลำต้นจริงที่ระดับตัวผู้เล่น (สูง 1.5-4.5 จากโคน): สแกนเรย์ขนานเป็นตาราง (ลำต้นไม่ได้อยู่กลางโมเดลเสมอ)
+--   -> พื้นที่หน้าตัด = จุดกลาง + รัศมีเทียบเท่า
+local function measureTrunk(m, bark)
+	m.Parent = getTemp()
+	local rp = RaycastParams.new()
+	rp.FilterType = Enum.RaycastFilterType.Include
+	rp.FilterDescendantsInstances = bark
+	local bcf, size = m:GetBoundingBox()
+	local half = math.max(size.X, size.Z) / 2 + 2
+	local o = bcf.Position
+	local step = math.max(0.25, half / 60)
+	local area, ax, az = 0, 0, 0
+	for _, h in ipairs({ 1.5, 3, 4.5 }) do
+		for z = o.Z - half, o.Z + half, step do
+			local a = workspace:Raycast(V(o.X - half, h, z), V(half * 2, 0, 0), rp)
+			local b = a and workspace:Raycast(V(o.X + half, h, z), V(-half * 2, 0, 0), rp)
+			if a and b and b.Position.X > a.Position.X then
+				local w = b.Position.X - a.Position.X
+				area += w * step
+				ax += (a.Position.X + b.Position.X) / 2 * w * step
+				az += z * w * step
+			end
+		end
+	end
+	if area < 0.3 then
+		return nil
+	end
+	area /= 3
+	return V(ax / (area * 3), 0, az / (area * 3)), math.sqrt(area / math.pi)
+end
+
 local function normalize(kind, src, spec)
 	variantSeed += 3
 	local m = Instance.new("Model")
 	m.Name = kind
+	local bark = {}
 	local parts = src:IsA("BasePart") and { src } or src:GetDescendants()
 	for _, d in ipairs(parts) do
 		if d:IsA("BasePart") then
@@ -762,6 +837,9 @@ local function normalize(kind, src, spec)
 				c.Color = Color3.fromHSV((h + (variantSeed % 7 - 3) * 0.006) % 1, sat, math.clamp(v * (0.92 + (variantSeed % 5) * 0.04), 0, 1))
 			elseif not green and not white and spec.Bark then
 				c.Color = spec.Bark
+			end
+			if spec.Trunk and (spec.Color or (not green and not white)) then
+				table.insert(bark, c)
 			end
 			c.Parent = m
 		end
@@ -807,11 +885,37 @@ local function normalize(kind, src, spec)
 	end
 	if spec.Trunk then
 		local h = spec.Height * 0.45
+		local cx, cz, dia = 0, 0, spec.Trunk
+		if game:GetService("RunService"):IsServer() and #bark > 0 then
+			local solid = {}
+			for _, p in ipairs(bark) do
+				if preciseBark(p) then
+					table.insert(solid, p)
+				end
+			end
+			local c, r = nil, nil
+			if #solid > 0 then
+				c, r = measureTrunk(m, solid)
+			end
+			if c and r < spec.Height * 0.2 then
+				-- เปลือกจริงเป็นตัวชน + ตีโดน (ใบไม้ยังทะลุได้เหมือนเดิม)
+				for _, p in ipairs(solid) do
+					p.CanCollide = true
+					p.CanQuery = true
+				end
+				-- แกนล่องหนย้ายมาอยู่กลางลำต้นจริง ขนาดเท่าเปลือก (ไว้วัดระยะตีตอนยืนเฉียงๆ)
+				cx, cz, dia = c.X, c.Z, math.max(1, r * 2 * 0.95)
+			else
+				for _, p in ipairs(bark) do -- โหลด mesh ไม่ได้: กลับไปทะลุได้เหมือนเดิม (กล่อง Box ใหญ่เกินจริง)
+					p.CanQuery = false
+				end
+			end
+		end
 		local col = Instance.new("Part")
 		col.Name = "Collider"
 		col.Shape = Enum.PartType.Cylinder
-		col.Size = V(h, spec.Trunk, spec.Trunk)
-		col.CFrame = CF(0, h / 2, 0) * ANG(0, 0, math.pi / 2)
+		col.Size = V(h, dia, dia)
+		col.CFrame = CF(cx, h / 2, cz) * ANG(0, 0, math.pi / 2)
 		col.Transparency = 1
 		col.Anchored = true
 		col.CanCollide = true
@@ -932,6 +1036,16 @@ function PropBuilder.Place(kind, position, yaw, scale, parent, rng)
 			end
 		end
 	end
+	if spec.Node and spec.Node.Node == "Tree" then
+		local g = floraGroup()
+		pcall(function()
+			for _, d in ipairs(inst:IsA("BasePart") and { inst } or inst:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.CollisionGroup = g
+				end
+			end
+		end)
+	end
 	if spec.Node then
 		CollectionService:AddTag(inst, "ResourceNode")
 		inst:SetAttribute("Node", spec.Node.Node)
@@ -977,6 +1091,20 @@ end
 ---------------------------------------------------------------- กระจายของทั่วแมพ
 -- หินในแมพ (ขุด/ทุบได้) · ROCK_BONUS = สัดส่วนหินที่เพิ่มจากเดิม (0.4375 = +25% แล้ว +15% อีกรอบ: 1.25 x 1.15 = 1.4375)
 local ROCK_KINDS = { Boulder = true, MossRock = true, SeaRock = true, SkyStone = true, CoalRock = true, IronRock = true }
+
+-- รัศมีลานโล่งของจุดพิเศษ (ห้ามต้นไม้/หินใหญ่ขึ้นทับ) · หมู่บ้าน/ป้อมชนเผ่าเคยใช้ค่า default 40 แต่รั้วกว้าง 70/130 -> หินโผล่กลางหมู่บ้าน
+local function siteClearR(sp)
+	if sp.Radius then
+		return sp.Radius
+	elseif sp.Kind == "Lair" then
+		return 200
+	elseif sp.Kind == "Village" then
+		return (PropBuilder.VillageRadius or 70) + 14
+	elseif sp.Kind == "Stronghold" then
+		return (PropBuilder.StrongholdRadius or 130) + 30
+	end
+	return 40
+end
 local ROCK_BONUS = 0.4375
 
 local function pickKind(list, rng)
@@ -994,6 +1122,9 @@ local function pickKind(list, rng)
 	return list[#list].Kind
 end
 
+-- ลานโล่งรอบแคมป์ (ไม่มีต้นไม้/หิน): เขตแคมป์เลเวลสูงสุดกว้าง 120 -> เผื่อขอบอีก 80 ต้นไม้ไม่เบียดบ้าน (เดิม 140)
+local CAMP_CLEAR = 200
+
 function PropBuilder.Scatter(layout, parent, opts)
 	opts = opts or {}
 	local rng = Random.new(layout.Seed + 4242)
@@ -1003,13 +1134,13 @@ function PropBuilder.Scatter(layout, parent, opts)
 	local water = layout.WaterLevel
 	local avoid = {}
 	for _, sp in ipairs(layout.Specials) do
-		table.insert(avoid, { sp.Position, sp.Radius or (sp.Kind == "Lair" and 200 or 40) }) -- ลานรังบอสโล่ง ไม่มีต้นไม้/หินขวางบอส
+		table.insert(avoid, { sp.Position, siteClearR(sp) }) -- ลานรังบอส/หมู่บ้านโล่ง ไม่มีต้นไม้/หินขวาง
 		local padC, padR = SiteSpec.Pad(sp.Kind, sp.Element, sp.Position)
 		if padC then
 			table.insert(avoid, { padC, padR + 6 }) -- อาคารใหญ่ของจุดนี้
 		end
 	end
-	table.insert(avoid, { Vector3.new(0, 0, 0), 140 }) -- ลานโล่งรอบแคมป์ (พื้นที่สร้างฐานกว้างๆ ไม่ให้ต้นไม้เบียด)
+	table.insert(avoid, { Vector3.new(0, 0, 0), CAMP_CLEAR }) -- ลานโล่งรอบแคมป์ (พื้นที่สร้างฐานกว้างๆ ไม่ให้ต้นไม้เบียด)
 	table.insert(avoid, { Vector3.new(0, 0, -72), 42 }) -- บ้านพักนายพราน
 	table.insert(avoid, { Vector3.new(36, 0, 22), 14 }) -- โรงเก็บของ
 	local function inAvoid(ax, az)
@@ -1018,7 +1149,7 @@ function PropBuilder.Scatter(layout, parent, opts)
 				return true
 			end
 		end
-		return math.sqrt(ax * ax + az * az) < 160 -- หินเสริมไม่เบียดลานแคมป์
+		return math.sqrt(ax * ax + az * az) < CAMP_CLEAR + 20 -- หินเสริมไม่เบียดลานแคมป์
 	end
 	local rockRng = Random.new(layout.Seed + 5151)
 	local rocks = {} -- จุดหินทุกก้อน (ไว้กันกองแร่เหล็กไม่ให้ไปวางปนกับหิน)
@@ -1088,10 +1219,10 @@ function PropBuilder.Scatter(layout, parent, opts)
 						end
 					end
 				end
-				-- รอบแคมป์ต้นไม้บางลง (ขอบลาน 35% -> ค่อยๆ หนาขึ้นจนปกติที่ระยะ 340)
+				-- รอบแคมป์ต้นไม้บางลง (ขอบลาน 25% -> ค่อยๆ หนาขึ้นจนปกติที่ระยะ CAMP_CLEAR + 240)
 				if ok then
 					local dc = math.sqrt(px * px + pz * pz)
-					if dc < 340 and rng:NextNumber() > 0.35 + 0.65 * math.clamp((dc - 140) / 200, 0, 1) then
+					if dc < CAMP_CLEAR + 240 and rng:NextNumber() > 0.25 + 0.75 * math.clamp((dc - CAMP_CLEAR) / 240, 0, 1) then
 						ok = false
 					end
 				end
@@ -1195,10 +1326,10 @@ function PropBuilder.Scatter(layout, parent, opts)
 			gx += IRON_CELL
 		end
 	end
-	-- กำแพงป่าสนรอบแคมป์ (ต้นไม้ชิดลานโล่ง ตัดได้)
-	for _ = 1, math.floor(45 * math.min(density, 1) + 0.5) do
+	-- กำแพงป่าสนรอบแคมป์ (ต้นไม้ชิดขอบลานโล่ง ตัดได้) · เดิมระยะ 78-148 ชิดบ้านเกิน -> ขยับไปขอบลาน CAMP_CLEAR (200-270)
+	for _ = 1, math.floor(60 * math.min(density, 1) + 0.5) do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = 78 + rng:NextNumber() ^ 1.3 * 70
+		local r = CAMP_CLEAR + rng:NextNumber() ^ 1.3 * 70
 		local px, pz = math.cos(a) * r, math.sin(a) * r
 		local h = layout:HeightAt(px, pz)
 		if h > water + 1.5 and Vector3.new(px, 0, pz + 72).Magnitude > 44 then
@@ -1231,7 +1362,15 @@ function PropBuilder.TerrainBoulders(layout, opts)
 		local x, z = rng:NextNumber(-half, half), rng:NextNumber(-half, half)
 		local h, biome = layout:HeightAt(x, z)
 		local r = math.sqrt(x * x + z * z)
-		if r > 120 then
+		-- ห้ามหินใหญ่ (terrain) ขึ้นในลานจุดพิเศษ: หมู่บ้าน/ป้อม/รัง/ศาล (เคยมีหินก้อนยักษ์บังโถงหัวหน้าหมู่บ้าน)
+		local inSite = false
+		for _, sp in ipairs(layout.Specials) do
+			if sp.Kind ~= "Rift" and Vector3.new(x - sp.Position.X, 0, z - sp.Position.Z).Magnitude < siteClearR(sp) + 16 then
+				inSite = true
+				break
+			end
+		end
+		if r > 120 and not inSite then
 			if biome == "Water" and h < layout.WaterLevel - 4 and rng:NextNumber() < 0.5 then
 				-- เสาหินกลางทะเล (sea stack)
 				local top = layout.WaterLevel + rng:NextNumber(20, 60)
@@ -3909,7 +4048,7 @@ function PropBuilder.BuildVillage(sp, parent)
 		end
 		for x = -W / 2, W / 2, 1.5 do
 			wallLog(x, D / 2)
-			if math.abs(x) > 3.2 then
+			if math.abs(x) > 6.2 then -- ประตูกว้าง ~12 stud (เดิม 6 + ผ้าบังเหลือช่อง 2 stud)
 				wallLog(x, -D / 2)
 			end
 		end
@@ -3930,23 +4069,31 @@ function PropBuilder.BuildVillage(sp, parent)
 		skull(f * CF(0, WH + 5.4, -(D + 5) / 2 - 0.6), 2.4, true)
 		-- เสาหน้าโถง + ผ้าแดงประตู
 		for _, sx in ipairs({ -1, 1 }) do
-			log(11, 1.4, f * CF(sx * 4.6, 0, -D / 2 - 3), tint.Dark)
-			torch(f * CF(sx * 4.6, 0, -D / 2 - 3) * CF(0, 11, 0), 0.9)
-			box(V(2.4, 6.6, 0.15), f * CF(sx * 2.2, 4.8, -D / 2 - 0.5), TRIBE_RED, Enum.Material.Fabric)
+			log(11, 1.4, f * CF(sx * 8.4, 0, -D / 2 - 3), tint.Dark)
+			torch(f * CF(sx * 8.4, 0, -D / 2 - 3) * CF(0, 11, 0), 0.9)
+			box(V(2.4, 6.6, 0.15), f * CF(sx * 7.6, 4.8, -D / 2 - 0.9), TRIBE_RED, Enum.Material.Fabric, { CanCollide = false })
 		end
-		box(V(11, 0.5, 4.5), f * CF(0, WH + 0.6, -D / 2 - 2.3), tint.Thatch, roofMat)
+		box(V(19, 0.5, 4.5), f * CF(0, WH + 0.6, -D / 2 - 2.3), tint.Thatch, roofMat)
+		-- คบไฟในโถง 2 มุมหลัง (ข้างในสว่าง เห็นกล่อง)
+		for _, sx in ipairs({ -1, 1 }) do
+			log(6, 0.6, f * CF(sx * (W / 2 - 2.5), 0, D / 2 - 2.5), tint.Dark)
+			torch(f * CF(sx * (W / 2 - 2.5), 6, D / 2 - 2.5), 0.7)
+		end
+		-- กล่องชนเผ่า (boxmon) ใบเดียวของหมู่บ้าน: ในโถงหัวหน้า หน้าบัลลังก์ หันหน้าออกประตู · ล็อกจนกวาดล้างทหาร (LootService)
+		local tbox = ancientChest(f * CF(0, 0.4, 0.5) * ANG(0, math.pi, 0), el, m, "TribeBoxMon", 6.5)
+		tbox:SetAttribute("TribeBox", "Mon")
+		for _, c in ipairs(tbox:GetDescendants()) do
+			if c:IsA("BasePart") then
+				light(c, C(255, 120, 90), 20, 1.6)
+				break
+			end
+		end
 		-- ข้างใน: พรมแดง + บัลลังก์กระดูก + หีบ
 		box(V(6, 0.15, 11), f * CF(0, 0.45, -1.5), TRIBE_RED_D, Enum.Material.Fabric)
 		box(V(4, 1.6, 3), f * CF(0, 1.2, 6), tint.Dark, WOOD)
 		box(V(4.4, 6, 0.8), f * CF(0, 4, 7.4), tint.Dark, WOOD)
 		skull(f * CF(0, 7.6, 7.2), 1.3, true)
-		local chief = ancientChest(f * CF(0, 0.4, 2.8) * ANG(0, math.pi, 0), el, m, "Chest3Open", 8.5)
-		for _, c in ipairs(chief:GetDescendants()) do
-			if c:IsA("BasePart") then
-				light(c, C(255, 210, 90), 16, 1.4) -- หีบทองเรืองแสง: ใบนี้มีหินกะโหลก
-				break
-			end
-		end
+		-- (หีบหัวหน้าเดิมในโถง: เอาออก · หมู่บ้านมีกล่องชนเผ่าใบเดียวกลางลาน หมวด 7b)
 		-- หินกะโหลกย้ายไปแท่นกลางลานแล้ว (หมวด 7b) · เดิมอยู่ในหีบหัวหน้าในโถงมืด: หายาก มองยาก
 		for _, sx in ipairs({ -1, 1 }) do
 			marker("Ground", (f * CF(sx * 6, 0, -D / 2 - 6)).Position)
@@ -3967,7 +4114,7 @@ function PropBuilder.BuildVillage(sp, parent)
 			end
 		end
 		banner(f * CF(5.6, 0, -6.4), 11)
-		ancientChest(f * CF(0, 0, -7.6), el, m)
+		-- (หีบหน้าโรงเก็บของเดิม: เอาออก · เหลือกล่องชนเผ่าใบเดียวกลางลาน)
 	end
 
 	---------------------------------------------------------------- 6) เต็นท์หนังสัตว์ 4 หลัง
@@ -4061,6 +4208,7 @@ function PropBuilder.BuildVillage(sp, parent)
 			CollectionService:AddTag(altar, "SkullAltar")
 			altar.Parent = m
 		end
+		-- (กล่องชนเผ่าย้ายเข้าไปในโถงหัวหน้าแล้ว หมวด 4)
 	end
 
 	---------------------------------------------------------------- 8) เสาโทเท็ม 4 ต้น
@@ -4482,18 +4630,17 @@ function PropBuilder.BuildStronghold(sp, parent)
 		for _, sx in ipairs({ -1, 1 }) do
 			brazier(f * CF(sx * 6.5, top, -6.5), 0.7)
 		end
-		local treasure = ancientChest(f * CF(0, top, -1) * ANG(0, math.pi, 0), el, m, "Chest3Open", 9.5)
+		-- กล่องบอส (boxboss) ใบเดียวของป้อม: ของดีมาก + อาวุธชนเผ่า 3 ชิ้น (LootService)
+		local treasure = ancientChest(f * CF(0, top, -1) * ANG(0, math.pi, 0), el, m, "TribeBoxBoss", 9.5)
 		treasure:SetAttribute("Treasure", true)
+		treasure:SetAttribute("TribeBox", "Boss")
 		for _, c in ipairs(treasure:GetDescendants()) do
 			if c:IsA("BasePart") then
 				light(c, C(255, 210, 90), 18, 1.4)
 				break
 			end
 		end
-		-- หีบโบราณ 2 ใบ ข้างตีนทางลาด
-		for _, sx in ipairs({ -1, 1 }) do
-			ancientChest(f * CF(sx * 13, 0, z0 + 4), el, m)
-		end
+		-- (หีบโบราณ 2 ใบข้างตีนทางลาดเดิม: เอาออก · ป้อมมีกล่องบอสใบเดียว)
 		-- นักธนูบนมุมชั้น 3 · ทหารเฝ้าตีนวิหาร
 		for _, cx in ipairs({ -1, 1 }) do
 			for _, cz in ipairs({ -1, 1 }) do

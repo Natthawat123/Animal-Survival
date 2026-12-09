@@ -1,5 +1,5 @@
 --[[
-	ANIMAL SURVIVAL — client bootstrap
+	109 NIGHTS: The Mysterious Portal — client bootstrap
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -42,6 +42,7 @@ local MobileControls = require(Client:WaitForChild("MobileControls"))
 local ItemTooltip = require(Client:WaitForChild("ItemTooltip"))
 local AutoTool = require(Client:WaitForChild("AutoTool"))
 local TeamPing = require(Client:WaitForChild("TeamPing"))
+local DownedMarker = require(Client:WaitForChild("DownedMarker"))
 local RejoinUI = require(Client:WaitForChild("RejoinUI"))
 
 local function safe(name, fn, ...)
@@ -86,8 +87,11 @@ safe("NavArrows", require(Client:WaitForChild("NavArrows")).Init, state) -- ไ�
 safe("TeleportUI", require(Client:WaitForChild("TeleportUI")).Init, state, HUD, MapUI) -- หินวาร์ป: หน้าต่างเลือกปลายทาง + หมุดบนแผนที่
 safe("Krathong", require(Client:WaitForChild("KrathongClient")).Init, state, HUD) -- อีเวนต์ลอยกระทง: ตัวนับ/เอฟเฟกต์เก็บกระทง
 safe("FogWall", require(Client:WaitForChild("FogWall")).Init, state)
+safe("Weather", require(Client:WaitForChild("WeatherClient")).Init, state, AtmosphereController, CombatClient) -- สภาพอากาศ: ฝน/หมอก/ลม/ร้อน/พายุ/ลูกเห็บ/รุ้ง
 safe("WorldEvents", require(Client:WaitForChild("WorldEventsClient")).Init, state, HUD, MapUI, CombatClient)
 safe("Dev", require(script.Parent:WaitForChild("DevPanel")).Init)
+local DragClient = require(Client:WaitForChild("DragClient"))
+safe("Drag", DragClient.Init) -- จับ/ลากของบนพื้นแบบ 99 Nights
 safe("PadUI", require(Client:WaitForChild("PadUI")).Init)
 safe("Mount", require(Client:WaitForChild("MountClient")).Init) -- ขี่ลูกสัตว์ธาตุ: ท่านั่ง + ปุ่มลง
 safe("World", require(Client:WaitForChild("WorldUI")).Init) -- เมนู Worlds: สร้าง/เข้าห้องโลก (WorldService)
@@ -117,6 +121,7 @@ AutoTool.Blocked = function()
 end
 safe("AutoTool", AutoTool.Init, CombatClient.Swing)
 safe("TeamPing", TeamPing.Init, state, HUD, MapUI, SoundController)
+safe("DownedMarker", DownedMarker.Init, state, HUD, MapUI) -- เพื่อนล้ม: ป้าย 🆘 + ระยะ + เข็มทิศ/แผนที่
 safe("Rejoin", RejoinUI.Init)
 safe("EscapeVote", require(Client:WaitForChild("EscapeUI")).Init) -- โหวตออกประตูกลับบ้านหลัง 99 คืน
 safe("ClassFX", function()
@@ -132,6 +137,12 @@ end) -- ช่องสกิลกดของคลาส 5 ดาว (ปุ�
 safe("PromptUI", require(Client:WaitForChild("PromptUI")).Init) -- การ์ดปุ่มกด E/F/R แบบ 99 Nights (มือถือแตะการ์ดได้)
 safe("KeyHints", require(Client:WaitForChild("KeyHints")).Init, { Menus = Menus, HUD = HUD }) -- แผงปุ่มลัดมุมขวาล่าง (คอม)
 safe("BuildHammer", require(Client:WaitForChild("BuildHammer")).Init, Menus) -- ค้อนช่าง: ย้าย/รื้อสิ่งก่อสร้าง
+safe("Fishing", function()
+	local fishing = require(Client:WaitForChild("FishingClient"))
+	CombatClient.Fishing = fishing
+	fishing.Init(HUD)
+end) -- เบ็ดตกปลา: เหวี่ยงเบ็ดลงน้ำ รอปลากิน ดึงขึ้น
+safe("GuideUI", require(Client:WaitForChild("GuideUI")).Init) -- ภารกิจนำทางผู้เล่นใหม่ + คำแนะนำครั้งแรก
 safe("MedAnim", require(Client:WaitForChild("MedAnim")).Init) -- ท่าพันแผล/ก้มช่วยเพื่อน + หลอดรอใช้ยา
 
 -- การตั้งค่า -> ระบบต่างๆ
@@ -172,6 +183,16 @@ do
 		SoundController.Play("Pickup", 0.9 + math.random() * 0.25)
 	end
 end
+
+-- หม้อรางวัล: ยังไม่เข้าชุมชน -> เด้งหน้าต่าง "เข้าร่วมชุมชน" ของ Roblox · กดเข้าแล้วรับรางวัลต่อเลย
+Remotes.Get("GroupJoin").OnClientEvent:Connect(function(gid)
+	local ok, res = pcall(function()
+		return game:GetService("GroupService"):PromptJoinAsync(gid)
+	end)
+	if ok and (res == Enum.GroupMembershipStatus.Joined or res == Enum.GroupMembershipStatus.AlreadyMember) then
+		Remotes.Get("GroupJoin"):FireServer(res.Name)
+	end
+end)
 
 Remotes.Get("Notify").OnClientEvent:Connect(function(text, kind)
 	HUD.Notify(text, kind)
@@ -274,8 +295,23 @@ do
 	end
 	-- ปุ่ม E เก็บ = เฉพาะตอนถือกระสอบในมือ (แบบ 99 Nights) · ปุ่มกิน/ใช้ = ได้ตลอด
 	-- ยกเว้นยา/อาวุธ/เกราะ (Direct) เก็บเข้าแถบเครื่องมือได้ตลอด ไม่ต้องถือกระสอบ
+	-- ตั้งค่า "Auto Sack" (ค่าเริ่มต้น = เปิด) + มีกระสอบในแถบ = ปุ่ม E ขึ้นด้วย กดแล้วเซิร์ฟเวอร์หยิบกระสอบขึ้นมือให้ (DropService:Pickup)
+	-- มีกระสอบ (ในแถบหรือในมือ) = ปุ่มเก็บขึ้นกับของทุกชิ้น · ปิด Auto Sack แค่ไม่หยิบกระสอบขึ้นมือให้ (ของยังเข้ากระสอบ)
+	local function sackReady()
+		local bp = player:FindFirstChildOfClass("Backpack")
+		local list = bp and bp:GetChildren() or {}
+		for _, t in ipairs(player.Character and player.Character:GetChildren() or {}) do
+			table.insert(list, t)
+		end
+		for _, t in ipairs(list) do
+			if t:IsA("Tool") and t:GetAttribute("Kind") == "Sack" then
+				return true
+			end
+		end
+		return false
+	end
 	local function canPick(d)
-		if d.Name ~= "Pickup" or holdingSack then
+		if d.Name ~= "Pickup" or holdingSack or sackReady() then
 			return true
 		end
 		local m = d:FindFirstAncestorWhichIsA("Model")
@@ -284,6 +320,10 @@ do
 	local function setPrompts(m, on)
 		for _, d in ipairs(m and m:GetDescendants() or {}) do
 			if isDropPrompt(d) then
+				if UIKit.IsTouch then
+					-- มือถือ: แตะการ์ดแยกกันอยู่แล้ว -> ให้ขึ้นคู่กับปุ่มกองไฟ (E/R ซ้ำกัน ไม่งั้นโดนซ่อนเหลือแต่ "โยนเข้ากองไฟ")
+					d.Exclusivity = Enum.ProximityPromptExclusivity.AlwaysShow
+				end
 				d.Enabled = on and canPick(d)
 			end
 		end
@@ -400,6 +440,9 @@ do
 		end
 		makeHighlight()
 		local target, nextScan, t0 = nil, 0, os.clock()
+		local centerParams = RaycastParams.new()
+		centerParams.FilterType = Enum.RaycastFilterType.Exclude
+		local lastReady = false
 		game:GetService("RunService").RenderStepped:Connect(function()
 			local now = os.clock()
 			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
@@ -408,7 +451,19 @@ do
 			elseif now >= nextScan then
 				nextScan = now + 0.1
 				target = nil
-				local m = dropOf(mouse.Target)
+				local touch = UIKit.IsTouch
+				local m
+				if touch then
+					-- มือถือ: ไม่มีเมาส์ชี้ (mouse.Target = จุดที่แตะล่าสุด ค้างเก่า) -> ใช้ของที่อยู่กลางจอ (ทิศที่กล้องมอง) แทน
+					local cam = Workspace.CurrentCamera
+					local vp = cam.ViewportSize
+					local ray = cam:ViewportPointToRay(vp.X / 2, vp.Y / 2)
+					centerParams.FilterDescendantsInstances = { player.Character }
+					local hit = Workspace:Raycast(ray.Origin, ray.Direction * 80, centerParams)
+					m = hit and dropOf(hit.Instance) or nil
+				else
+					m = dropOf(mouse.Target)
+				end
 				-- ยืนที่กองไฟ: ไม่เลือกของรอบ ๆ ให้อัตโนมัติ (ปุ่ม E/R ต้องเป็นของกองไฟ โยนต่อได้เรื่อย ๆ) · ชี้เมาส์ที่ของตรง ๆ ยังเก็บได้
 				local camp = Workspace:FindFirstChild("World") and Workspace.World:FindFirstChild("Sites") and Workspace.World.Sites:FindFirstChild("Camp")
 				local core = camp and camp:FindFirstChild("Campfire") and camp.Campfire:FindFirstChild("FireCore")
@@ -416,9 +471,10 @@ do
 				if m and m:GetAttribute("Thrown") then
 					m = nil
 				end
-				if m and m.PrimaryPart and (m.PrimaryPart.Position - root.Position).Magnitude <= PICK_RANGE then
+				-- มือถือ: ของกลางจอต้องอยู่ในระยะปุ่มเก็บ (12) ไม่งั้นไปโฟกัสชิ้นไกลที่ปุ่มไม่ขึ้น แล้วชิ้นใกล้ตัวกดไม่ได้
+				if m and m.PrimaryPart and (m.PrimaryPart.Position - root.Position).Magnitude <= (touch and FOCUS_RANGE or PICK_RANGE) then
 					target = m
-				elseif atFire then
+				elseif atFire and not touch then
 					target = nil
 				else
 					local drops = Workspace:FindFirstChild("Drops")
@@ -431,9 +487,10 @@ do
 							local off = p.Position - root.Position
 							local flat = Vector3.new(off.X, 0, off.Z)
 							local dist = flat.Magnitude
-							if dist <= FOCUS_RANGE and math.abs(off.Y) < 8 then
+							local facing = dist > 0.5 and look:Dot(flat.Unit) or 1
+							-- มือถือที่กองไฟ: เลือกเฉพาะของที่หันกล้องไปหา (ปุ่มกองไฟยังขึ้นแยกอีกการ์ด แตะเลือกได้ทั้งคู่)
+							if dist <= FOCUS_RANGE and math.abs(off.Y) < 8 and not (atFire and facing < 0.55) then
 								-- ของที่อยู่ตรงหน้าได้เปรียบ ของข้างหลังโดนลดคะแนน
-								local facing = dist > 0.5 and look:Dot(flat.Unit) or 1
 								local score = dist * (1.6 - facing)
 								if score < best then
 									best, target = score, d
@@ -451,16 +508,22 @@ do
 				focus = nil
 				makeHighlight()
 			end
-			if focus ~= target then
+			-- Auto Sack: มี/ไม่มีกระสอบในแถบเปลี่ยน (เพิ่งได้กระสอบ ปิดตั้งค่า ฯลฯ) -> เปิด/ปิดปุ่ม E ของชิ้นเดิมใหม่
+			local ready = target ~= nil and not holdingSack and sackReady()
+			local changed = focus ~= target
+			if changed or ready ~= lastReady then
 				setPrompts(focus, false)
 				focus = target
 				setPrompts(focus, true)
 				hl.Adornee = target
 				hl.Parent = target
-				t0 = now
+				if changed then
+					t0 = now
+				end
 			end
-			-- กรอบขาว: ถือกระสอบ หรือของชิ้นนั้นกิน/ใช้ได้
-			hl.Enabled = target ~= nil and (holdingSack or hasUse(target))
+			lastReady = ready
+			-- กรอบขาว: ถือกระสอบ (หรือหยิบให้อัตโนมัติได้) หรือของชิ้นนั้นกิน/ใช้ได้
+			hl.Enabled = target ~= nil and (holdingSack or ready or hasUse(target))
 			-- กระพริบขอบเบา ๆ ให้สะดุดตา
 			hl.OutlineTransparency = 0.15 - 0.15 * math.cos((now - t0) * 5)
 		end)
@@ -536,7 +599,17 @@ do
 			-- คลิก = เก็บชิ้นที่มีกรอบขาวอยู่ (ไม่ต้องเล็งโดนเป๊ะ ๆ)
 			target = focus or dropOf(target)
 			if target then
-				Remotes.Get("PickupDrop"):FireServer(target)
+				-- กดค้างที่ของ = ลาก (DragClient) ไม่เก็บ · รอจนรู้ว่าปล่อยเร็ว (เก็บ) หรือค้าง (ลาก)
+				task.spawn(function()
+					task.wait()
+					local t0 = os.clock()
+					while DragClient.Pending() and os.clock() - t0 < 0.5 do
+						task.wait()
+					end
+					if not DragClient.IsDragging() and target.Parent then
+						Remotes.Get("PickupDrop"):FireServer(target)
+					end
+				end)
 			end
 		end)
 	end
@@ -638,6 +711,53 @@ do
 	end
 	local sackRow, sackKey = keyRow(1, "E", "Put in Sack")
 	local eatRow = keyRow(2, "R", "Eat Berries")
+	-- มือถือ: หน้าตาแบบปุ่มแตะมาตรฐานของ Roblox (วงกลมเทารูปมือ · ชื่อพุ่มเล็กสีเทา · "ใส่กระสอบ" ใหญ่สีขาว)
+	local tcard = Instance.new("Frame")
+	tcard.Name = "TouchCard"
+	tcard.BackgroundTransparency = 1
+	tcard.Size = UDim2.new(1, 0, 0, 64)
+	tcard.LayoutOrder = 5
+	tcard.Visible = false
+	tcard.Parent = tip
+	local circ = Instance.new("Frame")
+	circ.Size = UDim2.fromOffset(60, 60)
+	circ.AnchorPoint = Vector2.new(0, 0.5)
+	circ.Position = UDim2.new(0, 0, 0.5, 0)
+	circ.BackgroundColor3 = Color3.new(0, 0, 0)
+	circ.BackgroundTransparency = 0.5
+	circ.Parent = tcard
+	local cc = Instance.new("UICorner")
+	cc.CornerRadius = UDim.new(1, 0)
+	cc.Parent = circ
+	local hand = Instance.new("ImageLabel")
+	hand.BackgroundTransparency = 1
+	hand.Image = "rbxasset://textures/ui/Controls/TouchTapIcon.png"
+	hand.AnchorPoint = Vector2.new(0.5, 0.5)
+	hand.Position = UDim2.fromScale(0.5, 0.5)
+	hand.Size = UDim2.fromScale(0.72, 0.72)
+	hand.Parent = circ
+	local tObj = Instance.new("TextLabel")
+	tObj.BackgroundTransparency = 1
+	tObj.Position = UDim2.fromOffset(70, 8)
+	tObj.Size = UDim2.new(1, -70, 0, 18)
+	tObj.Font = Enum.Font.GothamMedium
+	tObj.TextSize = 14
+	tObj.TextColor3 = Color3.fromRGB(200, 200, 200)
+	tObj.TextStrokeTransparency = 0.75
+	tObj.TextXAlignment = Enum.TextXAlignment.Left
+	tObj.Text = ""
+	tObj.Parent = tcard
+	local tAct = Instance.new("TextLabel")
+	tAct.BackgroundTransparency = 1
+	tAct.Position = UDim2.fromOffset(70, 28)
+	tAct.Size = UDim2.new(1, -70, 0, 26)
+	tAct.Font = Enum.Font.GothamMedium
+	tAct.TextSize = 20
+	tAct.TextColor3 = Color3.new(1, 1, 1)
+	tAct.TextStrokeTransparency = 0.75
+	tAct.TextXAlignment = Enum.TextXAlignment.Left
+	tAct.Text = "Put in Sack"
+	tAct.Parent = tcard
 	require(Client:WaitForChild("KeyHints")).Extra.Berry = function()
 		if berryHover then
 			return { { "Put in Sack", "E" }, { "Eat Berries", "R" } }
@@ -723,16 +843,28 @@ do
 			local src = target.Source
 			local n, max = src:GetAttribute("Berries"), src:GetAttribute("MaxBerries")
 			local patch = src:FindFirstChild("Crops") ~= nil
+			local name
 			if n and max then
-				title.Text = string.format(patch and "Berry Patch %d/%d" or "Berry Bush %d/%d", n, max)
+				name = string.format(patch and "Berry Patch %d/%d" or "Berry Bush %d/%d", n, max)
 			else
-				title.Text = patch and "Berry Patch" or "Berry Bush"
+				name = patch and "Berry Patch" or "Berry Bush"
 			end
-			local touchOnly = UIS.TouchEnabled and not UIS.MouseEnabled
-			sackKey.Text = touchOnly and "👆" or (UIS.GamepadEnabled and not UIS.MouseEnabled and "X" or "E")
+			local touchOnly = (UIS.TouchEnabled and not UIS.MouseEnabled) or UIKit.IsTouch
+			sackKey.Text = UIS.GamepadEnabled and not UIS.MouseEnabled and "X" or "E"
 			-- คอม (เมาส์+คีย์บอร์ด): ปุ่ม E/R ไปขึ้นแผงปุ่มลัดขวาล่าง (KeyHints.Extra) ป้ายบนลูกเหลือแค่ชื่อ+จำนวน
-			local pcKeys = UIS.KeyboardEnabled and not touchOnly and not UIKit.IsTouch
-			sackRow.Visible = not pcKeys
+			-- มือถือ: การ์ดแบบปุ่มแตะของ Roblox อย่างเดียว
+			local pcKeys = UIS.KeyboardEnabled and not touchOnly
+			tcard.Visible = touchOnly
+			title.Visible = not touchOnly
+			if touchOnly then
+				if tObj.Text ~= name then
+					tObj.Text = name
+				end
+			elseif title.Text ~= name then
+				title.Text = name
+			end
+			tip.Size = touchOnly and UDim2.fromOffset(230, 70) or UDim2.fromOffset(190, 74)
+			sackRow.Visible = not pcKeys and not touchOnly
 			eatRow.Visible = not touchOnly and not pcKeys
 			tip.Enabled = true
 		else
@@ -837,10 +969,17 @@ Cinematics.OnLoaded = function()
 			if not ClientSettings.Loaded then
 				ClientSettings.Load(profile.Settings)
 			end
-			-- ครั้งแรก: ฉากเปิดเรื่อง (แอนิเมชัน) -> หน้าสอนเล่นแบบช่องการ์ตูน
-			if not profile.TutorialSeen and not ReplicatedStorage:FindFirstChild("ASAutoTest") then
+			-- เข้าล็อบบี้ทุกครั้ง (รวมกลับจากรอบ) = เด้งหน้าวิธีเอาชีวิตรอดให้ กดปิดเอง (แบบเกมอื่น ๆ)
+			--   ครั้งแรกของบัญชี: ฉากเปิดเรื่อง (แอนิเมชัน) ก่อน แล้วค่อยหน้าสอนเล่น
+			--   เซิร์ฟเวอร์ของทีม (วาร์ปเข้าป่าแล้ว) ไม่เด้ง — ไม่บังจังหวะเริ่มวันแรก
+			local inForest = state:GetAttribute("TeamServer") == true
+			if not inForest and not Players.LocalPlayer:GetAttribute("InRun") and not ReplicatedStorage:FindFirstChild("ASAutoTest") then
 				task.wait(0.6)
-				Story.Play(Tutorial.Open)
+				if not profile.TutorialSeen then
+					Story.Play(Tutorial.Open)
+				elseif not Tutorial.IsOpen() then
+					Tutorial.Open()
+				end
 			end
 		end
 

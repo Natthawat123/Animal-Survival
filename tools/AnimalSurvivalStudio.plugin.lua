@@ -1197,6 +1197,14 @@ task.defer(function()
 		return
 	end
 	if ReplicatedStorage:FindFirstChild("ASAutoTest") then
+		if ReplicatedStorage:FindFirstChild("ASPromo") then -- ถ่ายคลิปโปรโมต: กราฟิกสูงสุด
+			pcall(function()
+				settings().Rendering.QualityLevel = Enum.QualityLevel.Level21
+			end)
+			pcall(function()
+				UserSettings():GetService("UserGameSettings").SavedQualityLevel = Enum.SavedQualitySetting.QualityLevel10
+			end)
+		end
 		task.wait(3)
 		print("[AS] เริ่มเทสต์อัตโนมัติ...")
 		local ok, result = pcall(function()

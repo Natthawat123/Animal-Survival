@@ -16,10 +16,20 @@ local Animals = require(ReplicatedStorage.Shared.Animals)
 local AnimalModels = require(ReplicatedStorage.Shared.AnimalModels)
 local Classes = require(ReplicatedStorage.Shared.Classes)
 local Analytics = require(script.Parent.Analytics)
+local RunStats = require(script.Parent.RunStats)
 
 local DirectorService = {}
 
 local ELEMENT_THAI = { Earth = "Earth", Water = "Water", Air = "Frost", Fire = "Fire", All = "All Elements" }
+-- ข้อความแยกตามประเภทคืนบุก (Nights.RaidKind)
+local RAID_TONIGHT = {
+	Animal = "🐺 Tonight the animals raid the camp — get ready!",
+	Tribe = "💀 Tonight the Skull Tribe raids the camp — get ready!",
+	Blood = "🩸 Tonight is the Blood Moon — crazed beasts will attack!",
+	Boss = "👑 Tonight the boss is coming — get ready!",
+}
+local RAID_SOON = { Animal = "Animal raid in %d nights", Tribe = "Skull Tribe raid in %d nights", Blood = "Blood Moon in %d nights" }
+local RAID_WAVE = { Animal = "Animal wave %d has arrived", Tribe = "Skull Tribe wave %d has arrived", Blood = "Blood Moon wave %d has arrived" }
 
 function DirectorService:Init(ctx)
 	self.ctx = ctx
@@ -180,10 +190,12 @@ function DirectorService:RunNight(night, runId)
 	-- ฝูงบุกเฉพาะคืนบุก (รอบ 7 คืน: 3 สัตว์ · 5 พระจันทร์เลือด · 7 คนป่า) · คืนอื่นสงบ: บอกว่าอีกกี่คืนฝูงจะมา
 	local played = self.played or night
 	if not plan.BigRaid then
-		local left = Nights.NextBigRaid(played) - played
+		local nextAt = Nights.NextBigRaid(played)
+		local left = nextAt - played
+		local soon = RAID_SOON[Nights.RaidKind(nextAt) or ""] or "Big raid in %d nights"
 		task.delay(6, function()
 			if runId == self.runId then
-				ctx.Broadcast(string.format("Big raid in %d nights", left), "Info")
+				ctx.Broadcast(string.format(soon, left), "Info")
 			end
 		end)
 	end
@@ -243,7 +255,8 @@ function DirectorService:RunNight(night, runId)
 				return
 			end
 			if not wave.Boss then
-				ctx.Broadcast(string.format("Animal wave %d has arrived", wi), "Danger")
+				local waveMsg = RAID_WAVE[plan.Tribe and "Tribe" or plan.BloodMoon and "Blood" or "Animal"]
+				ctx.Broadcast(string.format(waveMsg, wi), "Danger")
 				ctx.FireRun("Cinematic", "WaveIncoming", { Wave = wi, Element = plan.Element })
 			end
 			for i, id in ipairs(wave.Spawns) do
@@ -375,13 +388,22 @@ function DirectorService:Loop(runId)
 		self.dayTotal = dayLen -- ความยาวกลางวันรวมตอนนี้ (เวลาเพิ่มบวกเข้าไปใน Wait · เพดาน Config.DayMaxLength)
 		self.bonus += self.pendingBonus -- ได้เวลาเพิ่มตอนกลางคืน -> กลางวันนี้ยาวขึ้น
 		self.pendingBonus = 0
-		ctx.FireRun("Cinematic", "DayStart", { Day = night })
+		-- บอกล่วงหน้าตั้งแต่เช้าว่าคืนนี้อะไรบุก (สัตว์ / ชนเผ่า / จันทร์เลือด / บอส) · คืนสงบ = ไม่บอก
+		local tonight = Nights.RaidKind((self.played or 0) + 1, night)
+		ctx.FireRun("Cinematic", "DayStart", { Day = night, Raid = tonight })
+		if tonight and RAID_TONIGHT[tonight] then
+			task.delay(4, function()
+				if runId == self.runId and s:GetAttribute("Phase") == "Day" then
+					ctx.Broadcast(RAID_TONIGHT[tonight], "Danger")
+				end
+			end)
+		end
 		ctx.Services.TraderService:OnDay(night)
 		if not self:Wait(dayLen - Config.DuskLength, runId) then
 			return
 		end
 		self:SetPhase("Dusk", Config.DuskLength)
-		ctx.FireRun("Cinematic", "Dusk", { Night = night })
+		ctx.FireRun("Cinematic", "Dusk", { Night = night, Raid = Nights.RaidKind((self.played or 0) + 1, self.night) })
 		if not self:Wait(Config.DuskLength, runId) then
 			return
 		end
@@ -559,7 +581,7 @@ function DirectorService:Complete()
 				end
 			end
 			if kind == "True" then -- รอดครบ 99 คืนเฉยๆ ไม่มี Ruby · ฉากจบสมบูรณ์ (ช่วยครบ 4) เท่านั้นที่ได้
-				ctx.Services.DataService:AddDiamonds(p, 50, "Conquer 99 Nights")
+				ctx.Services.DataService:AddDiamonds(p, 10, "Conquer 109 Nights")
 			end
 			ctx.Services.DataService:CheckBadges(p)
 			ctx.Services.DataService:Save(p)
@@ -579,6 +601,13 @@ function DirectorService:GameOver()
 	ctx.State:SetAttribute("BossId", "")
 	local survived = self.night - 1
 	local teamSize = 0
+	local inRun = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		if p:GetAttribute("InRun") then
+			table.insert(inRun, p)
+		end
+	end
+	local team = RunStats.Summary(inRun) -- หน้าสรุปจบรอบ (สถิติรายคน + MVP) · ทุกคนในรอบมีแถวเสมอ
 	self.wiped = {}
 	for _, p in ipairs(Players:GetPlayers()) do
 		if p:GetAttribute("InRun") then
@@ -594,6 +623,7 @@ function DirectorService:GameOver()
 			end
 			ctx.Remotes.Get("Cinematic"):FireClient(p, "GameOver", {
 				Night = self.night, Survived = survived, Best = data and data.BestNight or survived, Conquered = ctx.State:GetAttribute("Conquered"),
+				Team = team,
 			})
 			Analytics.Custom(p, "GameOverNight", self.night, { p:GetAttribute("Class") or "Survivor", tostring(teamSize) })
 			Analytics.Custom(p, "TeamWipe", self.night, { tostring(teamSize) })
@@ -603,16 +633,79 @@ function DirectorService:GameOver()
 	end
 	ctx.Services.AnimalService:ClearKind("Raid", true)
 	ctx.Services.AnimalService:ClearKind("Stalker", true)
-	task.delay(12, function()
-		self:EndRun()
+	self:AwaitSummary({ Result = "Defeat", Night = self.night })
+end
+
+-- หน้าสรุปจบรอบค้างไว้จนแต่ละคนกด OK -> ค่อยส่งคนนั้นกลับล็อบบี้ (เดิมวาปเองหลัง 12 วิ อ่านสถิติไม่ทัน)
+-- เซิร์ฟเวอร์ทีม: ส่งกลับทีละคนที่กด · เซิร์ฟเวอร์เดียว (Studio): รอทุกคนกดแล้วรีเซ็ตรอบ
+-- กันค้าง: ไม่มีใครกดภายใน SUMMARY_TIMEOUT วิ -> ส่งที่เหลือกลับเอง
+local SUMMARY_TIMEOUT = 180
+function DirectorService:AwaitSummary(info)
+	local waiting = {}
+	for _, p in ipairs(Players:GetPlayers()) do
+		waiting[p] = true
+	end
+	local sum = { Info = info, Waiting = waiting }
+	self.summary = sum
+	local function remaining()
+		local n = 0
+		for p in pairs(waiting) do
+			if p.Parent then
+				n += 1
+			end
+		end
+		return n
+	end
+	local leaveConn
+	local function finish()
+		if leaveConn then
+			leaveConn:Disconnect()
+		end
+		if self.summary ~= sum then
+			return
+		end
+		self.summary = nil
+		self:EndRun(info)
+	end
+	-- คนที่ยังไม่กดออกจากเกมไปเอง: เหลือแต่คนที่กดแล้ว -> จบรอบ
+	leaveConn = Players.PlayerRemoving:Connect(function(p)
+		if waiting[p] then
+			waiting[p] = nil
+			task.defer(function()
+				if remaining() == 0 then
+					finish()
+				end
+			end)
+		end
 	end)
+	sum.Ok = function(p)
+		if not waiting[p] then
+			return
+		end
+		waiting[p] = nil
+		local lobby = self.ctx.Services.LobbyService
+		if lobby.IsTeamServer and remaining() > 0 then
+			lobby:ReturnToMainLobby({ p }, info) -- คนอื่นยังอ่านสถิติอยู่ -> ส่งคนนี้กลับก่อน
+		elseif remaining() == 0 then
+			finish() -- คนสุดท้าย: จบรอบตามปกติ (ทีม = ส่งกลับล็อบบี้หลัก · Studio = รีเซ็ตในเซิร์ฟนี้)
+		end
+	end
+	task.delay(SUMMARY_TIMEOUT, finish)
+end
+
+function DirectorService:OnSummaryOK(player)
+	if self.summary and self.summary.Ok then
+		self.summary.Ok(player)
+	end
 end
 
 -- จบรอบ: เซิร์ฟเวอร์ของทีม (มาจากล็อบบี้หลัก) = ส่งทุกคนกลับล็อบบี้หลัก / ที่อื่น (Studio) = กลับล็อบบี้ในเซิร์ฟเวอร์นี้
 -- info: { Result = "Defeat" (ทีมตายหมด) / "Escape" (เดินออกประตูกลับบ้านหลัง 99 คืน), Night }
 function DirectorService:EndRun(info)
 	local lobby = self.ctx.Services.LobbyService
-	if lobby.IsTeamServer and lobby:ReturnToMainLobby(Players:GetPlayers(), info or { Result = "Defeat", Night = self.night }) then
+	info = info or { Result = "Defeat", Night = self.night }
+	self.summary = nil
+	if lobby.IsTeamServer and lobby:ReturnToMainLobby(Players:GetPlayers(), info) then
 		-- กันพลาด: ส่งไม่สำเร็จ (Roblox ล่ม ฯลฯ) -> กลับล็อบบี้ในเซิร์ฟเวอร์นี้แทน
 		task.delay(20, function()
 			if #Players:GetPlayers() > 0 and self.ctx.State:GetAttribute("Phase") == "Ended" then
@@ -655,6 +748,7 @@ function DirectorService:ResetRun()
 	self.running = false
 	self.runId += 1
 	self.night = 1
+	RunStats.Reset()
 	self.lastElement = nil
 	self.pendingSkips = 0
 	self.played = 0
@@ -687,6 +781,9 @@ end
 
 function DirectorService:Start(ctx)
 	ctx.State:SetAttribute("TotalNights", Config.TotalNights)
+	ctx.Remotes.Get("SummaryOK").OnServerEvent:Connect(function(player)
+		self:OnSummaryOK(player)
+	end)
 	self:SetPhase("Lobby", 0)
 	-- ทดสอบอัตโนมัติ: ข้ามล็อบบี้ เริ่มรอบเลย
 	if ReplicatedStorage:FindFirstChild("ASAutoTest") and not ReplicatedStorage:FindFirstChild("ASLobbyTest") then

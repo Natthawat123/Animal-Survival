@@ -61,6 +61,19 @@ local PROFILES = TOUCH and {
 	{ "4K3840x2097", 3840, 2097, "Desktop" },
 }
 
+-- --uiaudit=touch:<ชื่อ> = เฉพาะเครื่องนั้น + ถ่ายทุกหน้าต่าง
+local onlyV = ReplicatedStorage:FindFirstChild("ASUIAuditOnly")
+if onlyV then
+	local keep = {}
+	for _, p in ipairs(PROFILES) do
+		if string.find(onlyV.Value, p[1], 1, true) then
+			p[5] = true
+			table.insert(keep, p)
+		end
+	end
+	PROFILES = keep
+end
+
 ---------------------------------------------------------------- จอจำลอง
 local overlay = Instance.new("ScreenGui")
 overlay.Name = "ASUIAuditOverlay"
@@ -198,6 +211,9 @@ local function fitView(on)
 	local kk, O = 1, Vector2.zero
 	if on then
 		local vp = realVP()
+		if onlyV and vp.X < 1200 then
+			vp = Vector2.new(1880, 760) -- หน้าต่าง Studio ถูกย่ออยู่ตอนวัด: ใช้ขนาดตอนเปิดคืนจริง (ภาพเต็มขนาด 1:1)
+		end
 		kk = math.max(0.1, math.min(1, (vp.X - 8) / V.X, (vp.Y - 30) / V.Y))
 		O = Vector2.new(math.floor((vp.X - V.X * kk) / 2), math.floor(26 + (vp.Y - 26 - V.Y * kk) / 2))
 	end
@@ -535,7 +551,7 @@ local function shot(name)
 	fitView(true)
 	task.wait(0.4)
 	print("[SHOT] ui_" .. cur.Name .. "_" .. name)
-	task.wait(2.6)
+	task.wait(4.5) -- (ตัวถ่ายภาพอ่าน log ช้า ~3 วิ: รอนานกว่านั้น ไม่งั้นได้ภาพหน้าต่างถัดไป)
 	fitView(false)
 	task.wait(0.1)
 end

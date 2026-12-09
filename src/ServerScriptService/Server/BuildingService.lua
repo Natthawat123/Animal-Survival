@@ -114,10 +114,11 @@ function BuildingService:CheckSpot(player, kind, cf, ignore)
 		self.ctx.Notify(player, "Too close to the campfire", "Error")
 		return nil
 	end
-	-- วางได้เฉพาะในเขตแคมป์ (รัศมีตามเลเวลกองไฟ — อัปเกรดกองไฟ = เขตกว้างขึ้น)
+	-- วางได้เฉพาะในเขตแคมป์ = สี่เหลี่ยมจัตุรัสรอบกองไฟ (ครึ่งด้าน = CampRadius ตามเลเวลกองไฟ — อัปเกรด = เขตกว้างขึ้น)
 	--   spec.Anywhere (หินวาร์ป) = วางนอกแคมป์ได้ทั่วแมพ
 	local campR = self.ctx.Services.CampService:CampRadius()
-	if not spec.Anywhere and ((pos - self.ctx.CampPosition) * Vector3.new(1, 0, 1)).Magnitude > campR then
+	local off = pos - self.ctx.CampPosition
+	if not spec.Anywhere and math.max(math.abs(off.X), math.abs(off.Z)) > campR then
 		self.ctx.Notify(player, "Can only be placed inside the camp (upgrade the campfire to expand it)", "Error")
 		return nil
 	end
@@ -189,9 +190,11 @@ function BuildingService:Place(player, kind, cf)
 	end
 	inv:Remove(player, kind, 1)
 	-- ช่างสร้าง: กำแพงและสิ่งก่อสร้างทุกชนิดถึกขึ้นตามทักษะ
-	local hp = spec.Health * self.ctx.Services.SurvivalService:Perk(player, "WallHealthMult", 1)
-	local model = self:Spawn(kind, final, hp, hp, player.UserId)
+	local klv = self:KindLevel(kind) -- อัปเกรดที่โต๊ะคราฟต์แล้ว = วางใหม่ได้เลเวลนั้นทันที
+	local hp = Items.StructSpec(kind, klv).Health * self.ctx.Services.SurvivalService:Perk(player, "WallHealthMult", 1)
+	local model = self:Spawn(kind, final, hp, hp, player.UserId, nil, klv)
 	self.ctx.Remotes.Get("HitFx"):FireAllClients("Build", { Position = pos, Kind = kind, Structure = model })
+	self.ctx.Services.DataService:AddClassStat(player, "Builds", 1) -- เลเวลคลาส (Builder: วางสิ่งก่อสร้าง)
 	self.ctx.Services.TraderService:MakeRoom(pos, spec.Size) -- พ่อค้ายืนตรงนั้น = เดินหลบให้
 	if kind == "Bed" or kind == "Bed2" then
 		-- เตียง 1 / เตียง 2 = ตัวคูณวัน +1 (โควต้านับแยกชนิด)
@@ -314,6 +317,9 @@ function BuildingService:Restore(list)
 			beds2 += 1
 		end
 		local kind = r[1]
+		if Items.StructUpgrades[kind] and tonumber(r[10]) and r[10] > self:KindLevel(kind) then
+			self.ctx.State:SetAttribute("StructLv_" .. kind, math.clamp(math.floor(r[10]), 1, Items.MaxStructLevel))
+		end
 		if Items.Structures[kind] then
 			local ok, err = pcall(self.Spawn, self, kind, CFrame.new(r[2], r[3], r[4]) * CFrame.Angles(0, r[5], 0), r[6], math.max(r[7], r[6]), r[8], r[9], r[10])
 			if not ok then
@@ -505,40 +511,36 @@ function BuildingService:RefreshUpgrade(model)
 		t.Parent = tag
 	end
 	tag.Stars.Text = string.rep("★", lv) .. string.rep("☆", Items.MaxStructLevel - lv)
-	local p = model:FindFirstChild("UpgradePrompt", true)
-	if not p then
-		p = Instance.new("ProximityPrompt")
-		p.Name = "UpgradePrompt"
-		p.HoldDuration = 1
-		p.MaxActivationDistance = 14
-		p.RequiresLineOfSight = false
-		p.KeyboardKeyCode = Enum.KeyCode.E
-		p.Parent = host
-		p.Triggered:Connect(function(player)
-			self:Upgrade(player, model)
-		end)
-	end
-	local nxt = ups[lv + 1]
-	p.Enabled = nxt ~= nil
-	if nxt then
-		p.ActionText = string.format("Upgrade to Lv.%d", lv + 1)
-		p.ObjectText = costText(nxt.Cost)
+	local p = model:FindFirstChild("UpgradePrompt", true) -- (เดิม: กด E ค้างที่ตัว · ย้ายไปโต๊ะคราฟต์แล้ว)
+	if p then
+		p:Destroy()
 	end
 end
 
-function BuildingService:Upgrade(player, model)
-	if not (model.Parent == self.folder and not model:GetAttribute("Broken") and (model:GetAttribute("Health") or 0) > 0) then
-		return
-	end
+-- เลเวลอัปเกรดของสิ่งก่อสร้างชนิดนี้ (ทั้งเซิร์ฟ) · State "StructLv_<kind>"
+function BuildingService:KindLevel(kind)
+	return self.ctx.State:GetAttribute("StructLv_" .. kind) or 1
+end
+
+-- อัปเกรดที่โต๊ะคราฟต์ (CampService: Craft "StructUp_<kind>"): จ่ายครั้งเดียว = ทุกตัวที่วางอยู่ + ที่จะวางต่อจากนี้ ขึ้นเลเวลถัดไป
+function BuildingService:UpgradeKind(player, kind)
 	if not player:GetAttribute("InRun") or self.ctx.Services.SurvivalService:IsIncapacitated(player) then
 		return
 	end
-	local kind = model:GetAttribute("Kind")
 	local ups = Items.StructUpgrades[kind]
-	local lv = model:GetAttribute("Level") or 1
-	local nxt = ups and ups[lv + 1]
+	if not ups then
+		return
+	end
+	local lv = self:KindLevel(kind)
+	local nxt = ups[lv + 1]
 	if not nxt then
 		self.ctx.Notify(player, "Already at max level", "Info")
+		return
+	end
+	local recipe = Recipes.ById and Recipes.ById[kind]
+	local bench = self.ctx.State:GetAttribute("BenchLevel") or 1
+	if recipe and recipe.Bench > bench then
+		self.ctx.Notify(player, string.format("Upgrade the bench to level %d first", recipe.Bench), "Error")
 		return
 	end
 	local inv = self.ctx.Services.InventoryService
@@ -546,17 +548,23 @@ function BuildingService:Upgrade(player, model)
 		self.ctx.Notify(player, "Not enough materials: " .. costText(nxt.Cost), "Error")
 		return
 	end
-	-- เลือดเต็มเพิ่มตามสัดส่วนเลเวล (คงโบนัสช่างสร้างเดิม) + เติมเลือดเท่าส่วนที่เพิ่ม
-	local before, after = Items.StructSpec(kind, lv), Items.StructSpec(kind, lv + 1)
-	local oldMax = model:GetAttribute("MaxHealth") or before.Health
-	local newMax = math.floor(oldMax * after.Health / math.max(before.Health, 1) + 0.5)
-	model:SetAttribute("Level", lv + 1)
-	model:SetAttribute("MaxHealth", newMax)
-	model:SetAttribute("Health", math.min(newMax, (model:GetAttribute("Health") or 0) + (newMax - oldMax)))
-	self.ctx.Remotes.Get("HitFx"):FireAllClients("Build", { Position = model:GetPivot().Position, Kind = kind, Structure = model })
+	self.ctx.State:SetAttribute("StructLv_" .. kind, lv + 1)
+	-- ตัวที่วางอยู่แล้ว: เลือดเต็มเพิ่มตามสัดส่วนเลเวล (คงโบนัสช่างสร้างเดิม) + เติมเลือดเท่าส่วนที่เพิ่ม
+	for _, model in ipairs(self.folder:GetChildren()) do
+		local mlv = model:GetAttribute("Level") or 1
+		if model:GetAttribute("Kind") == kind and mlv < lv + 1 and (model:GetAttribute("Health") or 0) > 0 then
+			local before, after = Items.StructSpec(kind, mlv), Items.StructSpec(kind, lv + 1)
+			local oldMax = model:GetAttribute("MaxHealth") or before.Health
+			local newMax = math.floor(oldMax * after.Health / math.max(before.Health, 1) + 0.5)
+			model:SetAttribute("Level", lv + 1)
+			model:SetAttribute("MaxHealth", newMax)
+			model:SetAttribute("Health", math.min(newMax, (model:GetAttribute("Health") or 0) + (newMax - oldMax)))
+			self.ctx.Remotes.Get("HitFx"):FireAllClients("Build", { Position = model:GetPivot().Position, Kind = kind, Structure = model })
+			self:RefreshUpgrade(model)
+		end
+	end
 	self.ctx.Notify(player, string.format("⬆ %s upgraded to Lv.%d!", Items.DisplayName(kind), lv + 1), "Good")
 	inv:MarkDirty()
-	self:RefreshUpgrade(model)
 end
 
 function BuildingService:Setup(model, kind)
@@ -595,6 +603,8 @@ function BuildingService:Setup(model, kind)
 		pie.Triggered:Connect(function(player)
 			self:Cook(player, "BerryPie")
 		end)
+	elseif kind == "BrewStand" then
+		self.ctx.Services.BrewService:Setup(model) -- ที่ทำยา: ปุ่มต้มยา 4 ชนิด
 	end
 end
 
@@ -687,6 +697,9 @@ end
 
 function BuildingService:Clear()
 	self.folder:ClearAllChildren()
+	for kind in pairs(Items.StructUpgrades) do
+		self.ctx.State:SetAttribute("StructLv_" .. kind, nil)
+	end
 end
 
 function BuildingService:Start(ctx)

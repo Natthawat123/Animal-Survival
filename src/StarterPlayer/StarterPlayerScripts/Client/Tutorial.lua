@@ -169,7 +169,7 @@ local PANELS = {
 	{ Title = "Beware the mysterious tribe", Text = "Fight off attacks, set traps\nand stop the tribe\nthat gets in the way of your mission" },
 	{ Title = "Explore the 4 biomes", Text = "Explore 4 lands: the primeval forest,\nthe forgotten desert, the ice kingdom and the volcano lands\nand face the boss of each biome" },
 	{ Title = "Rescue all 4 animals", Text = "Find where the captured animals are held,\ndefeat the enemies and free them\nback to camp — all 4 of them" },
-	{ Title = "Survive 99 nights & go home", Text = "Survive all 99 nights,\nrescue all 4 animals\nand activate the portal\nto travel back to the present!" },
+	{ Title = "Survive 109 nights & go home", Text = "Survive all 109 nights,\nrescue all 4 animals\nand activate the portal\nto travel back to the present!" },
 }
 
 ---------------------------------------------------------------- ช่องภาพ

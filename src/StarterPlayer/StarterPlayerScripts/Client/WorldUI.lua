@@ -551,18 +551,26 @@ function WorldUI.Init()
 	buildInvite(gui)
 	buildHostLeft(gui)
 	-- ปุ่มเปิดเมนู (มุมขวาบน ใต้แคปซูล Ruby) · เฉพาะในล็อบบี้
-	local btn = WoodKit.Button(gui, "Green", { Size = UDim2.fromOffset(190, 50), AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -24, 0, 78), Text = "🌍 Worlds", TextSize = 24 }, function()
+	-- กรอบห่อ: ปุ่ม WoodKit มี UIScale ของตัวเอง (เด้งตอนชี้/กด) — UIScale 2 อันในกรอบเดียวใช้ได้อันเดียว -> ย่อที่กรอบห่อแทน
+	local holder = Instance.new("Frame")
+	holder.Name = "WorldsButton"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromOffset(190, 50)
+	holder.AnchorPoint = Vector2.new(1, 0)
+	holder.Position = UDim2.new(1, -24, 0, 78)
+	holder.Parent = gui
+	local btn = WoodKit.Button(holder, "Green", { Size = UDim2.fromOffset(190, 50), Text = "🌍 Worlds", TextSize = 24 }, function()
 		if ui.Win.Visible then
 			WorldUI.Close()
 		else
 			WorldUI.Open()
 		end
 	end)
-	UIKit.AutoScale(btn, { w = 230, maxW = 0.25 })
+	UIKit.AutoScale(holder, { w = 230, maxW = 0.25 })
 	-- อยู่ใต้แคปซูล Ruby เสมอ: แคปซูลขยายตามจอ (2K/4K) -> เลื่อนลงตามสเกลเดียวกัน (เดิม y ตายตัว 78 -> 4K ทับกัน)
 	local function placeBtn()
-		local s = UIKit.GetScale(btn)
-		btn.Position = UDim2.new(1, -24, 0, math.floor(20 + 58 * s))
+		local s = UIKit.GetScale(holder)
+		holder.Position = UDim2.new(1, -24, 0, math.floor(20 + 58 * s))
 	end
 	placeBtn()
 	UIKit.OnResize(placeBtn)

@@ -5,6 +5,8 @@
 
 local ItemThumbs = {
 	Bandage = 12857564167,
+	RawFish = 85603057238935,
+	CookedFish = 1690640377,
 	BuildHammer = 13106821277, -- รูปค้อน (เดียวกับ WarHammer)
 	BeastHeart = 108474997,
 	TerraHeart = 108474997,
@@ -36,7 +38,7 @@ local ItemThumbs = {
 	GaleBow = 55918184,
 	GaleFeather = 11667163117,
 	GiantSack = 77231308653953,
-	GoodSack = 8846237519,
+	GoodSack = 53431774, -- กระสอบป่านผูกโบเขียว (เข้ากับสี GoodSack ในมือ)
 	HerbSalve = 5536963715,
 	Iron = 17134887215,
 	IronAxe = 114164136130143,
@@ -44,7 +46,7 @@ local ItemThumbs = {
 	LogWall = 119453325119661,
 	Medkit = 6712879750,
 	OldAxe = 122042211239954,
-	OldSack = 18523642844,
+	OldSack = 135959902799390, -- กระสอบป่านใบเล็กผูกเชือก
 	Pelt = 11943045134, -- หนังสัตว์ (โมเดลเดียวกับ Assets.Items.Pelt)
 	Pickaxe = 101775581284008,
 	RawMeat = 17251885494,

@@ -14,11 +14,23 @@ local UIKit = require(script.Parent.UIKit)
 local WoodKit = require(script.Parent.WoodKit)
 local MenuArt = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("MenuArt"))
 local Localizer = require(script.Parent:WaitForChild("Localizer"))
--- รูปปุ่มเมนูภาษาไทย (ต้นฉบับ assets/ui/menu_th) ใช้เมื่อผู้เล่นเลือกภาษาไทย · ภาษาอื่นใช้รูปอังกฤษ
+-- รูปปุ่มเมนู: อังกฤษ = MenuArt · ไทย = MenuArt_th (ต้นฉบับ assets/ui/menu_th)
+-- ภาษาอื่น = MenuArt_blank (ป้ายไม้ไม่มีตัวหนังสือ) + วางชื่อปุ่มเป็นข้อความทับ (Localizer แปลให้) -> รองรับครบ 10 ภาษา
+local function blankArt()
+	local c = Localizer.Code()
+	return c ~= "en" and c ~= "th" and ReplicatedStorage.Shared:FindFirstChild("MenuArt_blank") or nil
+end
 local function artModule()
 	local th = Localizer.Code() == "th" and ReplicatedStorage.Shared:FindFirstChild("MenuArt_th")
-	return th and require(th) or MenuArt
+	local blank = blankArt()
+	return (th and require(th)) or (blank and require(blank)) or MenuArt
 end
+-- ตำแหน่งป้ายไม้ในรูป (สัดส่วน x0, y0, x1, y1) สำหรับวางชื่อปุ่มทับ
+local ART_LABEL = {
+	Classes = { 0.40, 0.25, 0.81, 0.62 }, Quests = { 0.40, 0.21, 0.81, 0.60 }, Badges = { 0.35, 0.20, 0.80, 0.57 },
+	Shop = { 0.35, 0.20, 0.79, 0.58 }, Settings = { 0.35, 0.19, 0.81, 0.55 },
+}
+local ART_TEXT = { Classes = "CLASSES", Quests = "QUESTS", Badges = "BADGES", Shop = "SHOP", Settings = "SETTINGS" }
 
 local LobbyUI = {}
 
@@ -132,7 +144,28 @@ local function artButton(parent, order, art, onClick)
 	b.Size = UDim2.fromOffset(ART_W, math.floor(ART_W * size.Y / size.X))
 	b.ScaleType = Enum.ScaleType.Fit -- โหมด 2 คอลัมน์ (มือถือ) ช่องกริดไม่เท่าสัดส่วนภาพ -> ไม่ยืด
 	b.LayoutOrder = order
-	-- เปลี่ยนภาษา -> เปลี่ยนรูปป้าย (ไทย/อังกฤษ)
+	-- ชื่อปุ่มแบบข้อความ (เฉพาะภาษาที่ไม่มีรูปป้ายของตัวเอง) · ข้อความอังกฤษตัวใหญ่ -> Localizer แปลเป็นภาษาผู้เล่น
+	local box = ART_LABEL[art]
+	local label
+	if box then
+		label = Instance.new("TextLabel")
+		label.Name = "ArtLabel"
+		label.BackgroundTransparency = 1
+		label.Position = UDim2.fromScale(box[1], box[2])
+		label.Size = UDim2.fromScale(box[3] - box[1], box[4] - box[2])
+		label.Font = Enum.Font.FredokaOne
+		label.TextScaled = true
+		label.TextColor3 = C(255, 236, 196)
+		label.Text = ART_TEXT[art] or string.upper(art)
+		label.ZIndex = b.ZIndex + 1
+		local st = Instance.new("UIStroke")
+		st.Color, st.Thickness, st.Parent = C(58, 30, 14), 2, label
+		local lim = Instance.new("UITextSizeConstraint")
+		lim.MaxTextSize, lim.Parent = 40, label
+		label.Visible = blankArt() ~= nil
+		label.Parent = b
+	end
+	-- เปลี่ยนภาษา -> เปลี่ยนรูปป้าย (อังกฤษ/ไทย/แบบไม่มีตัวหนังสือ + ข้อความทับ)
 	Localizer.OnChanged(function()
 		local m = artModule()
 		local ok2, img2 = pcall(m.Image, art)
@@ -140,6 +173,9 @@ local function artButton(parent, order, art, onClick)
 		if ok2 and img2 and s2 and b.Parent then
 			b.ImageContent = Content.fromObject(img2)
 			b.Size = UDim2.fromOffset(ART_W, math.floor(ART_W * s2.Y / s2.X))
+		end
+		if label then
+			label.Visible = blankArt() ~= nil
 		end
 	end)
 	b.Parent = parent
@@ -176,6 +212,114 @@ local function artButton(parent, order, art, onClick)
 	return b, dot, dt
 end
 
+-- ปุ่มมือถือ: เหรียญไม้จากรูปปุ่มชุดเดียวกับคอม (ตัดเฉพาะวงเหรียญซ้ายของรูป) + ป้ายไม้ชื่อปุ่มใต้เหรียญ
+--   (รูปเต็มยาวเกิน ย่อลงจอมือถือแล้วชื่อบนป้ายเล็กจนอ่านไม่ออก · วงกลมสีเรียบดูถูกกว่าคอมมาก)
+local MEDAL_W, MEDAL_H = 104, 120
+local MEDAL_CROP = 0.39 -- สัดส่วนความกว้างรูปที่เป็นวงเหรียญ
+local function medalButton(parent, order, art, name, onClick)
+	local ok, img = pcall(MenuArt.Image, art) -- (เหรียญไม่มีตัวหนังสือ ใช้รูปชุดอังกฤษได้ทุกภาษา)
+	local size = MenuArt.Size[art]
+	if not ok or not img or not size then
+		return nil
+	end
+	local b = Instance.new("TextButton")
+	b.Name = "Medal_" .. art
+	b.Text = ""
+	b.AutoButtonColor = false
+	b.BackgroundTransparency = 1
+	b.Size = UDim2.fromOffset(MEDAL_W, MEDAL_H)
+	b.LayoutOrder = order
+	b.Parent = parent
+	local holder = Instance.new("Frame") -- ขยาย/ยุบตอนกด (ทั้งเหรียญและป้าย)
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.fromScale(1, 1)
+	holder.Parent = b
+	local sc = Instance.new("UIScale")
+	sc.Parent = holder
+	local cw = math.floor(size.X * MEDAL_CROP)
+	local medal = Instance.new("ImageLabel")
+	medal.Name = "Medal"
+	medal.BackgroundTransparency = 1
+	medal.ImageContent = Content.fromObject(img)
+	medal.ImageRectOffset = Vector2.new(0, 0)
+	medal.ImageRectSize = Vector2.new(cw, size.Y)
+	medal.ScaleType = Enum.ScaleType.Fit
+	medal.AnchorPoint = Vector2.new(0.5, 0)
+	medal.Position = UDim2.new(0.5, 0, 0, 0)
+	medal.Size = UDim2.fromOffset(MEDAL_W, 92)
+	medal.ZIndex = 2
+	medal.Parent = holder
+	-- ป้ายไม้ (สีเดียวกับป้ายในรูป: ไม้น้ำตาล ขอบเข้ม ตัวหนังสือครีมขอบน้ำตาล)
+	local plank = Instance.new("Frame")
+	plank.Name = "Plank"
+	plank.AnchorPoint = Vector2.new(0.5, 0)
+	plank.Position = UDim2.new(0.5, 0, 0, 84)
+	plank.Size = UDim2.fromOffset(MEDAL_W - 6, 30)
+	plank.BackgroundColor3 = C(132, 84, 48)
+	plank.ZIndex = 3
+	plank.Parent = holder
+	local pc = Instance.new("UICorner")
+	pc.CornerRadius = UDim.new(0, 7)
+	pc.Parent = plank
+	local ps = Instance.new("UIStroke")
+	ps.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ps.Color, ps.Thickness = C(58, 32, 16), 2.5
+	ps.Parent = plank
+	local pg = Instance.new("UIGradient")
+	pg.Color = ColorSequence.new(C(255, 236, 210), C(170, 140, 120))
+	pg.Rotation = 90
+	pg.Parent = plank
+	for _, x in ipairs({ 6, MEDAL_W - 6 - 10 }) do -- หมุดเงินสองข้าง
+		local nail = Instance.new("Frame")
+		nail.Size = UDim2.fromOffset(4, 4)
+		nail.Position = UDim2.new(0, x, 0.5, -2)
+		nail.BackgroundColor3 = C(214, 206, 190)
+		nail.ZIndex = 4
+		nail.Parent = plank
+		local nc = Instance.new("UICorner")
+		nc.CornerRadius = UDim.new(1, 0)
+		nc.Parent = nail
+	end
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, -28, 1, -4)
+	label.Position = UDim2.fromOffset(14, 2) -- (เว้นหมุดสองข้าง)
+	label.Font = Enum.Font.FredokaOne
+	label.Text = name
+	label.TextScaled = true
+	label.TextColor3 = C(255, 238, 200)
+	label.ZIndex = 5
+	label.Parent = plank
+	local lst = Instance.new("UIStroke")
+	lst.Color, lst.Thickness = C(58, 30, 14), 2
+	lst.Parent = label
+	local lim = Instance.new("UITextSizeConstraint")
+	lim.MaxTextSize, lim.MinTextSize = 22, 8
+	lim.Parent = label
+	b.MouseButton1Down:Connect(function()
+		UIKit.Tween(sc, 0.08, { Scale = 0.93 })
+	end)
+	b.MouseLeave:Connect(function()
+		UIKit.Tween(sc, 0.12, { Scale = 1 })
+	end)
+	b.Activated:Connect(function()
+		UIKit.Tween(sc, 0.12, { Scale = 1 })
+		if onClick then
+			onClick()
+		end
+	end)
+	local dot = UIKit.Frame(holder, { Name = "NoticeDot", Size = UDim2.fromOffset(24, 24), Position = UDim2.new(1, -26, 0, 2), BackgroundColor3 = UIKit.Colors.Red, BackgroundTransparency = 0, Visible = false, ZIndex = 8 })
+	local dc = Instance.new("UICorner")
+	dc.CornerRadius = UDim.new(1, 0)
+	dc.Parent = dot
+	UIKit.Stroke(dot, C(255, 255, 255), 2, 0)
+	local dt = UIKit.Text(dot, { Size = UDim2.fromScale(1, 1), Text = "!", Font = UIKit.Fonts.Title, TextSize = 15, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 9 })
+	if onClick then
+		UIKit.EnsureTouchSize(b, 44, onClick)
+	end
+	return b, dot, dt
+end
+
 function LobbyUI.Build(gui, handlers)
 	local root = Instance.new("Frame")
 	root.Name = "LobbyUI"
@@ -198,6 +342,20 @@ function LobbyUI.Build(gui, handlers)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.VerticalAlignment = Enum.VerticalAlignment.Center
 	layout.Parent = side
+	-- มือถือ: ชุดปุ่มวงกลม (ไอคอนใหญ่ + ชื่อใต้วง) ตาราง 3x2 — รูปป้ายไม้ยาวๆ ถูกบีบจนชื่อปุ่มอ่านไม่ออก
+	local dockSide = Instance.new("Frame")
+	dockSide.Name = "PhoneMenu"
+	dockSide.BackgroundTransparency = 1
+	dockSide.Visible = false
+	dockSide.Size = UDim2.fromOffset(3 * MEDAL_W + 2 * 6, 2 * MEDAL_H + 6)
+	dockSide.Parent = root
+	local dockGrid = Instance.new("UIGridLayout")
+	dockGrid.CellSize = UDim2.fromOffset(MEDAL_W, MEDAL_H)
+	dockGrid.CellPadding = UDim2.fromOffset(6, 6)
+	dockGrid.FillDirectionMaxCells = 3
+	dockGrid.SortOrder = Enum.SortOrder.LayoutOrder
+	dockGrid.Parent = dockSide
+	local phoneDock = false
 	local grid2 = Instance.new("UIGridLayout") -- มือถือจอเตี้ย: 2 คอลัมน์
 	grid2.CellSize = UDim2.fromOffset(ART_W, 116)
 	grid2.CellPadding = UDim2.fromOffset(6, 4)
@@ -207,6 +365,16 @@ function LobbyUI.Build(gui, handlers)
 	--   สูงไม่พอให้อ่านออก (ย่อเกินครึ่ง) -> สลับเป็น 2 คอลัมน์ 3 แถว
 	local function layoutSide()
 		if not side.Parent then
+			return
+		end
+		phoneDock = useArt and UIKit.IsTouch and UIKit.IsPhone()
+		if phoneDock then
+			local vp = UIKit.Viewport()
+			local ins = game:GetService("GuiService").TopbarInset
+			local top = math.max(ins.Max.Y, 44) + 6
+			local avail = math.max(110, vp.Y - 176 - top) -- เหนือจอยสติ๊กมุมซ้ายล่าง
+			dockSide.Position = UDim2.fromOffset(10, top)
+			UIKit.AutoScale(dockSide, { maxW = 0.42, maxH = avail / vp.Y })
 			return
 		end
 		if not UIKit.IsTouch then
@@ -268,8 +436,12 @@ function LobbyUI.Build(gui, handlers)
 		end
 		lastCheck = now
 		local hide = UIKit.AnyWindowOpen() -- (คอมก็ซ่อน: จอ 900-1366 เมนูซ้ายเคยโผล่ข้างหน้าต่างทับเนื้อหา)
-		if side.Visible == hide then
-			side.Visible = not hide
+		local showArt, showDock = not hide and not phoneDock, not hide and phoneDock
+		if side.Visible ~= showArt then
+			side.Visible = showArt
+		end
+		if dockSide.Visible ~= showDock then
+			dockSide.Visible = showDock
 		end
 		if ui.Pill and ui.Pill.Visible == hide then
 			ui.Pill.Visible = not hide -- ปุ่มปิดหน้าต่างมุมขวาบนเคยทับตัวเลข Ruby
@@ -286,7 +458,11 @@ function LobbyUI.Build(gui, handlers)
 		if useArt then
 			local b, d, t = artButton(side, order, art, onClick)
 			if b then
-				return b, d, t
+				local m2, d2, t2 = medalButton(dockSide, order, art, name, onClick)
+				if not m2 then
+					m2, d2, t2 = dockButton(dockSide, order, icon, name, color, onClick)
+				end
+				return b, { d, d2 }, { t, t2 }
 			end
 		end
 		return dockButton(side, order, icon, name, color, onClick)
@@ -405,8 +581,19 @@ function LobbyUI.Refresh()
 			end
 		end
 	end
-	ui.BadgeDot.Visible = ready > 0
-	ui.BadgeDotText.Text = tostring(ready)
+	LobbyUI.SetDot(ui.BadgeDot, ui.BadgeDotText, ready)
+end
+
+-- จุดแจ้งเตือน: ปุ่มเดียวอาจมี 2 จุด (ป้ายไม้คอม/แท็บเล็ต + วงกลมมือถือ)
+function LobbyUI.SetDot(dots, texts, n)
+	dots = type(dots) == "table" and dots or { dots }
+	texts = type(texts) == "table" and texts or { texts }
+	for _, d in ipairs(dots) do
+		d.Visible = (n or 0) > 0
+	end
+	for _, t in ipairs(texts) do
+		t.Text = tostring(math.min(n or 0, 99))
+	end
 end
 
 function LobbyUI.SetProfile(p)
@@ -417,8 +604,7 @@ end
 -- จุดแดงบนปุ่ม "ภารกิจ" (QuestUI นับรางวัลที่รับได้)
 function LobbyUI.SetQuestDot(n)
 	if ui.QuestDot then
-		ui.QuestDot.Visible = (n or 0) > 0
-		ui.QuestDotText.Text = tostring(math.min(n or 0, 99))
+		LobbyUI.SetDot(ui.QuestDot, ui.QuestDotText, n)
 	end
 end
 

@@ -130,6 +130,8 @@ function AtmosphereController.Init(state)
 		local inRealm = pos.Y > 1900 and not outside
 		if inLobby then
 			clock, night = 15.4, 0
+		elseif pos.Y > 4200 and not outside then
+			clock, night = 0, 1 -- ดันเจี้ยนประภาคารลอยฟ้า (SkyLighthouseService Y 4600): ถ้ำคริสตัลมืด แสงจากคริสตัล
 		elseif pos.Y > 3200 and not outside then
 			clock, night = 20.6, 1 -- มิติเทศกาลลอยกระทง (KrathongService Y 3400): ค่ำคืนพระจันทร์เต็มดวงตลอด
 		elseif inRealm then
@@ -156,6 +158,24 @@ function AtmosphereController.Init(state)
 		end
 		local mode = state:GetAttribute("BloodMoon") and "BloodMoon" or nil
 		local target = Atmosphere.Values(biome, night, mode)
+		-- ใกล้ปราสาทประภาคารลอยฟ้า (SkyLighthouseService): ฟ้าเปิด หมอกจาง เห็นเกาะลอยชัด (จุดสังเกตของแมพ)
+		local sky = state:GetAttribute("Event_Lighthouse")
+		if typeof(sky) == "Vector3" and pos.Y < 4200 then
+			local dd = Vector3.new(pos.X - sky.X, 0, pos.Z - sky.Z).Magnitude
+			local k = 1 - math.clamp((dd - 450) / 450, 0, 1)
+			if k > 0 then
+				target.Density = target.Density * (1 - 0.7 * k)
+				target.Haze = target.Haze * (1 - 0.8 * k)
+			end
+		end
+		if pos.Y > 4200 and not outside then
+			target.Density, target.Haze, target.Offset = 0.3, 1, 0
+			target.AtmColor = Color3.fromRGB(60, 110, 130)
+			target.Tint = Color3.fromRGB(200, 240, 255)
+			target.Ambient, target.Outdoor = Color3.fromRGB(86, 116, 136), Color3.fromRGB(96, 130, 156)
+			target.Exposure = 0.6
+			target.Saturation = 0.12
+		end
 		if Players.LocalPlayer:GetAttribute("CineMode") then
 			-- ฉากคัตซีนศาลเจ้า: หมอกจางลงให้เห็นเสาผลึก/ลำแสงชัด
 			target.Density = target.Density * 0.35
@@ -165,6 +185,10 @@ function AtmosphereController.Init(state)
 			target.Density = target.Density + veil * 0.3
 			target.Haze = target.Haze + veil * 4
 			target.AtmColor = target.AtmColor:Lerp(Color3.fromRGB(150, 150, 160), veil * 0.6)
+		end
+		-- สภาพอากาศ (WeatherClient): ฝน/หมอก/ร้อน/แจ่มใส ปรับค่าแสง · ไม่ใช้ในล็อบบี้/มิติ
+		if AtmosphereController.WeatherMod and not inLobby and not inRealm and pos.Y < 1200 then
+			AtmosphereController.WeatherMod(target, night)
 		end
 		-- กลางคืน: สว่างเฉพาะพื้นที่ในแคมป์ (ไฟดวงในเขตแคมป์ ดู updateCampLights) · ข้างนอกมืดตามปกติแม้มองจากในแคมป์
 		-- (ไม่ยกค่าแสงทั้งจอ เพราะ Exposure/Ambient เป็นค่ารวม จะทำให้ป่าข้างนอกสว่างตามไปด้วย) · เดินออกนอกแคมป์ = มืดลงอีกนิด

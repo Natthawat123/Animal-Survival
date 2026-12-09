@@ -466,7 +466,7 @@ local function classesTent(self, parent, cf)
 		P(tentFolder, { Size = V(0.3, 8, 0.3), CFrame = wbCf * CF(x, 4, 0.4) * ANG(math.rad(8), 0, 0), Color = C(200, 200, 206), Material = Enum.Material.Metal })
 	end
 	-- กระดานเล่าเรื่อง (ตรงกับฉากเปิดเรื่อง Client/Story · ฉากจบ 99 คืน = ประตูกลับบ้าน)
-	label(wb, Enum.NormalId.Front, "Our story:\nOur time machine broke and threw us into the ancient past!\n1. Survive the Moonfang\n2. Rescue the 4 Spirit Pups\n3. Go home when the portal opens on night 99", C(40, 60, 160), Enum.Font.GothamBold)
+	label(wb, Enum.NormalId.Front, "Our story:\nOur time machine broke and threw us into the ancient past!\n1. Survive the Moonfang\n2. Rescue the 4 Spirit Pups\n3. Go home when the portal opens on night 109", C(40, 60, 160), Enum.Font.GothamBold)
 	-- ตอไม้มีไฟ (หลังเวที ขวา) + ลังไม้
 	fireStump(tentFolder, cf * CF(10, 1.5, D / 2 - 4), 0.7, 14) -- ไฟอ่อนๆ ไม่ให้หน้าตัวละครบนเวทีสว่างจ้า
 	crate(tentFolder, cf * CF(16, 1.5, D / 2 - 3))
@@ -497,6 +497,70 @@ local function classesTent(self, parent, cf)
 end
 
 -- หม้อรางวัลประจำวัน (หม้อดำ น้ำเขียวเรืองแสง)
+-- ป้ายโค้ดเล็ก ๆ ข้างจุดเกิด: โค้ดที่ตั้ง Sign ไว้ใน Codes.lua (เรียงตามเลข · หมดอายุไม่ขึ้น)
+local function codesSign(parent, cf, faceTo)
+	local ok, Codes = pcall(require, script.Parent:WaitForChild("Codes"))
+	if not ok then
+		return
+	end
+	local list = {}
+	for code, info in pairs(Codes) do
+		if info.Sign and not (info.Expires and os.time() >= info.Expires) and not (info.Starts and os.time() < info.Starts) then
+			table.insert(list, { code, info })
+		end
+	end
+	table.sort(list, function(a, b)
+		return a[2].Sign < b[2].Sign
+	end)
+	if #list == 0 then
+		return
+	end
+	local at = CFrame.lookAt(cf.Position, Vector3.new(faceTo.X, cf.Position.Y, faceTo.Z))
+	local W, H = 10, 2.2 + #list * 1.05
+	local postH = 3.2
+	for _, x in ipairs({ -W / 2 + 0.5, W / 2 - 0.5 }) do
+		P(parent, { Size = V(0.5, postH + H, 0.5), CFrame = at * CF(x, (postH + H) / 2, 0.15), Color = C(86, 58, 36), Material = Enum.Material.Wood })
+	end
+	local board = P(parent, { Name = "CodesSign", Size = V(W, H, 0.35), CFrame = at * CF(0, postH + H / 2, 0), Color = C(70, 46, 30), Material = Enum.Material.WoodPlanks })
+	P(parent, { ClassName = "WedgePart", Size = V(W + 0.8, 0.7, 0.9), CFrame = at * CF(0, postH + H + 0.35, 0), Color = C(120, 64, 40), Material = Enum.Material.WoodPlanks })
+	local lamp = P(parent, { Size = V(0.4, 0.4, 0.4), CFrame = at * CF(0, postH + H + 0.2, -0.6), Color = C(255, 214, 150), Material = Enum.Material.Neon, CanCollide = false })
+	light(lamp, C(255, 200, 130), 12, 1.2)
+	local sg = Instance.new("SurfaceGui")
+	sg.Face = Enum.NormalId.Front
+	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	sg.PixelsPerStud = 50
+	sg.LightInfluence = 0.3
+	sg.Parent = board
+	local pad = Instance.new("UIPadding")
+	pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 14), UDim.new(0, 14)
+	pad.Parent = sg
+	local lay = Instance.new("UIListLayout")
+	lay.SortOrder = Enum.SortOrder.LayoutOrder
+	lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	lay.Parent = sg
+	local function line(order, text, h, color, font)
+		local t = Instance.new("TextLabel")
+		t.LayoutOrder = order
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.new(1, 0, 0, h)
+		t.Text = text
+		t.TextScaled = true
+		t.Font = font or Enum.Font.FredokaOne
+		t.TextColor3 = color
+		local st = Instance.new("UIStroke")
+		st.Color, st.Thickness, st.Parent = C(30, 16, 8), 2, t
+		t.Parent = sg
+		return t
+	end
+	line(0, "🎁 CODES", 50, C(255, 214, 90))
+	for i, e in ipairs(list) do
+		local t = line(i, e[1] .. "  ·  " .. e[2].Ruby .. " Ruby", 48, C(255, 242, 214))
+		t:SetAttribute("NoTranslate", true)
+		t.AutoLocalize = false -- ตัวโค้ดห้ามแปล
+	end
+	line(#list + 1, "Redeem: Quests ▸ Codes", 34, C(140, 230, 255), Enum.Font.GothamBold)
+end
+
 local function dailyCauldron(self, parent, cf)
 	-- โมเดลบ่อทับทิม (Import 3D ชื่อ RubyWell) แทนหม้อ · ไม่มีโมเดล = หม้อเดิม
 	local well = PropBuilder.Imported("RubyWell", cf * ANG(0, math.pi, 0), 12, parent, true) -- หมุนกลับให้ด้านหน้าหันเข้าหาลาน · ชนได้ (ไม่เดินทะลุ)
@@ -762,7 +826,7 @@ function LobbyService:Build()
 				title.Position = UDim2.fromScale(0.14, 0.1)
 				title.TextWrapped = false
 				title.BackgroundTransparency = 1
-				title.Text = "WILDHEART CAMP"
+				title.Text = "109 NIGHTS"
 				title.TextScaled = true
 				title.Font = Enum.Font.FredokaOne
 				title.TextColor3 = C(255, 236, 190)
@@ -774,7 +838,7 @@ function LobbyService:Build()
 				sub.Position = UDim2.fromScale(0.22, 0.66)
 				sub.TextWrapped = false
 				sub.BackgroundTransparency = 1
-				sub.Text = "~ SURVIVE 99 NIGHTS ~"
+				sub.Text = "~ THE MYSTERIOUS PORTAL ~"
 				sub.TextScaled = true
 				sub.Font = Enum.Font.FredokaOne
 				sub.TextColor3 = C(255, 200, 110)
@@ -979,6 +1043,7 @@ function LobbyService:Build()
 
 	------------------------------------------------ ซ้าย: หม้อรางวัลประจำวัน + กระดานผู้รอดนานสุด + แคมป์ไฟ
 	dailyCauldron(self, deco, base * CF(-42, 1, -16))
+	codesSign(deco, base * CF(46, 1, 86), (base * CF(20, 1, 71)).Position) -- ริมกำแพงใต้ (z=104) ระหว่างจุดเกิดกับประตูมิติบานที่ 4 หันหน้าหาจุดเกิด
 	local boardCf = base * CF(-88, 1, 6) * ANG(0, math.rad(90), 0)
 	-- กระดานใหญ่ (กว้าง 26 x สูง 17) กรอบไม้หนา + ขอบทอง + หลังคา + โคมสองข้าง
 	local board = P(deco, { Size = V(26, 17, 0.8), CFrame = boardCf * CF(0, 11, 0), Color = C(28, 26, 44), Material = Enum.Material.SmoothPlastic })
@@ -1004,11 +1069,35 @@ function LobbyService:Build()
 	local core = P(deco, { Name = "LobbyFire", Size = V(1.6, 0.4, 1.6), CFrame = fcf * CF(0, 1.4, 0), Transparency = 1, CanCollide = false, CanQuery = false })
 	fireOn(core, 5.6)
 	light(core, C(255, 150, 70), 40, 2.8, true)
+	-- ม้านั่งท่อนซุง 4 ด้านล้อมกองไฟเป็นสี่เหลี่ยม (ท่อนวางขวางรัศมี) + ที่นั่งจริง 2 ที่ต่อท่อน หันหน้าเข้ากองไฟ
 	for i = 0, 3 do
-		local a = i / 4 * math.pi * 2 + 0.5
-		local bcf = fcf * CF(math.cos(a) * 8, 0, math.sin(a) * 8) * ANG(0, -a, 0)
-		if not PropBuilder.StoreModel("LogBench", bcf, deco) then
-			cyl(deco, 7, 1.8, bcf * CF(0, 0.9, 0) * ANG(0, math.pi / 2, 0) * ANG(0, 0, -math.pi / 2), C(104, 74, 50), Enum.Material.Wood)
+		local a = i / 4 * math.pi * 2
+		local bcf = fcf * CF(math.cos(a) * 8.5, 0, math.sin(a) * 8.5) * ANG(0, -a + math.pi / 2, 0)
+		local log = PropBuilder.StoreModel("LogBench", bcf, deco)
+		if not log then
+			local m = Instance.new("Model")
+			m.Name = "LogBench"
+			m.Parent = deco
+			cyl(m, 7, 1.8, bcf * CF(0, 0.9, 0) * ANG(0, math.pi / 2, 0) * ANG(0, 0, -math.pi / 2), C(104, 74, 50), Enum.Material.Wood)
+			log = m
+		end
+		-- ที่นั่งอยู่ในโมเดลท่อนซุง (ขั้นวางของให้แตะพื้นด้านล่างขยับไปพร้อมกัน)
+		local bb, bs = log:GetBoundingBox()
+		local along = (bs.X >= bs.Z) and bb.XVector or bb.ZVector
+		along = Vector3.new(along.X, 0, along.Z).Unit
+		local len = math.max(bs.X, bs.Z)
+		local center = Vector3.new(bb.Position.X, bb.Position.Y + bs.Y / 2, bb.Position.Z)
+		for _, off in ipairs({ -len * 0.22, len * 0.22 }) do
+			local at = center + along * off
+			local face = Vector3.new(fcf.Position.X - at.X, 0, fcf.Position.Z - at.Z)
+			local seat = Instance.new("Seat")
+			seat.Name = "LogSeat"
+			seat.Size = V(2, 0.4, 2)
+			seat.CFrame = CFrame.lookAt(at - V(0, 0.15, 0), at - V(0, 0.15, 0) + face)
+			seat.Anchored = true
+			seat.CanCollide = false
+			seat.Transparency = 1
+			seat.Parent = log
 		end
 	end
 	BaseDecor.CanvasTent(deco, base * CF(-90, 1, 78) * ANG(0, math.rad(-70), 0), C(70, 104, 150))
@@ -1288,7 +1377,7 @@ end
 
 ---------------------------------------------------------------- ป้ายบนหัว (ล็อบบี้): คืนที่รอดนานสุด + VIP
 local function tierColor(best)
-	if best >= 99 then
+	if best >= Config.TotalNights then
 		return C(255, 214, 90), "👑"
 	elseif best >= 50 then
 		return C(255, 120, 90), "🔥"
@@ -1314,7 +1403,8 @@ function LobbyService:RefreshTag(player)
 	if not bb then
 		bb = Instance.new("BillboardGui")
 		bb.Name = "ASTag"
-		bb.Size = UDim2.fromOffset(200, 50)
+		-- ขนาดเป็นสตัด (ไม่ใช่พิกเซล): ป้ายติดหัวเหมือนเป็นส่วนหนึ่งของตัว ซูมออกแล้วเล็กลงตามตัวละคร ไม่บังจอ
+		local TAG_H = 86
 		bb.MaxDistance = 80
 		bb.LightInfluence = 0
 		local list = Instance.new("UIListLayout")
@@ -1327,10 +1417,10 @@ function LobbyService:RefreshTag(player)
 			local t = Instance.new("TextLabel")
 			t.Name = name
 			t.LayoutOrder = order
-			t.Size = UDim2.new(1, 0, 0, size)
+			t.Size = UDim2.new(1, 0, size / TAG_H, 0)
 			t.BackgroundTransparency = 1
 			t.Font = Enum.Font.FredokaOne
-			t.TextSize = size
+			t.TextScaled = true
 			t.TextColor3 = C(255, 255, 255)
 			t.Parent = bb
 			local st = Instance.new("UIStroke")
@@ -1343,7 +1433,7 @@ function LobbyService:RefreshTag(player)
 		line("VIP", 1, 16)
 		line("Class", 2, 17)
 		line("Best", 3, 22)
-		bb.Size = UDim2.fromOffset(240, 86)
+		bb.Size = UDim2.new(4.2, 0, 4.2 * TAG_H / 240, 0) -- กว้าง 4.2 สตัด (สัดส่วนเดิม 240x86) · ใหญ่กว่านี้บังตัวละครตอนกล้องใกล้
 		bb.Parent = root
 	end
 	bb.StudsOffsetWorldSpace = Vector3.new(0, math.clamp(headUp, 0.5, 12) + 2.4, 0)

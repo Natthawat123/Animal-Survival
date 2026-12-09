@@ -1,6 +1,8 @@
 --[[
 	StorageService — กล่องเก็บของ (StorageBox 20 ช่อง / BigStorageBox 40 ช่อง) + ประตูไม้ (WoodDoor)
-	· กล่อง: กดเปิด -> หน้าต่างกล่อง (Menus) ย้ายของระหว่างกระสอบ <-> กล่อง (เก็บได้เฉพาะของที่อยู่ในกระสอบ Items.Bulk)
+	· กล่อง: กดเปิด -> หน้าต่างกล่อง (Menus) ย้ายของระหว่างตัวผู้เล่น <-> กล่อง
+	  เก็บได้: ของในกระสอบ + เครื่องมือ/อาวุธ/ยา/สิ่งก่อสร้างในแถบ (Items.Storable · ไม่รวมกระสอบ/เกราะ/สิ่งก่อสร้างจำกัดจำนวน)
+	  "เก็บทั้งหมด" = เฉพาะของในกระสอบ (ไม่เทเครื่องมือในแถบทิ้งลงกล่องทีเดียว)
 	  ของในกล่อง = attribute "Contents" (JSON) บนโมเดล -> ทุกเครื่องเห็นตรงกัน + RejoinService เก็บไปกับสิ่งก่อสร้าง
 	  รื้อกล่อง (ค้อนช่าง) = ของในกล่องหล่นลงพื้น
 	· ประตู: กดเปิด/ปิด บานหมุนรอบบานพับ 90° (เปิด = เดินผ่านได้) · สัตว์ตีพังได้เหมือนกำแพง
@@ -9,6 +11,7 @@
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Items = require(ReplicatedStorage.Shared.Items)
+local Limits = require(ReplicatedStorage.Shared.Limits)
 
 local StorageService = {}
 
@@ -69,10 +72,15 @@ function StorageService:Usable(player, model)
 	return (root.Position - model:GetPivot().Position).Magnitude <= USE_RANGE
 end
 
--- กระสอบ -> กล่อง
+-- ใส่กล่องได้ไหม (สิ่งก่อสร้างจำกัดจำนวนห้ามเก็บ: ซ่อนในกล่องแล้วคราฟต์เพิ่มเกินลิมิตได้)
+function StorageService.CanStore(id)
+	return Items.Storable(id) and not Limits.Structures[id]
+end
+
+-- ตัวผู้เล่น (กระสอบ + เครื่องมือ/อาวุธ/ยา/สิ่งก่อสร้างในแถบ) -> กล่อง
 function StorageService:Put(player, model, id, n)
 	local inv = self.ctx.Services.InventoryService
-	if not (Items.Data[id] and Items.Bulk(id)) then
+	if not StorageService.CanStore(id) then
 		return 0
 	end
 	local t = StorageService.Contents(model)
@@ -87,26 +95,52 @@ function StorageService:Put(player, model, id, n)
 	if not inv:Remove(player, id, n) then
 		return 0
 	end
-	for _ = 1, n do
-		inv:PopOrder(player, id)
+	if Items.Bulk(id) then
+		for _ = 1, n do
+			inv:PopOrder(player, id)
+		end
+	elseif Items.Data[id].Category == "Tool" then
+		for _ = 1, n do
+			inv:DestroyTool(player, id) -- เอา Tool ออกจากแถบ/มือ
+		end
+	else
+		inv:SyncStructureTools(player) -- ยา/สิ่งก่อสร้าง: ลดจำนวนบนช่องแถบ (หมด = ช่องหาย)
 	end
 	t[id] = (t[id] or 0) + n
 	write(model, t)
+	inv:MarkDirty(player)
 	return n
 end
 
--- กล่อง -> กระสอบ (ใส่ได้เท่าที่กระสอบว่าง)
+-- กล่อง -> ตัวผู้เล่น · ของกระสอบ = ใส่ได้เท่าที่กระสอบว่าง · เครื่องมือ/ยา/สิ่งก่อสร้าง = กลับเข้าแถบ
 function StorageService:Take(player, model, id, n)
 	local inv = self.ctx.Services.InventoryService
 	local t = StorageService.Contents(model)
 	n = math.min(math.floor(tonumber(n) or 1), t[id] or 0)
-	if n <= 0 then
+	if n <= 0 or not Items.Data[id] then
 		return 0
 	end
-	local got = inv:AddToSack(player, id, n)
-	if got <= 0 then
-		self.ctx.Notify(player, inv:Capacity(player) > 0 and "🎒 Sack is full" or "🎒 You need a sack to carry items", "Warn")
-		return 0
+	local got
+	if Items.Bulk(id) then
+		got = inv:AddToSack(player, id, n)
+		if got <= 0 then
+			self.ctx.Notify(player, inv:Capacity(player) > 0 and "🎒 Sack is full" or "🎒 You need a sack to carry items", "Warn")
+			return 0
+		end
+	else
+		if Items.Data[id].Category == "Tool" and not Items.IsMulti(id) then
+			if inv:Count(player, id) > 0 then
+				self.ctx.Notify(player, "You already have " .. Items.DisplayName(id) .. "", "Info")
+				return 0
+			end
+			n = 1 -- เครื่องมือชนิดเดียวกันถือได้ชิ้นเดียว
+		end
+		got = math.min(n, inv:Room(player, id))
+		if got <= 0 then
+			self.ctx.Notify(player, inv:LimitText(id) .. " — maxed out", "Error")
+			return 0
+		end
+		inv:Add(player, id, got, true)
 	end
 	t[id] -= got
 	write(model, t)
@@ -133,7 +167,7 @@ function StorageService:TakeAll(player, model)
 	for id, c in pairs(StorageService.Contents(model)) do
 		local got = self:Take(player, model, id, c)
 		moved += got
-		if got < c then
+		if got < c and Items.Bulk(id) then -- กระสอบเต็ม (เครื่องมือที่หยิบไม่ได้ = ข้ามไปชิ้นถัดไป)
 			break -- กระสอบเต็ม
 		end
 	end
@@ -144,7 +178,7 @@ end
 function StorageService:Spill(model)
 	local pos = model:GetPivot().Position + Vector3.new(0, 2, 0)
 	for id, c in pairs(StorageService.Contents(model)) do
-		self.ctx.Services.DropService:Spawn(id, c, pos, { Spread = 3 })
+		self.ctx.Services.DropService:Spawn(id, c, pos, { Spread = 3, NoStat = true })
 	end
 	write(model, {})
 end

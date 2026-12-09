@@ -1,6 +1,6 @@
-# Animal Survival (Roblox)
+# 109 NIGHTS: The Mysterious Portal (Roblox) — เดิมชื่อ Animal Survival (โฟลเดอร์/ไฟล์ build/DataStore ยังใช้ชื่อเดิม ห้ามเปลี่ยน)
 
-- เกมเอาชีวิตรอดสไตล์ 99 Nights in the Forest: แมพใหญ่, 4 ไบโอมธาตุ (น้ำ/ดิน/ลม/ไฟ) สุ่มตำแหน่ง, สัตว์บุกแคมป์ตอนกลางคืน, นับคืนถึง 99
+- เกมเอาชีวิตรอดสไตล์ 99 Nights in the Forest: แมพใหญ่, 4 ไบโอมธาตุ (น้ำ/ดิน/ลม/ไฟ) สุ่มตำแหน่ง, สัตว์บุกแคมป์ตอนกลางคืน, นับคืนถึง 109 (Config.TotalNights)
 - อ้างอิงลุคจริงของ 99 Nights (ล็อบบี้แคมป์ฟาร์มกลางคืน, เต็นท์ Classes, หม้อรางวัล, พื้นเรืองแสง) — **อย่าคิดฉากแฟนตาซีเอง** ให้ก๊อปลุคของเกมต้นแบบ
 - โมเดลสัตว์/ตัวละคร/บอส: ดึงจาก Roblox Creator Store จริง (ไม่ใช่โมเดล procedural/metaball) ผ่าน tools/fetch_models.py + tools/store_to_rbxmx.py
 

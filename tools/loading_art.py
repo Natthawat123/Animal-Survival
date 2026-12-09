@@ -21,14 +21,21 @@ W, H = 1024, 576
 BAR = (529, 772, 1141, 803)  # ช่องในหลอดโหลด (x0, y0, x1, y1)
 PCT = (790, 734, 890, 766)  # ตัวเลข 68%
 TIP = (586, 826, 1102, 864)  # ข้อความเคล็ดลับ + หลอดไฟ
+# --portal: รูปหน้าโหลด 109 NIGHTS (assets/ui/loading.png) — หลอดม่วงหลอดเดียว ไม่มีตัวเลข/กล่องเคล็ดลับวาดติดมา
+PORTAL = "--portal" in sys.argv
+if PORTAL:
+    BAR = (534, 845, 1136, 877)
+    PCT = (790, 808, 890, 840)
+    TIP = (586, 883, 1102, 910)
 
-im = Image.open(sys.argv[1]).convert("RGB")
+im = Image.open([x for x in sys.argv[1:] if not x.startswith("--")][0]).convert("RGB")
 SW, SH = im.size
 a = np.array(im)
 # 1) หลอดโหลด: ทาสีรางเข้มทั้งช่อง (หลอดเขียวจริงวางทับตอนเล่น)
 track = tuple(int(v) for v in a[(BAR[1] + BAR[3]) // 2, BAR[2] - 30])
 d = ImageDraw.Draw(im)
-d.rounded_rectangle(BAR, radius=(BAR[3] - BAR[1]) // 2, fill=track)
+if not PORTAL:
+    d.rounded_rectangle(BAR, radius=(BAR[3] - BAR[1]) // 2, fill=track)
 # 2) ตัวเลข %: ลบตัวหนังสือแล้วเติมพื้นหลังรอบๆ ให้กลืน (inpaint)
 import cv2
 
@@ -36,14 +43,15 @@ a = np.array(im)
 gray = a[PCT[1]:PCT[3], PCT[0]:PCT[2]].astype(int)
 mask = np.zeros(a.shape[:2], np.uint8)
 txt = (gray.sum(axis=2) > 560) | (gray.sum(axis=2) < 70)  # ตัวขาว + ขอบดำ
-mask[PCT[1]:PCT[3], PCT[0]:PCT[2]] = txt.astype(np.uint8) * 255
+mask[PCT[1]:PCT[3], PCT[0]:PCT[2]] = 0 if PORTAL else txt.astype(np.uint8) * 255
 mask = cv2.dilate(mask, np.ones((5, 5), np.uint8))
 a = cv2.inpaint(a, mask, 9, cv2.INPAINT_TELEA)
 im = Image.fromarray(a)
 # 3) ข้อความเคล็ดลับ: ทาสีพื้นกล่อง
 box = tuple(int(v) for v in np.array(im)[(TIP[1] + TIP[3]) // 2, TIP[0] - 12])
-ImageDraw.Draw(im).rectangle(TIP, fill=box)
-im.save(os.path.join(ROOT, "assets", "ui", "loading_clean.png"))
+if not PORTAL:
+    ImageDraw.Draw(im).rectangle(TIP, fill=box)
+im.save(os.path.join(ROOT, "assets", "ui", "loading_portal_clean.png" if PORTAL else "loading_clean.png"))
 
 small = im.resize((W, H), Image.LANCZOS)
 q = small.quantize(colors=255, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.FLOYDSTEINBERG)
@@ -72,6 +80,7 @@ local LoadingArt = {{
 	Tip = {norm(TIP)},
 	TrackColor = Color3.fromRGB({track[0]}, {track[1]}, {track[2]}),
 	TipColor = Color3.fromRGB({box[0]}, {box[1]}, {box[2]}),
+	Fill = "{"Portal" if PORTAL else "Green"}", -- สีหลอดโหลด (Cinematics)
 }}
 local DATA = "{data}"
 

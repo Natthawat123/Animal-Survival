@@ -777,7 +777,6 @@ function SanctumService:OpenChest(site, player)
 		if p:GetAttribute("InRun") and surv:IsAlive(p) then
 			surv:GiveAura(p, el)
 			surv:Protect(p, 4)
-			ctx.Services.DataService:AddDiamonds(p, rng:NextInteger(5, 8), "Ancient Sanctum: " .. THAI[el])
 		end
 	end
 	ctx.FireRun("Cinematic", "TeamBuff", { Element = el, Title = "SANCTUM CLEARED", Text = "✨ " .. AURA_TEXT[el] .. " · whole team, whole run", By = player.DisplayName })

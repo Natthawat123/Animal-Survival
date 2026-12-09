@@ -1,5 +1,5 @@
 --[[
-	ANIMAL SURVIVAL — 99 Nights of the Elements
+	109 NIGHTS: The Mysterious Portal
 	Main (server): สุ่ม seed -> สร้างแมพยักษ์ 4 ธาตุ -> วางพร็อพ/สถานที่ -> เปิดทุกระบบ -> ให้ผู้เล่นเกิด
 ]]
 
@@ -96,9 +96,9 @@ end
 local order = {
 	"DataService", "DevService", "InventoryService", "DropService", "SurvivalService", "LobbyService", "MonetizationService", "ResourceService", "CampService", "BuildingService",
 	"CombatService", "AnimalService", "SkillService", "SpiritService", "MountService", "LootService", "TraderService", "TeleporterService", "KrathongService", "DirectorService",
-	"FriendService", "SeasonService", "QuestService",
+	"FriendService", "SeasonService", "QuestService", "GuideService",
 	"PingService", "RejoinService",
-	"EventService", "SanctumService", "PortalService", "WorldService", "EscapeService", "StorageService", "VillageService",
+	"EventService", "WeatherService", "BiomeWeatherService", "BrewService", "SanctumService", "PortalService", "WorldService", "EscapeService", "StorageService", "VillageService", "SkyLighthouseService", "BodyService", "FishingService",
 }
 for _, name in ipairs(order) do
 	ctx.Services[name] = require(Server:WaitForChild(name))
@@ -120,7 +120,7 @@ end
 -- ช่วงที่ 1: ล็อบบี้พร้อมทันที (ผู้เล่นเกิดในล็อบบี้ระหว่างรอสร้างแมพ)
 ctx.Services.LobbyService:Build()
 start({ "DataService", "DevService", "InventoryService", "SurvivalService", "LobbyService", "MonetizationService", "RejoinService", "WorldService" })
-start({ "FriendService", "SeasonService", "QuestService" }) -- ภารกิจ / ล็อกอิน / Season Pass / โค้ด / โบนัสเพื่อน
+start({ "FriendService", "SeasonService", "QuestService", "GuideService" }) -- ภารกิจ / ล็อกอิน / Season Pass / โค้ด / โบนัสเพื่อน
 
 ---------------------------------------------------------------- สร้างโลก
 local t0 = os.clock()
@@ -154,7 +154,7 @@ for _, site in ipairs(layout.SiteList) do
 end
 
 -- ช่วงที่ 2: ระบบในแมพ
-start({ "DropService", "ResourceService", "CampService", "BuildingService", "CombatService", "AnimalService", "SkillService", "SpiritService", "MountService", "LootService", "TraderService", "DirectorService", "PingService", "EventService", "SanctumService", "PortalService", "TeleporterService", "EscapeService", "StorageService", "KrathongService", "VillageService" })
+start({ "DropService", "ResourceService", "CampService", "BuildingService", "CombatService", "AnimalService", "SkillService", "SpiritService", "MountService", "LootService", "TraderService", "DirectorService", "PingService", "EventService", "WeatherService", "BiomeWeatherService", "BrewService", "SanctumService", "PortalService", "TeleporterService", "EscapeService", "StorageService", "KrathongService", "VillageService", "SkyLighthouseService", "BodyService", "FishingService" })
 
 -- โหมดลองเล่น: ของเต็มกระเป๋า
 if ReplicatedStorage:FindFirstChild("ASSandbox") then

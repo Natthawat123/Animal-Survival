@@ -194,11 +194,52 @@ function DataService:AddClassStat(player, stat, n)
 	end
 end
 
--- หม้อรางวัลประจำวันในล็อบบี้ (วันละครั้ง ตามวัน UTC)
+-- ชุมชน (กลุ่ม Roblox) ของเกม: Config.GroupId หรือกลุ่มที่เป็นเจ้าของเกม · 0 = ไม่มี (ไม่บังคับ)
+local function communityId()
+	if (Config.GroupId or 0) > 0 then
+		return Config.GroupId
+	end
+	if game.CreatorType == Enum.CreatorType.Group then
+		return game.CreatorId
+	end
+	return 0
+end
+local joinedNow = setmetatable({}, { __mode = "k" }) -- เพิ่งกดเข้ากลุ่มจากหน้าต่าง (IsInGroup แคชค่าเดิมทั้งเซสชัน)
+
+function DataService:InCommunity(player, gid)
+	if joinedNow[player] then
+		return true
+	end
+	local ok, inGroup = pcall(player.IsInGroup, player, gid)
+	if ok and inGroup then
+		return true
+	end
+	local ok2, groups = pcall(function()
+		return game:GetService("GroupService"):GetGroupsAsync(player.UserId)
+	end)
+	if ok2 and type(groups) == "table" then
+		for _, g in ipairs(groups) do
+			if g.Id == gid then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- หม้อรางวัลประจำวันในล็อบบี้ (วันละครั้ง ตามวัน UTC) · ต้องเข้าชุมชนก่อน (Config.DailyNeedsGroup)
 function DataService:ClaimDaily(player)
 	local data = profiles[player]
 	if not data then
 		return
+	end
+	if Config.DailyNeedsGroup then
+		local gid = communityId()
+		if gid > 0 and not self:InCommunity(player, gid) then
+			self.ctx.Notify(player, "Join our community first to claim the daily reward!", "Info")
+			self.ctx.Remotes.Get("GroupJoin"):FireClient(player, gid)
+			return
+		end
 	end
 	-- หม้อรางวัล = รางวัลล็อกอิน 7 วันติด (QuestService) — รับได้วันละครั้งไม่ว่าจะกดจากหม้อหรือเมนูภารกิจ
 	if self.ctx.Services.QuestService then
@@ -520,15 +561,6 @@ function DataService:AddDiamonds(player, n, reason, opts)
 		n *= 2
 		reason = (reason or "") .. " · VIP x2"
 	end
-	-- เล่นกับเพื่อน Roblox ในรอบเดียวกัน: +10% (FriendService)
-	local friends = self.ctx.Services.FriendService
-	if not (opts and (opts.Purchased or opts.Flat)) and n > 0 and friends then
-		local extra = friends:Extra(player, n)
-		if extra > 0 then
-			n += extra
-			reason = (reason or "") .. " · Friends +10%"
-		end
-	end
 	data.Diamonds += n
 	player:SetAttribute("Diamonds", data.Diamonds)
 	self.ctx.Notify(player, string.format("♦️ +%d Ruby  (%s)", n, reason or ""), "Reward")
@@ -624,6 +656,12 @@ function DataService:Start(ctx)
 		ctx.Notify(player, string.format("⭐ %s level %d!", c.Thai, level + 1), "Reward")
 		self:SetClassLevel(player, classId, level + 1)
 		self:Save(player)
+	end)
+	Remotes.Get("GroupJoin").OnServerEvent:Connect(function(player, status)
+		if status == "Joined" or status == "AlreadyMember" then
+			joinedNow[player] = true
+			self:ClaimDaily(player)
+		end
 	end)
 	Remotes.Get("ClaimDaily").OnServerEvent:Connect(function(player)
 		self:ClaimDaily(player)

@@ -264,8 +264,8 @@ local TABS = {
 		btn(page, "🌙 Go to night now", C(50, 50, 120), function() run("nightNow") end)
 		btn(page, "⏸ Pause/resume time", nil, function() run("pause") end)
 		btn(page, "🔴 Blood Moon", C(130, 40, 40), function() run("bloodMoon") end)
-		for _, n in ipairs({ 1, 5, 10, 24, 25, 49, 50, 74, 75, 98, 99 }) do
-			btn(page, "Set night " .. n .. (({ [25] = " 👑Earth", [50] = " 👑Water", [75] = " 👑Frost", [99] = " 👑Fire" })[n] or ""), nil, function() run("setNight", n) end)
+		for _, n in ipairs({ 1, 5, 10, 24, 25, 49, 50, 74, 75, 108, 109 }) do
+			btn(page, "Set night " .. n .. (({ [25] = " 👑Earth", [50] = " 👑Water", [75] = " 👑Frost", [109] = " 👑Fire" })[n] or ""), nil, function() run("setNight", n) end)
 		end
 	end },
 	{ "Camp", function(page)

@@ -61,6 +61,10 @@ local NODE = {
 	BerryPie = { "🍲 Stew Pot: 5 berries + 1 wood" },
 	OldSack = { "🎒 Everyone starts with one" },
 	OldAxe = { "🎒 Everyone starts with one (if the class has no axe)" },
+	TribeMask = { "📦 Skull tribe chest · Earth/Water/Frost tribe villages" },
+	TribeSpear = { "👑 Skull chief's chest · top of the Fire stronghold" },
+	TribeBow = { "👑 Skull chief's chest · top of the Fire stronghold" },
+	TribeShield = { "👑 Skull chief's chest · top of the Fire stronghold" },
 }
 local ELEMENT_NAME = { Earth = "Earth", Water = "Water", Air = "Frost", Fire = "Fire" }
 local MAX_ANIMALS = 4
@@ -210,9 +214,11 @@ function ItemTooltip.Info(id)
 	local stats = {}
 	local t = Items.Tools[id]
 	if t then
-		table.insert(stats, "⚔ Damage " .. num(t.Damage))
-		table.insert(stats, string.format("⏱ Speed %.1f hits/sec", 1 / math.max(t.Cooldown, 0.05)))
-		table.insert(stats, "📏 Range " .. num(t.Range))
+		if t.Kind ~= "Shield" then -- โล่ตีไม่ได้: ไม่โชว์ดาเมจ/ความเร็ว/ระยะ
+			table.insert(stats, "⚔ Damage " .. num(t.Damage))
+			table.insert(stats, string.format("⏱ Speed %.1f hits/sec", 1 / math.max(t.Cooldown, 0.05)))
+			table.insert(stats, "📏 Range " .. num(t.Range))
+		end
 		if (t.Chop or 0) > 0 then
 			table.insert(stats, "🪓 Chop wood x" .. num(t.Chop))
 		end
@@ -228,10 +234,13 @@ function ItemTooltip.Info(id)
 		if t.Slow then
 			table.insert(stats, "🧊 Slows enemies")
 		end
+		if t.Guard then
+			table.insert(stats, string.format("🛡 Take %d%% less damage while holding", math.floor(t.Guard * 100 + 0.5)))
+		end
 		if t.Pierce then
 			table.insert(stats, "➶ Pierces " .. num(t.Pierce) .. " enemies")
 		end
-		if t.Light then
+		if t.Light and t.Kind == "Torch" then -- เฉพาะคบไฟกันจิ้งจอก (AnimalService ThinkStalker)
 			table.insert(stats, "💡 Light scares off the Moonfang")
 		end
 	end

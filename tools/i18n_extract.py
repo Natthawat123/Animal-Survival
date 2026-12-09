@@ -3,7 +3,7 @@ i18n_extract.py — ดึงข้อความที่ผู้เล่น
 ใช้เป็นต้นฉบับภาษาอังกฤษของระบบแปลในเกม (Shared/Lang) · คัดตัวที่เป็นชื่อในโค้ด/ไฟล์/asset ออก
 
     python tools/i18n_extract.py            -> พิมพ์จำนวน + เขียน build/i18n_source.json
-    python tools/i18n_extract.py --missing  -> เทียบกับ src/ReplicatedStorage/Shared/Lang/*.lua บอกตัวที่ยังไม่มีคำแปล
+    python tools/i18n_extract.py --missing  -> เทียบกับ src/ReplicatedStorage/Shared/LangData/*.lua บอกตัวที่ยังไม่มีคำแปล
 """
 import glob
 import json
@@ -22,7 +22,7 @@ SKIP = ("PropMeshData", "AnimalClips", "SkelClips", "PanelArt", "MenuArt", "Tuto
 # คำเดียว (เช่น "Craft", "Iron") เอาเฉพาะจากไฟล์ที่เป็นหน้าจอ/ข้อมูลที่ผู้เล่นเห็น (ไฟล์อื่นมักเป็นชื่อภายในโค้ด เช่น "Idle", "Raid")
 DISPLAY = ("Menus", "HUD", "StoreUI", "SettingsUI", "ClassShop", "QuestUI", "LobbyUI", "PadUI", "Tutorial", "MapUI", "Backpack", "ItemTooltip",
            "Items", "Classes", "Biomes", "Animals", "Quests", "Shop", "Recipes", "Badges", "Cinematics", "RejoinUI", "DeathClient", "MobileControls",
-           "WorldEventsClient", "TeamPing", "LobbyService", "MedAnim", "Nights")
+           "WorldEventsClient", "WeatherClient", "TeamPing", "LobbyService", "MedAnim", "Nights")
 
 
 def strings(src):
@@ -93,10 +93,13 @@ def collect():
 
 # ข้อความที่โค้ดต่อสตริงเอง (ดึงอัตโนมัติไม่ได้) — เขียนเป็นแม่แบบ string.format ให้ Lang จับคู่
 EXTRA = [
+    "Needs ", "Sheltered", "Warm near the fire",
     "%d players", "Popular", "Confirm", "Combat", "Enter Shrine", "Go Back Outside", "Grinder",
     "Night of %s", "%s Sanctum", "%s Sanctum Chest", "%s Shrine", "Lv.%d", "Needs bench Lv.%d",
     "Resets in %s", "Quest complete! %s - go back to the lobby to claim your reward", "Camp", "On", "Open",
-    "Move", "Remove",
+    "Move", "Remove", "Decline", "OK", "Collected", "Place Stone", "SKULL STRONGHOLD",
+    "Place the 3 Skull Stones to break the seal", "(chief's chests of the Earth, Water and Frost tribe villages)",
+    "[Click] Hit   [Shift] Sprint   [C] Craft   [E] Pick up   [Tab] Sack   [M] Map",
     "[Click] Hit/Chop   [Shift] Sprint   [Ctrl] Lock camera   [C] Craft   [B] Build   [E] Pick up (hold sack)   [F] Take out   [M] Map   [1-9] Select item",
 ]
 
@@ -127,7 +130,7 @@ def main():
             f.write(str(i) + "\t" + rows[i].replace("\n", "\\n") + "\n")
     print("strings", len(out), "chars", sum(len(k) for k in out))
     if "--missing" in sys.argv:
-        for f in sorted(glob.glob(os.path.join(ROOT, "src", "ReplicatedStorage", "Shared", "Lang", "*.lua"))):
+        for f in sorted(glob.glob(os.path.join(ROOT, "src", "ReplicatedStorage", "Shared", "LangData", "*.lua"))):
             src = open(f, encoding="utf-8").read()
             have = set(re.findall(r'\[("(?:[^"\\]|\\.)*")\]\s*=', src))
             have = {json.loads(h) for h in have}

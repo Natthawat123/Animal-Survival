@@ -38,9 +38,26 @@ LootTables.Ancient = {
 
 -- หีบสมบัติทองในโถงหัวหน้าป้อมชนเผ่า (ไบโอมไฟ) + Ruby 5-10 เสมอ (LootService)
 LootTables.Stronghold = {
-	{ "Iron", 8, 12 }, { "Coal", 6, 10 }, { "EmberShard", 4, 8 }, { "TerraCore", 2, 4 }, { "TidePearl", 2, 4 }, { "GaleFeather", 2, 4 },
+	{ "Iron", 8, 12 }, { "EmberShard", 2, 4 }, { "TerraCore", 1, 2 }, { "TidePearl", 1, 2 }, { "GaleFeather", 1, 2 }, -- (เอาถ่านออก · แก่นธาตุลดครึ่ง)
 	{ "Medkit", 1, 2 }, { "Bandage", 2, 4 },
 }
+
+-- กล่องชนเผ่า (ใบเดียวกลางหมู่บ้าน ไบโอมดิน/น้ำ/น้ำแข็ง) · เปิดได้ทุกคน คนละครั้ง: ของดี + หน้ากากชนเผ่า + ของกล่องม่วง (LootService)
+LootTables.TribeMon = {
+	{ "Iron", 4, 7 }, { "Medkit", 1, 1 }, { "Bandage", 2, 3 }, { "CookedMeat", 2, 3 }, { "Pelt", 2, 3 }, -- (เอาถ่าน/กระดูกออก)
+}
+LootTables.TribeMonEssence = { Earth = "TerraCore", Water = "TidePearl", Air = "GaleFeather", Fire = "EmberShard" } -- แก่นธาตุของไบโอมนั้น 2-3
+LootTables.TribeMonGive = { TribeMask = 1 }
+-- อาวุธชนเผ่า: สุ่มแยกแต่ละชิ้น (ไม่นับรวมกับอาวุธสุ่ม 1 ชิ้นของกล่องม่วง/ทอง)
+LootTables.TribeMonChance = { { "TribeBow", 0.7 }, { "TribeShield", 0.5 } }
+-- ของที่ไม่ออกจากกล่องชนเผ่า (รวมถึงของสุ่มแบบกล่องม่วง/ทองที่แถมมา)
+LootTables.TribeExclude = {
+	Mon = { Coal = true, Bone = true, Bow = true, Crossbow = true },
+	Boss = { Coal = true },
+}
+-- กล่องบอส (ยอดป้อมชนเผ่า ไบโอมไฟ): ของดีมาก + อาวุธชนเผ่า 3 ชิ้น + ของกล่องทอง + Ruby 5-10
+LootTables.TribeBossGive = {} -- (เดิมได้ครบ 3 ชิ้นแน่นอน -> ตอนนี้สุ่มตาม TribeBossChance)
+LootTables.TribeBossChance = { { "TribeSpear", 0.3 }, { "TribeBow", 0.7 }, { "TribeShield", 0.5 } }
 
 -- หีบร่อน (Airdrop): อาวุธพิเศษ 1 ชิ้น (น้ำหนัก = % รวม 100)
 LootTables.Airdrop = { { "Katana", 20 }, { "Crossbow", 15 }, { "WarHammer", 15 }, { "Scythe", 20 }, { "GiantSack", 10 } }

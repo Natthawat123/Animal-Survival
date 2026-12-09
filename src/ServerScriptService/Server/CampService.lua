@@ -17,7 +17,7 @@ local CampService = {}
 
 -- กองไฟรับแค่ไม้ (เชื้อเพลิง) กับเนื้อดิบ (ไปย่าง) เท่านั้น — ของอื่นโยนเข้าไม่ได้
 local FUEL_ORDER = { "Wood" }
-CampService.FireItems = { Wood = true, RawMeat = true }
+CampService.FireItems = { Wood = true, RawMeat = true, RawFish = true }
 
 function CampService:Init(ctx)
 	self.lastThrow = {}
@@ -60,7 +60,8 @@ function CampService:InCamp(player)
 	end
 	local pos = char:GetPivot().Position
 	local campPos = self.ctx.CampPosition
-	if campPos and ((pos - campPos) * Vector3.new(1, 0, 1)).Magnitude <= self:CampRadius() then
+	local off = campPos and (pos - campPos)
+	if off and math.max(math.abs(off.X), math.abs(off.Z)) <= self:CampRadius() then -- เขตแคมป์ = สี่เหลี่ยม
 		return true
 	end
 	return self.benchPos ~= nil and (pos - self.benchPos).Magnitude <= 40
@@ -378,8 +379,13 @@ function CampService:ThrowFrom(player, what)
 			end
 		end
 	end
-	if not pick and what ~= "Fuel" and inv:Count(player, "RawMeat") > 0 then
-		pick = "RawMeat"
+	if not pick and what ~= "Fuel" then
+		for _, raw in ipairs({ "RawMeat", "RawFish" }) do
+			if inv:Count(player, raw) > 0 then
+				pick = raw
+				break
+			end
+		end
 	end
 	if not pick then
 		self.ctx.Notify(player, what == "Meat" and "No raw meat in your sack (go hunting first)"
@@ -481,7 +487,7 @@ function CampService:FeedGrinder(player, all)
 	local list = {}
 	for id, n in pairs(inv:Get(player)) do
 		local d = Items.Data[id]
-		if d and GRINDABLE[d.Category] and n > 0 then
+		if d and GRINDABLE[d.Category] and not d.Quest and n > 0 then -- ไม่โยนของภารกิจ (หินกะโหลก) ลงเครื่องย่อย
 			table.insert(list, { id, n })
 		end
 	end
@@ -543,7 +549,7 @@ function CampService:GrindDrops()
 	local range = math.max(GRIND_RANGE, math.max(hopper.Size.X, hopper.Size.Z) * 0.6)
 	for _, d in ipairs(drops:Near(hopper.Position, range, hopper.Size.Y + 14)) do
 		local item = Items.Data[d.Id]
-		if item and GRINDABLE[item.Category] then
+		if item and GRINDABLE[item.Category] and not item.Quest then -- ของภารกิจ (หินกะโหลก) ไม่โดนดูดเข้าคลัง
 			drops:Remove(d.Model)
 			local camp = self.ctx.Services.InventoryService.Camp
 			camp[d.Id] = (camp[d.Id] or 0) + d.Count
@@ -564,7 +570,7 @@ function CampService:GrindDrops()
 	end
 end
 
-local COOK = { RawMeat = "CookedMeat" }
+local COOK = { RawMeat = "CookedMeat", RawFish = "CookedFish" }
 function CampService:BurnDrops()
 	local fire = self:FirePosition()
 	if not fire then
@@ -595,7 +601,8 @@ function CampService:BurnDrops()
 					drops:Spawn(COOK[d.Id], count, fire + dir * 8 + Vector3.new(0, 1, 0), { Spread = 1.5 })
 					self.ctx.Remotes.Get("HitFx"):FireAllClients("Refuel", { Position = fire })
 					if by and by.Parent then
-						self.ctx.Notify(by, "🍖 Meat is cooked! Put it in your sack or press R to eat", "Good")
+						self.ctx.Notify(by, d.Id == "RawFish" and "🐟 Fish is grilled! Put it in your sack or press R to eat"
+							or "🍖 Meat is cooked! Put it in your sack or press R to eat", "Good")
 					end
 				end)
 			end
@@ -617,14 +624,21 @@ function CampService:Cook(player)
 		return
 	end
 	local inv = self.ctx.Services.InventoryService
-	local n = inv:Count(player, "RawMeat")
-	if n <= 0 then
+	local n, f = inv:Count(player, "RawMeat"), inv:Count(player, "RawFish")
+	if n <= 0 and f <= 0 then
 		self.ctx.Notify(player, "No raw meat", "Error")
 		return
 	end
-	inv:Remove(player, "RawMeat", n)
-	inv:Add(player, "CookedMeat", n)
-	self.ctx.Notify(player, "🍖 Cooking meat x" .. n, "Good")
+	if n > 0 then
+		inv:Remove(player, "RawMeat", n)
+		inv:Add(player, "CookedMeat", n)
+		self.ctx.Notify(player, "🍖 Cooking meat x" .. n, "Good")
+	end
+	if f > 0 then
+		inv:Remove(player, "RawFish", f)
+		inv:Add(player, "CookedFish", f)
+		self.ctx.Notify(player, ("🐟 Grilling fish x%d"):format(f), "Good")
+	end
 end
 
 local function costText(cost)
@@ -708,6 +722,7 @@ function CampService:Start(ctx)
 
 	local benchTop = bench.PrimaryPart
 	self.benchTopPos = benchTop.Position
+	self.ctx.State:SetAttribute("BenchPos", benchTop.Position) -- GuideUI ชี้ลูกศรไปโต๊ะคราฟต์
 	local craft = prompt(benchTop, "Craft", "Open Crafting Menu", "Crafting Bench", Enum.KeyCode.E, 0, 14)
 	craft.Triggered:Connect(function(p)
 		if p:GetAttribute("Riding") then
@@ -763,6 +778,15 @@ function CampService:Start(ctx)
 			else
 				self:UpgradeBench(player)
 			end
+		elseif type(recipeId) == "string" and recipeId:sub(1, 9) == "StructUp_" then
+			-- อัปเกรดหอธนู/เสาธาตุจากเมนูคราฟต์ (ทุกตัวที่วาง + ที่จะวาง · BuildingService:UpgradeKind)
+			if player:GetAttribute("Riding") then
+				self.ctx.Notify(player, "Get off your mount to craft", "Error")
+			elseif not self:AtBench(player) then
+				self.ctx.Notify(player, "Go to the crafting bench to craft", "Error")
+			else
+				ctx.Services.BuildingService:UpgradeKind(player, recipeId:sub(10))
+			end
 		elseif type(recipeId) == "string" then
 			self:Craft(player, recipeId, count)
 		end
@@ -816,6 +840,11 @@ function CampService:Start(ctx)
 				end
 				if ctx.State:GetAttribute("SpiritWater") then
 					drain *= 0.75
+				end
+				-- สภาพอากาศ: ฝน/พายุ/ลมแรง = กินเชื้อเพลิงเร็วขึ้น (WeatherService)
+				local weather = ctx.Services.WeatherService
+				if weather and weather.FuelMult then
+					drain *= weather:FuelMult()
 				end
 				-- อัตรากินเชื้อเพลิงต่อวินาที (HUD ใช้ประมาณเวลาที่เหลือ) · ส่งเฉพาะตอนเปลี่ยน
 				local rounded = math.floor(drain * 1000 + 0.5) / 1000

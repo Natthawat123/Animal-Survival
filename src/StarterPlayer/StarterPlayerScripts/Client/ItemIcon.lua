@@ -12,6 +12,7 @@ local ItemModels = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild
 local ItemIcon = {}
 
 local GLYPH = { Resource = "🪵", Food = "🍖", Essence = "✦", Relic = "❤", Medical = "✚", Tool = "⚒", Structure = "🏠", Armor = "🛡" }
+local ID_GLYPH = { RawFish = "🐟", CookedFish = "🍢", FishingRod = "🎣" } -- ไอเทมที่ไม่มีโมเดลจาก Store
 local cache = {}
 
 -- โมเดลต้นแบบ (ทำครั้งเดียวต่อไอเทม): ตัดสคริปต์/แสง/อนุภาค ตรึงทุกชิ้น
@@ -144,7 +145,7 @@ function ItemIcon.Make(parent, id, props)
 		t2.Size = UDim2.fromScale(1, 1)
 		t2.BackgroundTransparency = 1
 		t2.TextScaled = true
-		t2.Text = GLYPH[info and info.Category or ""] or "•"
+		t2.Text = ID_GLYPH[id] or GLYPH[info and info.Category or ""] or "•"
 		t2.TextColor3 = info and info.Color or Color3.new(1, 1, 1)
 		t2.Parent = vp
 	end

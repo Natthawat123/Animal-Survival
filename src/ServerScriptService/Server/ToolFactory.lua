@@ -38,6 +38,7 @@ local MESH_FRONT = {
 local STORE_WEAPONS = {
 	OldAxe = { Length = 3.2, Front = Vector3.new(0, 0, -1) }, StoneAxe = { Length = 3.2 }, IronAxe = { Length = 3.6 }, Pickaxe = { Length = 3.4, Head = Vector3.new(0, 1, 0) },
 	Torch = { Length = 3, Fire = true }, Spear = { Length = 6 },
+	FishingRod = { Length = 7.5, Head = Vector3.new(0, 0, -1), GripTurn = CFrame.Angles(math.rad(55), 0, 0) }, -- เอียงคันไปข้างหน้า (เทส --fishprobe) -- เบ็ดไม้มีรอก (Store 117935021661905) · ปลายคัน = -Z ของ Handle · Attachment "RodTip" ที่ปลาย
 	Bow = { Length = 4.2, Front = Vector3.new(0, 0, 1), Flip = true },
 	TerraHammer = { Length = 4.2, Aura = "Earth" },
 	TidalTrident = { Length = 5.6, Aura = "Water" },
@@ -62,6 +63,11 @@ local STORE_WEAPONS = {
 	ArcaneStaff = { Length = 5.4, Head = Vector3.new(0, 1, 0), Aura = "Shadow" },
 	BloodScythe = { Length = 5.6, Head = Vector3.new(0, 1, 0) }, -- ด้ามจากไฟล์ Import ตรงมือแล้ว (ไม่ต้องเลื่อนแบบเคียวเก่า)
 	VerdantStaff = { Length = 5.4, Head = Vector3.new(0, 1, 0), Aura = "Earth" },
+	-- อาวุธชนเผ่ากะโหลก (Meshy · Import 3D ตั้งตรง หัวอยู่บน +Y) · ดรอปจากกล่องบอสป้อมไฟ
+	TribeSpear = { Length = 6.4, Head = Vector3.new(0, 1, 0), Aura = "Fire" },
+	TribeBow = { Length = 4.6, Head = Vector3.new(0, 1, 0), Flip = true }, -- Flip: หลังคันออกหน้า สายเข้าหาตัว
+	-- โล่: ด้านหน้า (ลายกะโหลก) หันออกจากตัว · จับกลางโล่ (เลื่อนจากจุดจับปกติขึ้นมา)
+	TribeShield = { Length = 3.4, Head = Vector3.new(0, 1, 0), Front = Vector3.new(0, 0, -1), GripTurn = CFrame.new(0, 1, 0) },
 }
 
 -- ออร่าธาตุ: ประกายลอยรอบตัวอาวุธ + หมอกเรืองแสงบางๆ + แสงส่อง
@@ -393,6 +399,20 @@ Shapes.Torch = function(tool)
 	f.Parent = head
 	local l = glow(head, C(255, 170, 90), Items.Tools.Torch.Light)
 	l.Shadows = true
+end
+-- เบ็ดตกปลา: คันไม้เรียวยาว + รอก + ห่วงปลายคัน (Attachment "RodTip" = จุดผูกสาย · FishingClient)
+Shapes.FishingRod = function(tool)
+	local h = shaft(tool, 6.5, 0.22, C(150, 110, 66))
+	local grip = part(tool, "Grip", V(0.32, 1.2, 0.32), C(60, 44, 34), Enum.Material.Fabric)
+	attach(h, grip, CF(0, -2.4, 0))
+	local reel = part(tool, "Reel", V(0.25, 0.55, 0.55), C(90, 96, 106), Enum.Material.Metal, "Cylinder")
+	attach(h, reel, CF(0.28, -1.6, 0))
+	local tipPart = part(tool, "TipRing", V(0.16, 0.16, 0.16), C(200, 200, 205), Enum.Material.Metal, "Ball")
+	attach(h, tipPart, CF(0, 3.25, 0))
+	local tip = Instance.new("Attachment")
+	tip.Name = "RodTip"
+	tip.Position = V(0, 3.25, 0)
+	tip.Parent = h
 end
 Shapes.EmberStaff = function(tool)
 	local h = shaft(tool, 5.4, 0.35, C(70, 40, 30))

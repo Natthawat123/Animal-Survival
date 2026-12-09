@@ -12,13 +12,16 @@ local Players = game:GetService("Players")
 local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Items = require(ReplicatedStorage.Shared.Items)
+local Config = require(ReplicatedStorage.Shared.Config)
 
 local VillageService = {}
 
 local WAKE = 200 -- คนเข้าใกล้กลางหมู่บ้านเท่านี้ = ทหารออกเฝ้า
 local SLEEP = 330 -- ไม่มีใครใกล้เกินนี้ ...
 local SLEEP_T = 60 -- ... นานเท่านี้ = เก็บทหาร
-local RESPAWN = 8 * 60 -- ล้างหมู่บ้านแล้ว ทหารชุดใหม่มาหลังกี่วินาที
+-- หมู่บ้านดิน/น้ำ/น้ำแข็ง: รีเซ็ตหลังเก็บหินกะโหลกประจำไบโอมไป RESPAWN วินาที (ยังไม่เก็บหิน = ไม่รี)
+-- ป้อมชนเผ่า (ไฟ · ด่านท้าย): รีเซ็ตหลังกวาดล้าง RESPAWN วินาที · รีเซ็ต = ทหารชุดใหม่ + หีบ/แท่นหินเปิดได้ใหม่
+local RESPAWN = 10 * 60
 local GROUND_TEAM = { "TribeWarrior", "TribeShield", "TribeWarrior", "TribeArcher", "TribeWarrior", "TribeShield", "TribeWarrior", "TribeArcher" }
 local LEASH = 58 -- ทหารในลานไม่ออกนอกรั้ว (รัศมีรั้ว 70)
 -- ป้อมชนเผ่า: ทหารในลานชุดใหญ่ + เลือด/ดาเมจคูณเพิ่ม · ตื่นไกลกว่า (กำแพงรัศมี 130)
@@ -57,7 +60,7 @@ function VillageService:SpawnGarrison(v, st)
 	local animals = self.ctx.Services.AnimalService
 	local night = self.ctx.State:GetAttribute("Night") or 1
 	local cap = v:GetAttribute("Capital") and CAPITAL_MULT or 1
-	local opts = { Kind = "Village", HealthMult = (1 + math.min(night, 99) * 0.025) * cap, DamageMult = (1 + math.min(night, 99) * 0.012) * cap }
+	local opts = { Kind = "Village", HealthMult = (1 + math.min(night, Config.TotalNights) * 0.025) * cap, DamageMult = (1 + math.min(night, Config.TotalNights) * 0.012) * cap }
 	local team = v:GetAttribute("Capital") and CAPITAL_TEAM or GROUND_TEAM
 	local leash = v:GetAttribute("Leash") or LEASH
 	local c = center(v)
@@ -133,7 +136,7 @@ function VillageService:PublishPins(now)
 			pin.Value = center(v)
 			pin:SetAttribute("Capital", v:GetAttribute("Capital") == true or nil)
 			local st = self.villages[v]
-			pin:SetAttribute("Cleared", (st and not st.Spawned and st.ClearedAt and now - st.ClearedAt <= RESPAWN) or nil)
+			pin:SetAttribute("Cleared", (st and not st.Spawned and st.ClearedAt ~= nil) or nil)
 			keep[pin] = true
 		end
 	end
@@ -142,6 +145,32 @@ function VillageService:PublishPins(now)
 			pin:Destroy()
 			self.pins[v] = nil
 		end
+	end
+end
+
+-- พร้อมให้ทหารชุดใหม่มาหรือยัง
+function VillageService:Ready(v, st, now)
+	if not st.ClearedAt then
+		return true -- ยังไม่เคยกวาดล้าง (หรือคนเดินหนีไปแล้วทหารถูกเก็บ) = มาเฝ้าตามปกติ
+	end
+	if v:GetAttribute("Capital") then
+		return now - st.ClearedAt > RESPAWN
+	end
+	return st.StoneTakenAt ~= nil and now - st.StoneTakenAt > RESPAWN
+end
+
+-- มีคนเก็บหินกะโหลกจากแท่นในหมู่บ้าน (LootService:TakeAltar) -> เริ่มนับเวลารีเซ็ต (นับจากคนแรกที่เก็บ)
+function VillageService:OnStoneTaken(altar)
+	local v = altar.Parent
+	while v and v ~= workspace and not CollectionService:HasTag(v, "Village") do
+		v = v.Parent
+	end
+	if not (v and CollectionService:HasTag(v, "Village")) then
+		return
+	end
+	local st = self.villages[v]
+	if st and not st.StoneTakenAt then
+		st.StoneTakenAt = os.clock()
 	end
 end
 
@@ -186,7 +215,16 @@ function VillageService:Tick()
 				else
 					st.FarSince = nil
 				end
-			elseif near < wake and (not st.ClearedAt or now - st.ClearedAt > RESPAWN) then
+			elseif near < wake and self:Ready(v, st, now) then
+				if st.ClearedAt then
+					-- รอบใหม่: หีบ/แท่นหินกลับมาให้เปิดได้อีก
+					st.ClearedAt, st.StoneTakenAt = nil, nil
+					v:SetAttribute("ClearedAt", nil)
+					local loot = self.ctx.Services.LootService
+					if loot and loot.ResetVillage then
+						loot:ResetVillage(v)
+					end
+				end
 				self:SpawnGarrison(v, st)
 			end
 		end

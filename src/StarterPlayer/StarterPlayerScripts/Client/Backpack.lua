@@ -80,12 +80,25 @@ local function equipped(t)
 	return t and player.Character and t.Parent == player.Character
 end
 
-local function toggle(t)
+-- มือถือ: แตะจอเพื่อตีรัวๆ แล้วนิ้วพลาดไปโดนช่องอาวุธที่ถืออยู่ = เคยเก็บอาวุธออกจากมือกลางการต่อสู้
+--   -> เพิ่งแตะจอตี (ไม่ใช่ปุ่ม UI) ไม่เกิน TAP_GUARD วิ = ไม่ถอดของในมือ (สลับไปช่องอื่นได้ตามปกติ)
+local TAP_GUARD = 0.7
+local lastScreenTap = 0
+UserInputService.InputBegan:Connect(function(input, gp)
+	if input.UserInputType == Enum.UserInputType.Touch and not gp then
+		lastScreenTap = os.clock()
+	end
+end)
+
+local function toggle(t, touch)
 	local hum = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if not (t and hum) then
 		return
 	end
 	if equipped(t) then
+		if touch and os.clock() - lastScreenTap < TAP_GUARD then
+			return
+		end
 		hum:UnequipTools()
 	else
 		hum:EquipTool(t)
@@ -142,6 +155,18 @@ local function overInv(pos)
 	end
 	local a, z = f.AbsolutePosition, f.AbsoluteSize
 	return pos.X >= a.X and pos.X <= a.X + z.X and pos.Y >= a.Y and pos.Y <= a.Y + z.Y
+end
+
+-- ทิ้งของด้วยการลาก ต้องตั้งใจลากออกห่างแถบจริงๆ (มือถือ: ปล่อยนิ้วตรงช่องว่างระหว่างช่อง/ขอบแถบ = เคยทิ้งอาวุธลงพื้น)
+local function farFromBar(pos, d)
+	local b = ui.Bar
+	if not b then
+		return true
+	end
+	local a, z = b.AbsolutePosition, b.AbsoluteSize
+	local m = d.Input and 70 or 24
+	local inside = pos.X >= a.X - m and pos.X <= a.X + z.X + m and pos.Y >= a.Y - m and pos.Y <= a.Y + z.Y + m
+	return not inside and (pos - d.Start).Magnitude > (d.Input and 110 or 40)
 end
 
 local function slotAt(pos)
@@ -432,7 +457,7 @@ function Backpack.Build()
 		if (input.UserInputType == Enum.UserInputType.MouseMovement and not drag.Input)
 			or (input.UserInputType == Enum.UserInputType.Touch and sameFinger(input)) then
 			local p = Vector2.new(input.Position.X, input.Position.Y)
-			if not drag.Moved and (p - drag.Start).Magnitude > 8 then
+			if not drag.Moved and (p - drag.Start).Magnitude > (drag.Input and 22 or 8) then -- นิ้วสั่นนิดหน่อยตอนแตะ ไม่นับเป็นการลาก
 				drag.Moved = true
 				drag.Ghost = makeGhost(drag.Tool)
 				Backpack.Refresh()
@@ -463,7 +488,7 @@ function Backpack.Build()
 			local i = slotAt(p)
 			if i then
 				assign(d.Tool, i)
-			elseif d.From and not overInv(p) and player:GetAttribute("InRun") then
+			elseif d.From and not overInv(p) and player:GetAttribute("InRun") and farFromBar(p, d) then
 				-- ลากออกจากแถบไปปล่อยที่อื่น (ไม่ใช่ช่อง/กระเป๋า) = ทิ้งของชิ้นนั้นลงพื้น (มือถือ + คอม เหมือนกด Backspace)
 				Remotes.Get("DropHeld"):FireServer(d.Tool)
 			elseif d.From and ui.Inv.Visible then
@@ -479,7 +504,7 @@ function Backpack.Build()
 				Backpack.Refresh()
 			end
 		elseif d.From then
-			toggle(d.Tool) -- แตะช่อง = ถือ/เก็บ
+			toggle(d.Tool, d.Input ~= nil) -- แตะช่อง = ถือ/เก็บ
 		else
 			picked = (picked ~= d.Tool) and d.Tool or nil -- แตะของในกระเป๋า = เลือก แล้วแตะช่อง
 		end

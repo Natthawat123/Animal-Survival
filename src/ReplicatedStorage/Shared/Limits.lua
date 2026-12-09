@@ -15,6 +15,7 @@ Limits.Structures = {
 	Bed = { Max = 1, Scope = "Server" }, -- วางแล้วข้าม 1 วัน (นับที่ใช้ไปแล้ว ไม่ใช่ที่ตั้งอยู่)
 	FarmPlot = { Max = 10, Scope = "Player" },
 	CookPot = { Max = 1, Scope = "Player" },
+	BrewStand = { Max = 1, Scope = "Player" },
 	StorageBox = { Max = 6, Scope = "Player" },
 	BigStorageBox = { Max = 4, Scope = "Player" },
 	TerraTotem = { Max = 1, Scope = "Server" },

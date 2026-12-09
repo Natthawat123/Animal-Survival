@@ -80,6 +80,9 @@ local function giveText(o)
 	if o.Chest then
 		return o.Name or "Chest"
 	end
+	if o.Ruby then
+		return string.format("♦️ Ruby x%d", o.Ruby)
+	end
 	local parts = {}
 	for id, n in pairs(o.Give) do
 		table.insert(parts, Items.DisplayName(id) .. " x" .. n)
@@ -143,7 +146,7 @@ function shop.Refresh()
 			ItemIcon.Make(pic, giveId, { Size = UDim2.new(1, -8, 1, -8), Position = UDim2.fromOffset(4, 4), ZIndex = 3 })
 			ItemTooltip.Attach(f, giveId)
 		else
-			UIKit.Text(pic, { Size = UDim2.fromScale(1, 1), Text = "🎁", TextSize = 56, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
+			UIKit.Text(pic, { Size = UDim2.fromScale(1, 1), Text = o.Ruby and "♦️" or "🎁", TextSize = 56, TextXAlignment = Enum.TextXAlignment.Center, ZIndex = 3 })
 		end
 		WoodKit.Ink(f, { Size = UDim2.new(1, -134, 0, 26), Position = UDim2.fromOffset(122, 12), Text = giveText(o), TextSize = 19, TextTruncate = Enum.TextTruncate.AtEnd })
 		local price = WoodKit.Ink(f, { Size = UDim2.new(1, -262, 0, 34), Position = UDim2.fromOffset(122, 46), Text = string.format("🌸 %d", o.Price), TextSize = 28, TextColor3 = bank >= o.Price and Color3.fromRGB(40, 130, 60) or Color3.fromRGB(180, 50, 40) })
@@ -186,11 +189,11 @@ function KrathongClient.Init(state, hud)
 		end
 	end)
 	refresh()
-	-- โชว์เฉพาะตอนอยู่ในมิติเทศกาล (Y > 3200) · ออกจากมิติ = ปิดร้าน
+	-- โชว์เฉพาะตอนอยู่ในมิติเทศกาล (Y 3200-4200 · สูงกว่านั้น = ดันเจี้ยนประภาคาร) · ออกจากมิติ = ปิดร้าน
 	RunService.Heartbeat:Connect(function()
 		local cam = Workspace.CurrentCamera
 		local p = cam and cam.CFrame.Position
-		local inside = p ~= nil and p.Y > 3200 and math.abs(p.X) < 6000 and math.abs(p.Z) < 6000 and player:GetAttribute("InRun") == true
+		local inside = p ~= nil and p.Y > 3200 and p.Y < 4200 and math.abs(p.X) < 6000 and math.abs(p.Z) < 6000 and player:GetAttribute("InRun") == true
 		box.Visible = inside and not shop.Panel.Visible -- เปิดร้าน = ซ่อนตัวนับ (ยอดกระทงโชว์ในร้านแล้ว ไม่ทับป้ายชื่อร้าน)
 		if not inside and shop.Panel.Visible then
 			shop.Panel.Visible = false
@@ -202,7 +205,16 @@ function KrathongClient.Init(state, hud)
 		if kind == "Krathong" then
 			max = d.Max or max
 			refresh()
-			Cinematics.Banner("LOY KRATHONG FESTIVAL", "A big portal opened in the wilds · Tonight only", PINK, 4.5, { Size = 58, Y = 0.2 })
+			-- บอกระยะ + ทิศ (แบบปราสาทลอยฟ้า) · หมุด 🌸 บนโลก/แผนที่/เข็มทิศ (WorldEventsClient)
+			local sub = "A big portal opened in the wilds · Tonight only"
+			local c = player.Character
+			if d.Position and c then
+				local off = d.Position - c:GetPivot().Position
+				local dirs = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+				local ang = math.deg(math.atan2(off.X, -off.Z)) % 360
+				sub = sub .. string.format(" · %s %d m", dirs[math.floor((ang + 22.5) / 45) % 8 + 1], math.floor(off.Magnitude / 3.5))
+			end
+			Cinematics.Banner("LOY KRATHONG FESTIVAL", sub, PINK, 6, { Size = 58, Y = 0.2 })
 			sound("rbxassetid://9116395085", 0.5, 1.1)
 		elseif kind == "KrathongGot" then
 			max = d.Max or max

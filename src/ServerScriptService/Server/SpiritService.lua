@@ -541,7 +541,7 @@ function SpiritService:Rescue(a, player)
 	end
 	self.ctx.FireRun("Cinematic", "SpiritRescued", { Element = el, Name = name, Buff = BUFF_TEXT[el], Count = count, Day = skipped, Days = days, Mult = director:DayMultiplier() })
 	for _, p in ipairs(Players:GetPlayers()) do
-		self.ctx.Services.DataService:AddDiamonds(p, Classes.SpiritReward, "Rescued " .. a.Info.Thai)
+		self.ctx.Services.DataService:AddDiamonds(p, Classes.SpiritReward[el] or 1, "Rescued " .. a.Info.Thai)
 		if self.ctx.Services.QuestService then
 			self.ctx.Services.QuestService:Progress(p, "Spirit", 1)
 		end
@@ -685,6 +685,23 @@ end
 ---------------------------------------------------------------- loop
 function SpiritService:Tick()
 	local animals = self.ctx.Services.AnimalService
+	-- ตำแหน่งสัตว์เลี้ยง (ลูกสัตว์ธาตุที่ช่วยแล้ว) -> State "PetPos_<ธาตุ>" ให้ผู้เล่นเห็นบนแผนที่/หมุดลอย (WorldEventsClient)
+	--   ส่งผ่าน State เพราะตัวสัตว์ที่อยู่ไกลอาจไม่ถูกส่งถึงเครื่องผู้เล่น (streaming)
+	for _, el in ipairs({ "Earth", "Water", "Air", "Fire" }) do
+		local sh = self.shrines[el]
+		local pet = sh and sh.Pet
+		local root = pet and not pet.Removed and pet.Root
+		local pos = root and root.Parent and root.Position or nil
+		local key = "PetPos_" .. el
+		local old = self.ctx.State:GetAttribute(key)
+		if pos == nil then
+			if old ~= nil then
+				self.ctx.State:SetAttribute(key, nil)
+			end
+		elseif old == nil or (old - pos).Magnitude > 2 then
+			self.ctx.State:SetAttribute(key, pos)
+		end
+	end
 	for el, sh in pairs(self.shrines) do
 		if not sh.Freed and sh.Prompt then
 			local ready, need = self:FireReady(el)

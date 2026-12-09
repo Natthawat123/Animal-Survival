@@ -279,7 +279,7 @@ Animals.Data = {
 		Name = "IGNARAX, the Molten Dragon", Thai = "Ignarax, the Molten Dragon", Element = "Fire", Behaviour = "Boss",
 		Health = 8250, Damage = 25, Speed = 34, AttackRange = 26, AttackCooldown = 2.2, Aggro = 200, StructureDamage = 10, Burn = 8, Flying = true,
 		SkillDamage = { Light = 22, Medium = 30, Heavy = 42 },
-		BossNight = 99,
+		BossNight = 109,
 		Abilities = { "FireBreath", "FlameNova", "MeteorRoar" },
 		Drops = { { Item = "EmberHeart", Min = 1, Max = 1 }, { Item = "EmberShard", Min = 5, Max = 7 } },
 		Model = {

@@ -40,10 +40,9 @@ Shop.TraderEvery = 3 -- มาทุกกี่วัน (วันที่ 2,
 --   Chest = ได้หีบสุ่มของระดับนั้นแทนของ (LootService:GiveTierLoot)
 Shop.Festival = {
 	{ Id = "F_Bandage", Give = { Bandage = 3 }, Price = 2, Stock = 3 },
-	{ Id = "F_Stew", Give = { Stew = 3 }, Price = 2, Stock = 3 },
-	{ Id = "F_Coal", Give = { Coal = 10 }, Price = 3, Stock = 2 },
 	{ Id = "F_Medkit", Give = { Medkit = 1 }, Price = 4, Stock = 2 },
-	{ Id = "F_Iron", Give = { Iron = 10 }, Price = 4, Stock = 2 },
+	-- Ruby ♦️ (เซฟถาวร · DataService:AddDiamonds แบบ Flat = ได้ตามที่เขียน ไม่คูณ VIP)
+	{ Id = "F_Ruby", Ruby = 10, Price = 4, Stock = 1 },
 	{ Id = "F_Essence", Give = { TerraCore = 1, TidePearl = 1, GaleFeather = 1, EmberShard = 1 }, Price = 6, Stock = 2 },
 	{ Id = "F_Waystone", Give = { Teleporter = 1 }, Price = 8, Stock = 1 },
 	{ Id = "F_Chest", Chest = 3, Name = "Legendary Chest", Price = 12, Stock = 1 },

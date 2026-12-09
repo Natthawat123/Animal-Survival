@@ -152,6 +152,20 @@ function SurvivalService:Damage(player, amount, source, opts)
 		return
 	end
 	amount *= self:Perk(player, "DamageTakenMult", 1)
+	local brew = self.ctx.Services.BrewService
+	if brew then
+		amount *= brew:TakenMult(player) -- ยาป้องกัน (Ward)
+	end
+	-- ถือโล่ (Items.Tools[id].Guard) = รับดาเมจน้อยลง
+	local combat = self.ctx.Services.CombatService
+	local held
+	if combat then
+		local _, h = combat.EquippedTool(player) -- (ห้ามเขียน `combat and f()` — and ตัดค่าคืนเหลือตัวแรก)
+		held = h
+	end
+	if held and held.Guard then
+		amount *= 1 - held.Guard
+	end
 	-- แวมไพร์: ค้างคาวที่ยังอยู่รับดาเมจแทน (SkillService:Absorb)
 	local skill = self.ctx.Services.SkillService
 	if skill then
@@ -304,6 +318,7 @@ function SurvivalService:Down(player, source)
 			self:Revive(player, math.min(1, (used == "Medkit" and 0.8 or 0.4) * self:Perk(helper, "HealMult", 1)))
 			if self.ctx.Services.QuestService then
 				self.ctx.Services.QuestService:Progress(helper, "Revive", 1)
+				self.ctx.Services.DataService:AddClassStat(helper, "Heals", 1) -- เลเวลคลาส (Medic: ชุบเพื่อน)
 			end
 			self.ctx.Broadcast(string.format("%s revived %s just in time", helper.DisplayName, player.DisplayName), "Good")
 		end)
@@ -401,7 +416,14 @@ function SurvivalService:Die(player)
 		end)
 		return
 	end
-	-- ในรอบ: ไม่เกิดใหม่ — ดูเพื่อนเล่นต่อ (หรือกดกลับล็อบบี้เอง)
+	-- ในรอบ: ไม่เกิดใหม่ — ดูเพื่อนเล่นต่อ (หรือกดกลับล็อบบี้เอง) · ร่างนอนตรงที่ตาย เพื่อนเก็บใส่กระสอบพากลับแคมป์ = ฟื้น
+	local bodies = self.ctx.Services.BodyService
+	if bodies then
+		local ok, err = pcall(bodies.OnDied, bodies, player)
+		if not ok then
+			warn("[AS] body spawn", err)
+		end
+	end
 	local alive = 0
 	for _, p in ipairs(Players:GetPlayers()) do
 		if p:GetAttribute("InRun") and self:IsAlive(p) then
@@ -494,6 +516,10 @@ function SurvivalService:Spawn(player)
 	s.Dead = false
 	s.Downed = false
 	s.Burn = 0
+	local bodies = self.ctx.Services.BodyService
+	if bodies then
+		bodies:RemoveBodiesOf(player.UserId) -- ฟื้นแล้ว (ทางไหนก็ตาม) -> ร่างเดิมหาย
+	end
 	player:SetAttribute("Dead", false)
 	player:SetAttribute("Downed", false)
 	player:LoadCharacter()
@@ -522,6 +548,14 @@ function SurvivalService:OnCharacter(player, char)
 		end
 	end)
 	-- เกราะที่สวมอยู่ (คราฟต์ในรอบนี้) -> ใส่โมเดลกลับหลังเกิดใหม่
+	local mask = player:GetAttribute("Mask")
+	if mask and player:GetAttribute("InRun") then
+		task.delay(0.6, function()
+			if char.Parent and player:GetAttribute("Mask") == mask then
+				ArmorModels.AttachHead(char, mask)
+			end
+		end)
+	end
 	local armor = player:GetAttribute("Armor")
 	if armor and player:GetAttribute("InRun") then
 		task.delay(0.5, function()
@@ -559,6 +593,9 @@ function SurvivalService:OnCharacter(player, char)
 				end)
 				task.wait(1.5)
 				root.Anchored = false
+				-- ล้างแรงพุ่งฝั่งเครื่องผู้เล่นด้วย (ตัวละครเครื่องผู้เล่นคุมฟิสิกส์) -> ดึงกลับแคมป์แล้วไม่ลอยกระเด็นต่อ
+				root.AssemblyLinearVelocity = Vector3.zero
+				self.ctx.Remotes.Get("HitFx"):FireClient(player, "Knockback", { Velocity = Vector3.zero })
 			end
 		end
 	end)
@@ -661,7 +698,29 @@ end
 -- เลือดที่เกราะเพิ่มให้
 function SurvivalService:ArmorHP(player)
 	local item = Items.Data[player:GetAttribute("Armor") or ""]
-	return item and item.ArmorHP or 0
+	local mask = Items.Data[player:GetAttribute("Mask") or ""] -- หน้ากากชนเผ่า (ช่องหัว แยกจากเกราะลำตัว)
+	return (item and item.ArmorHP or 0) + (mask and mask.ArmorHP or 0)
+end
+
+-- สวมหน้ากาก (ช่องหัว) · id = nil ถอด
+function SurvivalService:EquipMask(player, id)
+	local hum, char = humanoidOf(player)
+	local before = self:MaxHealthFor(player)
+	player:SetAttribute("Mask", id)
+	local diff = self:MaxHealthFor(player) - before
+	if hum then
+		hum.MaxHealth = math.max(1, hum.MaxHealth + diff)
+		if hum.Health > 0 then
+			hum.Health = math.clamp(hum.Health + math.max(diff, 0), 1, hum.MaxHealth)
+		end
+	end
+	if char then
+		if id then
+			ArmorModels.AttachHead(char, id)
+		else
+			ArmorModels.RemoveHead(char)
+		end
+	end
 end
 
 -- สวมเกราะ: เพิ่มเลือดสูงสุด (เลือดปัจจุบันเพิ่มเท่ากัน) + ใส่โมเดลบนตัว · id = nil ถอด
@@ -687,6 +746,7 @@ end
 
 function SurvivalService:ResetPlayer(player)
 	player:SetAttribute("Armor", nil)
+	player:SetAttribute("Mask", nil)
 	for _, el in ipairs({ "Earth", "Water", "Air", "Fire" }) do
 		player:SetAttribute("Aura_" .. el, nil)
 	end
@@ -725,6 +785,9 @@ function SurvivalService:UseItem(player, id)
 		end
 		if item.Stamina then
 			player:SetAttribute("StaminaRefill", (player:GetAttribute("StaminaRefill") or 0) + 1) -- client เติมหลอดเต็ม
+		end
+		if item.Potion and self.ctx.Services.BrewService then
+			self.ctx.Services.BrewService:Apply(player, item.Potion) -- ยาจากที่ทำยา: บัฟชั่วคราว
 		end
 		if item.Full then
 			player:SetAttribute("FullUntil", Workspace:GetServerTimeNow() + item.Full.Time)
@@ -834,6 +897,7 @@ function SurvivalService:UseMedical(player, id)
 				return
 			end
 			self:Revive(best, math.min(1, (id == "Medkit" and 0.8 or 0.4) * self:Perk(player, "HealMult", 1)))
+			self.ctx.Services.DataService:AddClassStat(player, "Heals", 1) -- เลเวลคลาส (Medic)
 			if self.ctx.Services.QuestService then
 				self.ctx.Services.QuestService:Progress(player, "Revive", 1)
 			end
@@ -843,6 +907,7 @@ function SurvivalService:UseMedical(player, id)
 		end
 		if inv:Remove(player, id, 1) then
 			self:Heal(player, item.Heal * self:Perk(player, "HealMult", 1))
+			self.ctx.Services.DataService:AddClassStat(player, "Heals", 1) -- เลเวลคลาส (Medic)
 			self.ctx.Remotes.Get("HitFx"):FireClient(player, "Heal", { Item = id })
 		end
 	end)
@@ -908,6 +973,10 @@ function SurvivalService:Start(ctx)
 						local mult = self:Perk(player, "HungerMult", 1)
 						if (player:GetAttribute("FullUntil") or 0) > Workspace:GetServerTimeNow() then
 							mult *= player:GetAttribute("FullMult") or 1 -- พายเบอร์รี่: หิวช้าลงชั่วคราว
+						end
+						local weather = self.ctx.Services.WeatherService
+						if weather and weather.HungerMult then
+							mult *= weather:HungerMult(player) -- คลื่นความร้อน (ไม่อยู่ใต้ร่ม) = หิวไวขึ้น
 						end
 						local h = (player:GetAttribute("Hunger") or 0) - Config.HungerDrainPerSec * dt * mult
 						player:SetAttribute("Hunger", math.max(0, h))

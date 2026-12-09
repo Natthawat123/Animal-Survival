@@ -27,7 +27,7 @@ until st:GetAttribute("Phase") == "Night" or t > 15
 print("[AS] WOLF phase=" .. tostring(st:GetAttribute("Phase")))
 S.DevService:Teleport(player, camp + Vector3.new(1, 0, 0.3).Unit * 140 + Vector3.new(0, 4, 0))
 local shots = 0
-for i = 1, 40 do
+for i = 1, 60 do
 	task.wait(1)
 	for _, a in ipairs(A:All()) do
 		if not a.Dead and a.Kind == "Stalker" then

@@ -187,24 +187,56 @@ function Classes.PerksFor(id, level)
 end
 
 ---------------------------------------------------------------- เลเวล
--- ข้อกำหนดเพื่อขึ้นเลเวล (สถิติที่เก็บตอนสวมใส่คลาสนั้น)
-Classes.StatNames = { Kills = "Hunt", Nights = "Survive nights" }
-Classes.StatOrder = { "Kills", "Nights" }
+-- ข้อกำหนดขึ้นเลเวล (สถิติสะสมตอนสวมคลาสนั้น · ยอด Lv.3 = ยอดรวมตั้งแต่ Lv.1 · ต้องครบทุกข้อ)
+--   แต่ละคลาสมี "งานของคลาส" + รอดกี่คืน (คลาสสายเก็บของไม่ต้องไล่ฆ่า) · ฆ่า = ทุกคนที่ช่วยตีได้นับ (AnimalService:Kill)
+--   สถิติ: Kills ฆ่า · Nights รอดคืน · Food เก็บอาหาร · Wood ตัดไม้ · Heals รักษา/ชุบ · Builds วางสิ่งก่อสร้าง · Chests เปิดหีบ/กล่อง
+Classes.StatNames = {
+	Kills = "Hunt", Nights = "Survive nights", Food = "Gather food", Wood = "Chop wood",
+	Heals = "Heal / revive", Builds = "Place buildings", Chests = "Open chests",
+}
+Classes.StatOrder = { "Kills", "Food", "Wood", "Heals", "Builds", "Chests", "Nights" } -- งานของคลาสก่อน แล้วค่อยรอดคืน
+
+local FIVE_STAR = { [2] = { Kills = 360, Nights = 24 }, [3] = { Kills = 1200, Nights = 60 } }
+Classes.LevelReq = {
+	Survivor = { [2] = { Kills = 126, Nights = 10 }, [3] = { Kills = 420, Nights = 24 } },
+	Forager = { [2] = { Food = 162, Nights = 12 }, [3] = { Food = 540, Nights = 31 } },
+	Lumberjack = { [2] = { Wood = 360, Nights = 12 }, [3] = { Wood = 1200, Nights = 31 } },
+	Medic = { [2] = { Heals = 48, Nights = 12 }, [3] = { Heals = 156, Nights = 31 } },
+	Hunter = { [2] = { Kills = 216, Nights = 16 }, [3] = { Kills = 720, Nights = 38 } },
+	Builder = { [2] = { Builds = 60, Nights = 16 }, [3] = { Builds = 192, Nights = 38 } },
+	Scout = { [2] = { Chests = 42, Nights = 19 }, [3] = { Chests = 132, Nights = 48 } },
+	Elementalist = FIVE_STAR,
+	Vampire = FIVE_STAR,
+	Sage = FIVE_STAR,
+}
+-- ราคา Ruby ข้ามเลเวล ตามดาว: [ดาว] = { Lv.2, Lv.3 }
+Classes.SkipByStars = { [1] = { 40, 120 }, [2] = { 80, 240 }, [3] = { 120, 360 }, [4] = { 160, 480 }, [5] = { 300, 800 } }
 
 function Classes.Requirement(id, level)
-	local s = (Classes.Data[id] or Classes.Data.Survivor).Stars
-	if level == 2 then
-		return { Kills = 40 + 20 * s, Nights = 3 + s }
-	elseif level == 3 then
-		return { Kills = 200 + 100 * s, Nights = 10 + 4 * s }
+	local t = Classes.LevelReq[id]
+	if not t then -- คลาสใหม่ที่ยังไม่ได้ตั้ง: ใช้ตามดาว
+		local s = (Classes.Data[id] or Classes.Data.Survivor).Stars
+		t = s >= 5 and FIVE_STAR or Classes.LevelReq.Survivor
 	end
-	return nil
+	return t[level]
+end
+
+-- เงื่อนไขของเลเวลนั้นเรียงตาม StatOrder (หน้าร้านคลาสแสดงทีละแถบ)
+function Classes.ReqKeys(req)
+	local out = {}
+	for _, k in ipairs(Classes.StatOrder) do
+		if req and req[k] then
+			table.insert(out, k)
+		end
+	end
+	return out
 end
 
 -- จ่าย Ruby ข้ามไปเลเวลถัดไป
 function Classes.SkipPrice(id, level)
 	local s = (Classes.Data[id] or Classes.Data.Survivor).Stars
-	return level == 2 and 60 * s or 180 * s
+	local p = Classes.SkipByStars[s] or Classes.SkipByStars[5]
+	return level == 2 and p[1] or p[2]
 end
 
 ---------------------------------------------------------------- สต็อกร้าน
@@ -246,8 +278,8 @@ end
 ---------------------------------------------------------------- Ruby
 -- Ruby ที่ได้ตอนรอดถึงคืน
 Classes.NightRewards = { [5] = 5, [10] = 10, [25] = 20, [50] = 40, [75] = 60, [99] = 150 } -- ตอนนี้ไม่ได้ใช้ (DirectorService ปิด Ruby รอดคืนไว้)
-Classes.BossReward = { Earth = 3, Water = 5, Air = 5, Fire = 7 } -- Ruby ต่อการฆ่าบอส 1 ครั้ง ตามธาตุ (ทุกคนในระยะได้)
-Classes.SpiritReward = 5
+Classes.BossReward = { Earth = 2, Water = 3, Air = 4, Fire = 5 } -- Ruby ต่อการฆ่าบอส 1 ครั้ง ตามธาตุ (ทุกคนในระยะได้)
+Classes.SpiritReward = { Earth = 1, Water = 2, Air = 3, Fire = 4 } -- Ruby ต่อการช่วยลูกสัตว์ธาตุ 1 ตัว (ทุกคนในรอบได้)
 Classes.DailyReward = 5 -- หม้อรางวัลประจำวันในล็อบบี้
 
 return Classes

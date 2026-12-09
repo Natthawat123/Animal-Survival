@@ -32,7 +32,14 @@ TARGETS = [
     ("MonumentEarth", "Props", (1.645, 1.902, 1.429), 0),
     ("MonumentFire", "Props", (1.519, 1.898, 1.082), 0),
     ("MonumentAir", "Props", (1.740, 1.903, 1.422), 0),
-    ("MonumentWater", "Props", (1.706, 1.901, 1.501), 0),  # จิ้งจอกจันทรา (ตัวไล่) — blender/exports/import/MoonFox.glb
+    ("MonumentWater", "Props", (1.706, 1.901, 1.501), 0),
+    # ชนเผ่า — 3D Model/ชนเผ่า/{กล่อง,หน้ากาก,อาวุธดรอปในกล่องไบโอมไฟ} -> blender/exports/import/Tribe*.glb
+    ("TribeBoxMon", "Props", (1.899, 1.682, 1.184), 0),
+    ("TribeBoxBoss", "Props", (1.899, 1.640, 0.972), 0),
+    ("TribeMask", "Armor", (1.740, 1.825, 1.899), 0),
+    ("TribeSpear", "Weapons", (0.623, 1.909, 0.286), 0),  # TribeHog.glb
+    ("TribeBow", "Weapons", (0.891, 1.901, 0.283), 0),  # TribeTanoo.glb
+    ("TribeShield", "Weapons", (1.434, 1.903, 0.425), 0),  # TribeLo.glb  # จิ้งจอกจันทรา (ตัวไล่) — blender/exports/import/MoonFox.glb
 ]
 
 tree = ET.parse(SRC)

@@ -14,6 +14,7 @@ local Lighting = game:GetService("Lighting")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
+local Remotes = require(Shared.Remotes)
 local UIKit = require(script.Parent.UIKit)
 
 local Cinematics = {}
@@ -30,7 +31,7 @@ local TIPS = {
 	"Every 5 nights a Blood Moon rises and every element's pack attacks at once",
 	"Teammate down? Use a bandage within 30 seconds — if nobody is left standing, the whole team loses",
 	"No respawning in a run after you die — watch each other's backs",
-	"Survive 99 nights = conquered! But you can keep playing endlessly to climb the leaderboard",
+	"Survive 109 nights = conquered! But you can keep playing endlessly to climb the leaderboard",
 	"The Ballista fires on its own. Place them around the campfire",
 	"Updrafts in the Frost zone lift you up to the floating islands",
 	"Boss lairs are at the heart of each element zone — get ready before you go in",
@@ -558,7 +559,9 @@ local function artLoadingScreen(img)
 	fc.CornerRadius = UDim.new(1, 0)
 	fc.Parent = fill
 	local fg = Instance.new("UIGradient")
-	fg.Color = ColorSequence.new({
+	fg.Color = LoadingArt.Fill == "Portal" and ColorSequence.new({ -- หลอดม่วงประตูมิติ (รูป 109 NIGHTS)
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(140, 60, 230)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(225, 130, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(160, 70, 240)),
+	}) or ColorSequence.new({
 		ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 200, 60)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(150, 240, 110)), ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 215, 70)),
 	})
 	fg.Parent = fill
@@ -1406,7 +1409,7 @@ local function preloadMonument(el)
 	end)
 end
 
-local CLEAR_VIEW = { Guard = true, Run = true, Turn = true, Home = true }
+local CLEAR_VIEW = { Guard = true, Run = true, Turn = true, Home = true, SkyC = true, SkyD = true }
 -- กล้องตามบท: shotFn(t) -> ตำแหน่ง, จุดมอง, fov, รหัสช็อต · เปลี่ยนรหัส = ตัดภาพ · กล้องสั่นเบาๆ แบบถือมือ + ระยะชัดตามจุดมอง
 local function runShots(dur, shotFn, onDone)
 	local cam = Workspace.CurrentCamera
@@ -1724,10 +1727,8 @@ function Cinematics.ShrineCleared(d)
 		end },
 		{ HA + 0.8, function()
 			-- กลางวัน/พลบค่ำ บวกทันที · กลางคืนเก็บไว้นับตอนเช้า (DirectorService:SkipDay) · จำนวนวันตามธาตุ
-			local st = Cinematics.State
-			local phase = st and st:GetAttribute("Phase")
-			local now = phase == "Day" or phase == "Dusk"
-			local dayText = now and st:GetAttribute("Night") and string.format("Now day %d", st:GetAttribute("Night")) or "Counted in the morning"
+			-- ตัวคูณมีผลตั้งแต่เช้าถัดไปเสมอ (DirectorService:AddDayMultiplier) — เดิมกลางวันขึ้น "Now day N" ซึ่งไม่ตรง
+			local dayText = "Counted in the morning"
 			titleCard(string.format("x%d days", d.Mult or d.Days or 1), dayText .. " · " .. name .. " is now living at camp", C.Gold, 1.7)
 		end },
 		{ HA + 2.6, function() caption("Buff: " .. (d.Buff or "") .. " · Press E on it to ride", C.Text, 1.5) end },
@@ -1859,15 +1860,79 @@ function Cinematics.Died(d)
 end
 
 ---------------------------------------------------------------- จบเกม
-function Cinematics.FullScreen(title, lines, color, time)
+-- ตารางสถิติรายคนของรอบ (RunStats ฝั่งเซิร์ฟเวอร์) ใต้ข้อความจบเกม · แถวเรา = พื้นสว่าง · คนคะแนนสูงสุด = MVP สีทอง
+local STAT_COLS = { { "Kills", "Kills" }, { "Damage", "Damage" }, { "Gathered", "Gathered" }, { "Fuel", "Fuel" }, { "Crafts", "Crafted" }, { "Revives", "Revives" } }
+local STAT_W, STAT_NAME_W, STAT_COL_W, STAT_ROW_H = 820, 250, 95, 32
+local function shortNum(n)
+	n = math.floor(tonumber(n) or 0)
+	if n >= 100000 then
+		return string.format("%dk", math.floor(n / 1000))
+	elseif n >= 10000 then
+		return string.format("%.1fk", n / 1000)
+	end
+	return tostring(n)
+end
+local function statTable(parent, team, top, delay)
+	local me = Players.LocalPlayer.UserId
+	local tbl = UIKit.Frame(parent, { Size = UDim2.new(0, STAT_W, 0, STAT_ROW_H * (#team + 1)), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, top), BackgroundTransparency = 1, ZIndex = 91 })
+	local labels = {}
+	local function cell(row, x, w, text, props)
+		local p = { Size = UDim2.new(0, w, 0, STAT_ROW_H), Position = UDim2.new(0, x, 0, row * STAT_ROW_H), TextXAlignment = Enum.TextXAlignment.Center, TextSize = 20, Text = text, TextColor3 = C.Text, TextTransparency = 1, ZIndex = 93 }
+		for k, v in pairs(props or {}) do
+			p[k] = v
+		end
+		table.insert(labels, UIKit.Text(tbl, p))
+	end
+	cell(0, 12, STAT_NAME_W - 12, "Player", { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C.GoldDim, TextSize = 18 })
+	for i, col in ipairs(STAT_COLS) do
+		cell(0, STAT_NAME_W + (i - 1) * STAT_COL_W, STAT_COL_W, col[2], { TextColor3 = C.GoldDim, TextSize = 18 })
+	end
+	local rows = {}
+	for r, s in ipairs(team) do
+		if s.UserId == me or s.MVP then
+			local bg = UIKit.Frame(tbl, { Name = "StatRow", Size = UDim2.new(1, 0, 0, STAT_ROW_H - 2), Position = UDim2.new(0, 0, 0, r * STAT_ROW_H + 1), BackgroundColor3 = s.MVP and C.Gold or Color3.new(1, 1, 1), BackgroundTransparency = 1, ZIndex = 92 })
+			UIKit.Corner(bg, 6)
+			table.insert(rows, { bg, s.MVP and 0.82 or 0.88 })
+		end
+		local col = s.MVP and C.Gold or C.Text
+		local name = s.Name or "?"
+		if #name > 18 then
+			name = string.sub(name, 1, 17) .. "…"
+		end
+		cell(r, 12, STAT_NAME_W - 12, s.MVP and (name .. "  MVP") or name, { TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = col, Font = UIKit.Fonts.Title })
+		for i, c in ipairs(STAT_COLS) do
+			cell(r, STAT_NAME_W + (i - 1) * STAT_COL_W, STAT_COL_W, shortNum(s[c[1]]), { TextColor3 = col })
+		end
+	end
+	task.delay(delay, function()
+		for _, l in ipairs(labels) do
+			UIKit.Tween(l, 1, { TextTransparency = 0 })
+		end
+		for _, r in ipairs(rows) do
+			UIKit.Tween(r[1], 1, { BackgroundTransparency = r[2] })
+		end
+	end)
+end
+
+-- onOK (ไม่บังคับ): หน้าสรุปจบรอบค้างไว้จนผู้เล่นกด OK (ไม่หายเอง) แล้วค่อยเรียก onOK (ส่งกลับล็อบบี้)
+function Cinematics.FullScreen(title, lines, color, time, team, onOK)
 	title = UIKit.StripIcons(title)
 	for i, l in ipairs(lines) do
 		lines[i] = UIKit.StripIcons(l)
 	end
+	if type(team) ~= "table" or #team == 0 then
+		team = nil
+	end
 	local f = UIKit.Frame(gui, { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BackgroundTransparency = 1, ZIndex = 90 })
 	UIKit.Tween(f, 2, { BackgroundTransparency = 0.15 })
-	-- เนื้อหาอยู่ในกล่องกลางจอ (ย่อทั้งกล่องบนมือถือ)
-	local box = UIKit.Frame(f, { Size = UDim2.new(1, 0, 0, 120 + #lines * 34), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.45), BackgroundTransparency = 1, ZIndex = 90 })
+	-- เนื้อหาอยู่ในกล่องกลางจอ (ย่อทั้งกล่องบนมือถือ) · มีตารางสถิติ = กล่องกว้างคงที่ ให้ย่อทั้งชุดพอดีจอ
+	local textH = 120 + #lines * 34
+	local okH = onOK and 90 or 0
+	local boxSize = team and UDim2.new(0, STAT_W, 0, textH + 14 + STAT_ROW_H * (#team + 1) + okH) or UDim2.new(onOK and 0 or 1, onOK and STAT_W or 0, 0, textH + okH)
+	local box = UIKit.Frame(f, { Size = boxSize, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, team and 0.5 or 0.45), BackgroundTransparency = 1, ZIndex = 90 })
+	if team then
+		statTable(box, team, textH + 14, 2.2)
+	end
 	UIKit.AutoScale(box)
 	local t = UIKit.Text(box, {
 		Size = UDim2.new(1, 0, 0, 100), Position = UDim2.new(0, 0, 0, 0), TextXAlignment = Enum.TextXAlignment.Center, Font = UIKit.Fonts.Title,
@@ -1883,16 +1948,47 @@ function Cinematics.FullScreen(title, lines, color, time)
 			UIKit.Tween(l, 1, { TextTransparency = 0 })
 		end)
 	end
-	task.delay(time or 12, function()
+	local function fadeOut()
 		UIKit.Tween(f, 1.5, { BackgroundTransparency = 1 })
 		for _, d in ipairs(f:GetDescendants()) do
 			if d:IsA("TextLabel") then
 				UIKit.Tween(d, 1.2, { TextTransparency = 1 })
+			elseif d.Name == "StatRow" then
+				UIKit.Tween(d, 1.2, { BackgroundTransparency = 1 })
 			end
 		end
 		task.wait(1.6)
 		f:Destroy()
-	end)
+	end
+	if onOK then
+		-- ปุ่ม OK โผล่หลังตารางขึ้นครบ · กดแล้วเซิร์ฟเวอร์ส่งกลับล็อบบี้ (จอค้างไว้จนวาป)
+		local pressed = false
+		local ok = UIKit.ColorButton(box, Color3.fromRGB(70, 190, 90), {
+			Size = UDim2.fromOffset(240, 58), AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Text = "OK", TextSize = 30, ZIndex = 95, Visible = false,
+		}, function()
+			if pressed then
+				return
+			end
+			pressed = true
+			onOK()
+		end)
+		-- กลับถึงล็อบบี้แล้ว (เซิร์ฟเวอร์เดียวกัน) -> ปิดหน้าสรุป · ย้ายเซิร์ฟเวอร์ = จอหายไปเองตอนวาป
+		local conn
+		conn = player:GetAttributeChangedSignal("InRun"):Connect(function()
+			if not player:GetAttribute("InRun") then
+				conn:Disconnect()
+				if f.Parent then
+					fadeOut()
+				end
+			end
+		end)
+		task.delay(3, function()
+			ok.Visible = true
+			UIKit.Pop(ok)
+		end)
+		return
+	end
+	task.delay(time or 12, fadeOut)
 end
 
 ---------------------------------------------------------------- ประตูกลับบ้าน (หลังรอดครบ 99 คืน · EscapeService)
@@ -2000,7 +2096,7 @@ function Cinematics.EscapeGateOpen(d)
 			shockRing(Vector3.new(center.X, d.Ground or center.Y, center.Z), ESC_GOLD, 40)
 			sparkBurst(center, ESC_GOLD, 90, 18)
 		end },
-		{ 0.8, function() titleCard("A PORTAL HOME", "The 99th night is over — a way out of the wilds has opened", ESC_GOLD, 2.6) end },
+		{ 0.8, function() titleCard("A PORTAL HOME", "The 109th night is over — a way out of the wilds has opened", ESC_GOLD, 2.6) end },
 		{ 3.7, function() caption("Gather at the portal and vote — leave together, or stay and keep surviving", C.Text, 2.8) end },
 	})
 	runShots(DUR, function(t)
@@ -2013,6 +2109,211 @@ function Cinematics.EscapeGateOpen(d)
 		Cinematics.Cutscene = false
 		Cinematics.ShrineCut = false
 		task.delay(1.5, glow.Destroy)
+	end)
+end
+
+-- ปราสาทประภาคารลอยฟ้า (SkyLighthouseService): เกาะลอยลงมาจากฟ้า -> วนรอบเกาะ โคมคริสตัลจุดติด ลำแสงกวาด -> กล้องลงมาที่ประตูดันเจี้ยนบนพื้น
+local SKY_TEAL = Color3.fromRGB(90, 235, 255)
+-- ฉากเปิดแบบอนิเมะ: ฟ้าแยก วงเวทย์หมุน -> เกาะ (ร่างจำลองในเครื่องนี้) พุ่งลงมาจากฟ้าผ่านวงเวทย์ มีออร่า/ละอองไหลตาม
+--   -> หยุดกลางฟ้า แสงวาบ + คลื่นกระแทก (เซิร์ฟเวอร์สร้างเกาะจริงตอนนี้) -> วนรอบเกาะจริง + ป้ายชื่อ -> กล้องลงมาที่ประตูดันเจี้ยน
+function Cinematics.SkyLighthouse(d)
+	local center, ground, normal, base = d.Center, d.Ground, d.Normal, d.Base
+	if typeof(center) ~= "Vector3" or typeof(ground) ~= "Vector3" or typeof(normal) ~= "Vector3" or typeof(base) ~= "Vector3" then
+		return
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local busy = Cinematics.Cutscene or Cinematics.ShrineCut or player:GetAttribute("Dead") or player:GetAttribute("Downed")
+		or (root and hostileNear(root.Position, 80))
+	if busy then
+		Cinematics.Banner("THE SKY CITADEL", "A floating citadel descended over the Earth wilds — a dungeon gate opened beneath it", SKY_TEAL, 5, { Size = 60 })
+		return
+	end
+	local H = d.Height or 300
+	local LAND = d.Land or 5.4
+	local floors = d.Floors or { { 0, 1 }, { 42, 0.74 }, { 78, 0.52 }, { 106, 0.32 } }
+	local R0 = d.R0 or 112
+	local DROP = 950
+	local DUR = LAND + 10.5
+	local side = Vector3.yAxis:Cross(normal).Unit
+	-- ร่างจำลองเกาะ (ชิ้นส่วนธรรมดา: พื้นหิน + หญ้า + เสา + รากหิน + วิหาร) ใช้ตอนพุ่งลงมา (เร็ว + มีออร่า ดูไม่ออกว่าหยาบ)
+	local proxy = Instance.new("Model")
+	proxy.Name = "SkyProxy"
+	local function pp(props)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		for k, v in pairs(props) do
+			p[k] = v
+		end
+		p.Parent = proxy
+		return p
+	end
+	local up = CFrame.Angles(0, 0, math.pi / 2)
+	for i, f in ipairs(floors) do
+		local R = R0 * f[2]
+		pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(14, R * 2, R * 2), CFrame = CFrame.new(base + Vector3.new(0, f[1] - 7, 0)) * up, Color = Color3.fromRGB(96, 92, 98), Material = Enum.Material.Rock })
+		pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(3, R * 2 - 3, R * 2 - 3), CFrame = CFrame.new(base + Vector3.new(0, f[1] + 0.5, 0)) * up, Color = Color3.fromRGB(96, 156, 70), Material = Enum.Material.Grass })
+		local nxt = floors[i + 1]
+		if nxt then
+			local Rn = R0 * nxt[2]
+			local h = nxt[1] - f[1] - 14
+			for k = 1, 10 do
+				local a = k / 10 * math.pi * 2
+				pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(h, 4, 4), CFrame = CFrame.new(base + Vector3.new(math.cos(a) * Rn * 0.86, f[1] + h / 2, math.sin(a) * Rn * 0.86)) * up, Color = Color3.fromRGB(240, 236, 228), Material = Enum.Material.Marble })
+			end
+		end
+	end
+	for k = 1, 10 do
+		local r = R0 * (1 - k / 11) ^ 1.25 + 4
+		pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(10, r * 2, r * 2), CFrame = CFrame.new(base + Vector3.new(0, -8 - k * 10, 0)) * up, Color = k % 3 == 0 and Color3.fromRGB(70, 74, 86) or Color3.fromRGB(92, 88, 94), Material = Enum.Material.Rock })
+	end
+	local top = floors[#floors][1]
+	pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(32, 18, 18), CFrame = CFrame.new(base + Vector3.new(0, top + 18, 0)) * up, Color = Color3.fromRGB(240, 236, 228), Material = Enum.Material.Marble })
+	for k = 0, 5 do
+		local rr = 6.5 * (1 - k / 6)
+		pp({ Shape = Enum.PartType.Cylinder, Size = Vector3.new(4.4, rr * 2, rr * 2), CFrame = CFrame.new(base + Vector3.new(0, top + 36 + k * 4.4, 0)) * up, Color = Color3.fromRGB(64, 120, 210), Material = Enum.Material.Slate })
+	end
+	local glow = pp({ Size = Vector3.new(1, 1, 1), CFrame = CFrame.new(base + Vector3.new(0, top + 30, 0)), Transparency = 1 })
+	local pl = Instance.new("PointLight")
+	pl.Color, pl.Range, pl.Brightness = SKY_TEAL, 120, 4
+	pl.Parent = glow
+	local hl = Instance.new("Highlight")
+	hl.FillColor, hl.FillTransparency = SKY_TEAL, 0.82
+	hl.OutlineColor, hl.OutlineTransparency = Color3.fromRGB(230, 255, 255), 0.1
+	hl.DepthMode = Enum.HighlightDepthMode.Occluded
+	hl.Parent = proxy
+	-- ละอองแสง/ปุยเมฆไหลตามหลังเกาะ (พุ่งขึ้นจากเกาะ = เส้นความเร็ว)
+	local tail = pp({ Size = Vector3.new(R0 * 1.6, 6, R0 * 1.6), CFrame = CFrame.new(base + Vector3.new(0, 30, 0)), Transparency = 1 })
+	for _, spec in ipairs({
+		{ "rbxasset://textures/particles/sparkles_main.dds", 120, { 3, 1 }, { 120, 200 }, SKY_TEAL, 1 },
+		{ "rbxasset://textures/particles/smoke_main.dds", 40, { 30, 60 }, { 60, 110 }, Color3.fromRGB(255, 255, 255), 0 },
+	}) do
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = spec[1]
+		e.Shape = Enum.ParticleEmitterShape.Box
+		e.Rate = spec[2]
+		e.Lifetime = NumberRange.new(0.8, 1.4)
+		e.Speed = NumberRange.new(spec[4][1], spec[4][2])
+		e.EmissionDirection = Enum.NormalId.Top
+		e.SpreadAngle = Vector2.new(6, 6)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, spec[3][1]), NumberSequenceKeypoint.new(1, spec[3][2]) })
+		e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(1, 1) })
+		e.Color, e.LightEmission = ColorSequence.new(spec[5]), spec[6]
+		e.Parent = tail
+	end
+	proxy.WorldPivot = CFrame.new(base)
+	-- วงเวทย์บนฟ้า (2 วง + ซี่แสง) ที่จุดเกาะพุ่งผ่าน
+	local circle = Instance.new("Model")
+	circle.Name = "SkyCircle"
+	local cpos = base + Vector3.new(0, DROP * 0.62, 0)
+	local function neon(size, cf, col)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Size, p.CFrame, p.Color, p.Material = size, cf, col, Enum.Material.Neon
+		p.Parent = circle
+	end
+	for _, ring in ipairs({ { R0 * 1.7, 48, 4, SKY_TEAL }, { R0 * 1.35, 40, 2.4, Color3.fromRGB(220, 255, 255) }, { R0 * 0.9, 32, 2, SKY_TEAL } }) do
+		local r, n = ring[1], ring[2]
+		for k = 1, n do
+			local a = k / n * math.pi * 2
+			neon(Vector3.new(ring[3], 1.2, 2 * r * math.sin(math.pi / n) + 1), CFrame.new(cpos + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)) * CFrame.Angles(0, -a, 0), ring[4])
+		end
+	end
+	for k = 1, 12 do
+		local a = k / 12 * math.pi * 2
+		neon(Vector3.new(R0 * 0.8, 1, 2), CFrame.new(cpos + Vector3.new(math.cos(a) * R0 * 1.3, 0, math.sin(a) * R0 * 1.3)) * CFrame.Angles(0, -a, 0), Color3.fromRGB(200, 250, 255))
+	end
+	circle.WorldPivot = CFrame.new(cpos)
+	circle.Parent = Workspace
+	local t0 = os.clock()
+	local lift = DROP + 200
+	local conn = RunService.RenderStepped:Connect(function()
+		local t = os.clock() - t0
+		circle:PivotTo(CFrame.new(cpos) * CFrame.Angles(0, t * 0.6, 0))
+		if proxy.Parent then
+			if t < 1.4 then
+				lift = DROP + 200 -- ยังอยู่เหนือเมฆ (ไม่เห็น)
+			else
+				local k = math.clamp((t - 1.4) / (LAND - 1.4), 0, 1)
+				lift = DROP * (1 - k) ^ 2.6 -- พุ่งลงเร็ว แล้วเบรกนุ่มๆ ก่อนหยุดกลางฟ้า
+			end
+			proxy:PivotTo(CFrame.new(base + Vector3.new(0, lift, 0)))
+		end
+	end)
+	proxy.Parent = Workspace
+	Cinematics.Cutscene = true
+	Cinematics.ShrineCut = true
+	letterbox(true)
+	cinemaMode(true, SKY_TEAL)
+	local run = timeline({
+		{ 0.15, function()
+			flash(Color3.fromRGB(220, 255, 255), 0.5)
+			sfx("CampUpgrade", 0.6)
+			sparkBurst(cpos, SKY_TEAL, 120, 60)
+			shockRing(cpos, Color3.fromRGB(220, 255, 255), R0 * 2.2)
+		end },
+		{ 0.5, function() caption("The sky is splitting open over the Earth wilds...", C.Text, 2.4) end },
+		{ 1.5, function()
+			sfx("CampUpgrade", 0.8)
+			sparkBurst(cpos, Color3.fromRGB(255, 255, 255), 160, 90)
+		end },
+		{ LAND, function()
+			flash(Color3.new(1, 1, 1), 0.9)
+			sfx("CampUpgrade", 1.15)
+			if Cinematics.Combat then
+				pcall(Cinematics.Combat.Shake, 0.8, 1.1)
+			end
+			shockRing(base, SKY_TEAL, R0 * 2.6)
+			shockRing(base + Vector3.new(0, -40, 0), Color3.fromRGB(255, 255, 255), R0 * 2)
+			sparkBurst(base, SKY_TEAL, 160, 70)
+		end },
+		{ LAND + 0.7, function()
+			proxy:Destroy()
+			circle:Destroy()
+		end },
+		{ LAND + 0.8, function() titleCard("THE SKY CITADEL", "A floating citadel descends from the heavens", SKY_TEAL, 2.8) end },
+		{ LAND + 6.2, function()
+			shockRing(ground, SKY_TEAL, 46)
+			sparkBurst(ground + Vector3.new(0, 6, 0), SKY_TEAL, 70, 20)
+		end },
+		{ LAND + 6.6, function() caption("A dungeon gate opened beneath it — Floor 1 awaits: monsters, crystals and treasure", C.Text, 3.4) end },
+	})
+	runShots(DUR, function(t)
+		run(t)
+		if t < 1.6 then
+			-- จากพื้นมองขึ้นฟ้า: ฟ้าแยก วงเวทย์ปรากฏ
+			return ground + normal * 140 + side * 50 + Vector3.new(0, 40, 0), cpos, 78, "SkyA"
+		elseif t < LAND + 0.2 then
+			-- กล้องห่างออกมาด้านข้าง จับเกาะที่พุ่งลงมา
+			local c = base + Vector3.new(0, lift + 40, 0)
+			local k = ease(math.clamp((t - 1.6) / (LAND - 1.4), 0, 1))
+			return base + normal * (560 - 120 * k) + side * 160 + Vector3.new(0, 160 + 220 * (1 - k), 0), c, 62, "SkyB"
+		elseif t < LAND + 2.2 then
+			-- หลังกระแทก: ถอยกล้องออกไกลช้าๆ (ระหว่างนี้ Terrain เกาะจริงส่งมาครบ)
+			local k = ease(math.clamp((t - LAND - 0.2) / 2, 0, 1))
+			return base + normal * (440 + 120 * k) + side * 160 + Vector3.new(0, 160, 0), base + Vector3.new(0, 40, 0), 62, "SkyB2"
+		elseif t < LAND + 6.2 then
+			-- วนรอบเกาะจริง
+			local k = ease(math.clamp((t - LAND - 2.2) / 4, 0, 1))
+			local a = 0.3 + k * 1.1
+			local dir = (normal * math.cos(a) + side * math.sin(a))
+			return center + dir * (H * 1.1) + Vector3.new(0, H * 0.3, 0), center + Vector3.new(0, H * 0.05, 0), 62, "SkyC"
+		end
+		-- กล้องลงมาหาประตูบนพื้น
+		local k = ease(math.clamp((t - LAND - 6.2) / 4, 0, 1))
+		return ground + normal * (90 - 30 * k) + side * (30 - 10 * k) + Vector3.new(0, 80 - 50 * k, 0), ground + Vector3.new(0, 12 + 60 * (1 - k), 0), 62, "SkyD"
+	end, function()
+		conn:Disconnect()
+		if proxy.Parent then
+			proxy:Destroy()
+		end
+		if circle.Parent then
+			circle:Destroy()
+		end
+		letterbox(false)
+		cinemaMode(false)
+		Cinematics.Cutscene = false
+		Cinematics.ShrineCut = false
 	end)
 end
 
@@ -2104,7 +2405,7 @@ function Cinematics.Escape(d)
 	end
 	local white
 	local run = timeline({
-		{ 0.9, function() caption("Night 99 has passed...", C.Text, 2.4) end },
+		{ 0.9, function() caption("Night 109 has passed...", C.Text, 2.4) end },
 		{ 3.6, function() caption("For the first time, the forest is silent", C.Text, 2.6) end },
 		{ T_FIRE + 0.4, function() caption("The campfire that kept you alive burns bright one last time", C.Text, 2.4) end },
 		{ T_FIRE + 3, function() caption("Night after night, it held back the dark", C.Text, 2.4) end },
@@ -2229,9 +2530,10 @@ function Cinematics.Escape(d)
 			spirits >= 4 and "All 4 Spirit Pups are free — the forest is at peace again" or string.format("Spirit Pups rescued: %d/4", spirits),
 			"The campfire's last embers fade... but your story lives on",
 			"Thank you for playing!",
-			"Returning to the lobby...",
 		}
-		Cinematics.FullScreen(spirits >= 4 and "THE TRUE ENDING" or "HOME AT LAST", lines, ESC_GOLD, math.max(5, total - DUR - 0.8))
+		Cinematics.FullScreen(spirits >= 4 and "THE TRUE ENDING" or "HOME AT LAST", lines, ESC_GOLD, math.max(5, total - DUR - 0.8), d.Team, function()
+			Remotes.Get("SummaryOK"):FireServer()
+		end)
 		task.delay(math.max(5, total - DUR) + 1.5, cleanup)
 	end)
 	-- กันค้าง: กลับล็อบบี้ในเซิร์ฟนี้ (Studio) / ยังอยู่ที่เดิมนานเกิน -> คืนจอ
@@ -2310,6 +2612,19 @@ local RAID_BANNER = {
 	Tribe = { "TRIBE RAID!", "The Skull Tribe is attacking the camp", Color3.fromRGB(240, 210, 150) },
 	Boss = { "BOSS NIGHT!", "The boss is coming", Color3.fromRGB(200, 110, 255) },
 }
+-- ป้ายเช้า (DAY X) / พลบค่ำ (DUSK): บอกล่วงหน้าว่าคืนนี้อะไรบุก (เซิร์ฟเวอร์ส่ง d.Raid จาก Nights.RaidKind)
+local RAID_TONIGHT = {
+	Animal = "Tonight: Animal Raid!",
+	Tribe = "Tonight: Skull Tribe Raid!",
+	Blood = "Tonight: Blood Moon!",
+	Boss = "Tonight: Boss Night!",
+}
+local RAID_DUSK = {
+	Animal = "Animals are coming — back to the campfire!",
+	Tribe = "The Skull Tribe is coming — back to the campfire!",
+	Blood = "The Blood Moon rises — back to the campfire!",
+	Boss = "The boss is coming — back to the campfire!",
+}
 local QUIET_IN_CUT = { NightStart = true, DayStart = true, Dusk = true, Dawn = true, WaveIncoming = true, CampUpgrade = true, FireOut = true }
 function Cinematics.Handle(kind, d, menus, combat)
 	Cinematics.Combat = combat
@@ -2337,13 +2652,18 @@ function Cinematics.Handle(kind, d, menus, combat)
 			combat.Shake(0.3, 1)
 		end
 	elseif kind == "DayStart" then
-		if d.Day > 1 then
+		-- คืนนี้มีบุก: ป้ายเช้าบอกประเภทเลย (สีตามป้ายคืนบุก)
+		local tonight = d.Raid and RAID_TONIGHT[d.Raid]
+		if tonight then
+			Cinematics.Banner("DAY " .. d.Day, tonight, RAID_BANNER[d.Raid][3], 3.5, { Size = 56, Y = 0.22 })
+		elseif d.Day > 1 then
 			Cinematics.Banner("DAY " .. d.Day, "", C.Gold, 2, { Size = 54, Y = 0.22 })
 		else
 			Cinematics.Banner("DAY 1", "Keep the fire burning", C.Gold, 3, { Size = 60, Y = 0.22 })
 		end
 	elseif kind == "Dusk" then
-		Cinematics.Banner("DUSK", "Return to the campfire", C.Fire, 2.5, { Size = 50, Y = 0.22 })
+		local tonight = d.Raid and RAID_DUSK[d.Raid]
+		Cinematics.Banner("DUSK", tonight or "Return to the campfire", tonight and RAID_BANNER[d.Raid][3] or C.Fire, tonight and 3 or 2.5, { Size = 50, Y = 0.22 })
 	elseif kind == "Dawn" then
 		-- ไม่มีป้าย DAWN: ซ้ำกับป้าย DAY ที่ขึ้นตามมาทันที
 	elseif kind == "WaveIncoming" then
@@ -2380,18 +2700,19 @@ function Cinematics.Handle(kind, d, menus, combat)
 			string.format("The whole team fell on night %d", d.Night or 1),
 			string.format("Survived %d nights · Your best is %d nights", d.Survived or 0, d.Best or 0),
 			"The campfire died out... the forest swallowed everything",
-			"Taking you back to the lobby...",
 		}
-		Cinematics.FullScreen("ALL HAVE PERISHED", lines, Color3.fromRGB(170, 20, 24), 11)
+		Cinematics.FullScreen("ALL HAVE PERISHED", lines, Color3.fromRGB(170, 20, 24), 11, d.Team, function()
+			Remotes.Get("SummaryOK"):FireServer()
+		end)
 	elseif kind == "Ending" then
 		local tail = d.Continue and "🌀 A portal home will open at camp — vote to leave together, or keep playing endlessly" or ""
 		if d.Kind == "True" then
 			Cinematics.FullScreen("THE FOUR SPIRITS REUNITE", {
-				"All 4 Spirit Pups are back together", "You conquered 99 nights — the true ending", "♦️ +50 Ruby", tail,
+				"All 4 Spirit Pups are back together", "You conquered 109 nights — the true ending", "♦️ +10 Ruby", tail,
 			}, Color3.fromRGB(255, 226, 150), 12)
 		else
-			Cinematics.FullScreen("99 NIGHTS CONQUERED", {
-				"You conquered 99 Nights in the Wilds!", string.format("Spirit Pups rescued %d/4 — rescue them all for the true ending", d.Spirits or 0),
+			Cinematics.FullScreen("109 NIGHTS CONQUERED", {
+				"You conquered 109 Nights in the Wilds!", string.format("Spirit Pups rescued %d/4 — rescue them all for the true ending", d.Spirits or 0),
 				tail,
 			}, C.Gold, 12)
 		end
@@ -2448,7 +2769,7 @@ function Cinematics.Handle(kind, d, menus, combat)
 			Cinematics.Banner("DEPARTING", "Traveling...", C.Gold, 6, { Size = 60 })
 		end
 	elseif kind == "Depart" then
-		Cinematics.Banner("INTO THE WILDS", "Survive 99 nights until the portal home opens", C.Gold, 3, { Size = 64 })
+		Cinematics.Banner("INTO THE WILDS", "Survive 109 nights until the portal home opens", C.Gold, 3, { Size = 64 })
 	elseif kind == "Shake" then
 		combat.Shake(d.Power or 0.5, d.Time or 0.5)
 	elseif kind == "Flash" then
@@ -2473,6 +2794,8 @@ function Cinematics.Handle(kind, d, menus, combat)
 		Cinematics.Warp(d)
 	elseif kind == "EscapeGateOpen" then
 		Cinematics.EscapeGateOpen(d)
+	elseif kind == "SkyLighthouse" then
+		Cinematics.SkyLighthouse(d)
 	elseif kind == "Escape" then
 		Cinematics.Escape(d)
 	elseif kind == "StalkerWarning" then

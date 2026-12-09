@@ -59,6 +59,90 @@ function ResourceService:FindNode(position, radius)
 	return best
 end
 
+-- จุดกลาง (แนวนอน) + รัศมีตัวจริง + ช่วงความสูง ของ node สำหรับวงตีประชิด
+--   ต้นไม้: ใช้ Collider ลำต้น (ไม่นับใบ/กิ่งที่แผ่กว้าง) · หิน/เหล็ก/ถ่าน: กรอบตัวก้อน
+function ResourceService:Body(node)
+	local col = node:FindFirstChild("Collider")
+	if col and col:IsA("BasePart") then
+		local h = col.Size.X -- Collider เป็นทรงกระบอกตั้ง (แกน X = ความสูง)
+		return col.Position, math.max(col.Size.Y, col.Size.Z) / 2, col.Position.Y - h / 2, col.Position.Y + h / 2
+	end
+	local cf, size
+	if node:IsA("Model") then
+		cf, size = node:GetBoundingBox()
+	elseif node:IsA("BasePart") then
+		cf, size = node.CFrame, node.Size
+	else
+		return nil
+	end
+	local r
+	if node:GetAttribute("Node") == "Tree" then
+		r = math.clamp(size.Y * 0.04, 1, 3) -- ต้นไม้ไม่มี Collider: เอาแค่ราวๆ ลำต้น
+	else
+		r = math.clamp(math.min(size.X, size.Z) / 2, 0.5, 8)
+	end
+	return cf.Position, r, cf.Position.Y - size.Y / 2, cf.Position.Y + size.Y / 2
+end
+
+-- หา node ที่ตีประชิดโดน: ผิวลำต้น/ก้อนต้องอยู่ในระยะ reach จากตัว + อยู่ตรงหน้า
+--   (เดิมใช้ GetPartBoundsInRadius รัศมี 7+ รอบจุดหน้าตัว -> กรอบใบไม้/กิ่งใหญ่มาก ตีสัตว์อยู่ดีๆ ไปฟันต้นไม้)
+-- คืน node, ระยะถึงผิว
+function ResourceService:FindMelee(origin, look, reach)
+	local world = Workspace:FindFirstChild("World")
+	if not world then
+		return nil
+	end
+	-- 1) ยิงทรงกลมไปข้างหน้าชนเนื้อจริงของต้นไม้/หิน (เปลือกลำต้นโมเดลใหญ่กว่า Collider แกนลำต้นมาก
+	--    เดิมวัดจาก Collider อย่างเดียว -> ยืนชิดต้นสนใหญ่แล้วตีไม่โดน ต้องมุดเข้าไป)
+	if not self.castParams then
+		self.castParams = RaycastParams.new()
+		self.castParams.FilterType = Enum.RaycastFilterType.Include
+	end
+	self.castParams.FilterDescendantsInstances = { world }
+	for _, dy in ipairs({ 0, -1.6, 1.4 }) do -- ระดับอก / เอว / ไหล่ (พื้นเอียง ก้อนหินเตี้ย)
+		-- เริ่มจากหลังตัว 2.5 stud: ยืนแนบลำต้นแล้วทรงกลมยังไม่ทับเปลือกตั้งแต่แรก (ทับตั้งแต่จุดเริ่ม = Spherecast ไม่นับ)
+		local from = origin + Vector3.new(0, dy, 0) - look * 2.5
+		local hit = Workspace:Spherecast(from, 1.2, look * (reach + 4.5), self.castParams)
+		if hit then
+			local node = hit.Instance:FindFirstAncestorWhichIsA("Model")
+			while node and not CollectionService:HasTag(node, "ResourceNode") do
+				node = node.Parent and node.Parent:IsA("Model") and node.Parent or nil
+			end
+			if node and not node:GetAttribute("Depleted") then
+				return node, math.max(0, hit.Distance - 2.5)
+			end
+		end
+	end
+	-- 2) ไม่ชนอะไรตรงหน้า: วัดจากแกนลำต้น/ตัวก้อน (หันเฉียงๆ / ยืนข้างๆ)
+	self.overlap.FilterDescendantsInstances = { world }
+	local seen = {}
+	local best, bestScore, bestGap
+	for _, p in ipairs(Workspace:GetPartBoundsInRadius(origin, reach + 12, self.overlap)) do
+		local node = p:FindFirstAncestorWhichIsA("Model")
+		while node and not CollectionService:HasTag(node, "ResourceNode") do
+			node = node.Parent and node.Parent:IsA("Model") and node.Parent or nil
+		end
+		if node and not seen[node] and not node:GetAttribute("Depleted") then
+			seen[node] = true
+			local center, radius, bottom, top = self:Body(node)
+			if center and origin.Y > bottom - 5 and origin.Y < top + 5 then
+				local flat = Vector3.new(center.X - origin.X, 0, center.Z - origin.Z)
+				local gap = flat.Magnitude - radius -- ระยะจากตัวถึงผิว
+				if gap <= reach then
+					local dot = flat.Magnitude > 0.1 and look:Dot(flat.Unit) or 1
+					if dot > 0.35 or gap < 1 then
+						local score = gap - dot * 2
+						if not bestScore or score < bestScore then
+							best, bestScore, bestGap = node, score, gap
+						end
+					end
+				end
+			end
+		end
+	end
+	return best, bestGap
+end
+
 local function setVisible(node, visible)
 	for _, d in ipairs(node:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -92,9 +176,10 @@ function ResourceService:Fell(node, from)
 		end
 	end)
 	if kind == "Tree" then
-		-- ต้นไม้: แต่ละต้นจับเวลาของตัวเอง งอกคืน Config.TreeRegrowSeconds (7 นาที) หลังต้นนั้นล้ม
+		-- ต้นไม้: แต่ละต้นจับเวลาของตัวเอง งอกคืน Config.TreeRegrowSeconds (15 นาที) หลังต้นนั้นล้ม
 		--   (เดิมนับคืน + เช็กทุกต้นพร้อมกันตอนเปลี่ยนวัน -> ตัวคูณวันกระโดดหลายคืน = ป่างอกคืนพร้อมกันทั้งป่า)
-		self:ScheduleTree(node, Config.TreeRegrowSeconds or 420)
+		local weather = self.ctx.Services.WeatherService
+		self:ScheduleTree(node, (Config.TreeRegrowSeconds or 900) * (weather and weather.RegrowMult and weather:RegrowMult() or 1)) -- ฝนตก = งอกไวขึ้น
 		return
 	end
 	local regrow = node:GetAttribute("Regrow") or 240
@@ -147,10 +232,10 @@ function ResourceService:Restore(list)
 		return 0
 	end
 	local want = {}
-	local full = Config.TreeRegrowSeconds or 420
+	local full = Config.TreeRegrowSeconds or 900
 	for _, e in ipairs(list) do
 		if type(e) == "table" and type(e[1]) == "string" then
-			-- เซฟเก่า (เก็บเป็นเลขคืน) = นับใหม่เต็ม 7 นาที
+			-- เซฟเก่า (เก็บเป็นเลขคืน) = นับใหม่เต็มเวลา
 			want[e[1]] = e[3] == "s" and math.clamp(tonumber(e[2]) or full, 1, full) or full
 		end
 	end
@@ -238,6 +323,9 @@ function ResourceService:Hit(player, node, tool)
 	if quests and whole > 0 then
 		quests:Progress(player, "Gather", whole, yield)
 	end
+	if whole > 0 and yield == "Wood" then
+		self.ctx.Services.DataService:AddClassStat(player, "Wood", whole) -- เลเวลคลาส (Lumberjack: ตัดไม้)
+	end
 	self.ctx.Remotes.Get("HitFx"):FireAllClients("NodeHit", { Position = node:GetPivot().Position, Kind = kind, Node = node })
 	if hp <= 0 then
 		local bonus = node:GetAttribute("Bonus")
@@ -249,9 +337,15 @@ function ResourceService:Hit(player, node, tool)
 		end
 		if kind == "Tree" and yield == "Wood" then
 			drops:Spawn("Wood", 1, dropPos, dropOpts) -- ต้นไม้ปกติ (ต้นถ่าน Yield = Coal ไม่เข้าเงื่อนไขนี้)
+			self.ctx.Services.DataService:AddClassStat(player, "Wood", 1)
 			if quests then
 				quests:Progress(player, "Gather", 1, "Wood")
 			end
+		end
+		-- คริสตัลในดันเจี้ยนประภาคารลอยฟ้า (Gems): ทุบแตก = ได้เพชร
+		local gems = node:GetAttribute("Gems")
+		if gems and gems > 0 then
+			self.ctx.Services.DataService:AddDiamonds(player, math.random(1, gems), "Sky Crystal")
 		end
 		local pos = player.Character and player.Character:GetPivot().Position or node:GetPivot().Position
 		self:Fell(node, pos)
@@ -343,11 +437,12 @@ function ResourceService:GiveBerry(player, from, how)
 		local toward = player.Character and player.Character:GetPivot().Position or from
 		local dir = (toward - from) * Vector3.new(1, 0, 1)
 		dir = dir.Magnitude > 0.1 and dir.Unit or Vector3.xAxis
-		self.ctx.Services.DropService:Spawn("Berries", 1, from + dir * 3, { Dir = dir, Spread = 1 })
+		self.ctx.Services.DropService:Spawn("Berries", 1, from + dir * 3, { Dir = dir, Spread = 1, NoStat = true }) -- นับไปแล้วตอนเก็บจากพุ่ม
 	end
 	if self.ctx.Services.QuestService then
 		self.ctx.Services.QuestService:Progress(player, "Gather", 1, "Berries")
 	end
+	self.ctx.Services.DataService:AddClassStat(player, "Food", 1) -- เลเวลคลาส (Forager: เก็บอาหาร)
 	-- ลูกลอยจากต้นเข้าตัวผู้เล่น (ClassFX/CombatClient: BerryPick)
 	self.ctx.Remotes.Get("HitFx"):FireAllClients("BerryPick", { From = from, Player = player, Eat = how == "Eat" })
 end

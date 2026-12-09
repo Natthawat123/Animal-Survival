@@ -11,6 +11,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
+local GuiService = game:GetService("GuiService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Classes = require(Shared.Classes)
@@ -49,9 +50,9 @@ local function passOf(id)
 end
 local LEVEL_COLOR = { C(90, 200, 90), C(70, 150, 245), C(180, 90, 245) }
 -- ป้ายสถิติขึ้นเลเวล (สั้น อ่านง่ายบนมือถือ)
-local STAT_LABEL = { Kills = "⚔ Kill", Nights = "🌙 Survive" }
-local STAT_SHORT = { Kills = "Kills %d/%d", Nights = "Survived %d/%d nights" }
-local BAR_COLOR = { Kills = C(255, 120, 90), Nights = C(120, 170, 255) }
+local STAT_LABEL = { Kills = "⚔ Kill", Nights = "🌙 Survive", Food = "🍓 Food", Wood = "🪓 Wood", Heals = "🩹 Heal", Builds = "🔨 Build", Chests = "📦 Chests" }
+local STAT_SHORT = { Kills = "Kills %d/%d", Nights = "Survived %d/%d nights", Food = "Food %d/%d", Wood = "Wood %d/%d", Heals = "Heals %d/%d", Builds = "Builds %d/%d", Chests = "Chests %d/%d" }
+local BAR_COLOR = { Kills = C(255, 120, 90), Nights = C(120, 170, 255), Food = C(230, 90, 140), Wood = C(200, 150, 90), Heals = C(120, 230, 160), Builds = C(240, 190, 80), Chests = C(250, 210, 90) }
 
 -- โมเดลของไอคอน: เมชในเกม (MeshProps) ก่อน ไม่มีก็ใช้โมเดลจริงจาก Store (Assets.Weapons / Assets.Items) เช่น คทาเพลิง
 local function iconModel(itemId)
@@ -274,11 +275,9 @@ local function progressOf(id)
 	end
 	local stats = (d.ClassStats and d.ClassStats[id]) or {}
 	local sum, n = 0, 0
-	for _, k in ipairs(Classes.StatOrder) do
-		if req[k] then
-			sum += math.clamp((stats[k] or 0) / math.max(req[k], 1), 0, 1)
-			n += 1
-		end
+	for _, k in ipairs(Classes.ReqKeys(req)) do
+		sum += math.clamp((stats[k] or 0) / math.max(req[k], 1), 0, 1)
+		n += 1
 	end
 	return req, stats, n > 0 and sum / n or 1
 end
@@ -380,7 +379,40 @@ end
 
 ---------------------------------------------------------------- การ์ดคลาส (ซ้าย)
 local function cardHeight()
-	return math.clamp(math.floor(UIKit.Viewport().Y * 0.105), UIKit.IsPhone() and 92 or 72, 132 * UIKit.BigScale()) -- มือถือ: การ์ดสูงขึ้น ตัวหนังสือในการ์ดอ่านออก
+	if UIKit.IsPhone() then
+		return 118 -- มือถือ: การ์ด 2 ชั้น (รูป+ชื่อ / ดาว+บทบาท+ปุ่ม) ตัวหนังสือไม่ทับรูป
+	end
+	return math.clamp(math.floor(UIKit.Viewport().Y * 0.105), 72, 132 * UIKit.BigScale())
+end
+
+-- จัดตำแหน่งในการ์ด · คอม: รูปซ้าย ข้อความขวา · มือถือ (การ์ดแคบ): ชั้นบน = รูป + ชื่อ/ราคา · ชั้นล่าง = ดาว/บทบาท + ปุ่ม
+local function layoutCard(cd, h)
+	if UIKit.IsPhone() then
+		local a = math.floor(h * 0.56)
+		local x = 16 + a + 6
+		local lowY, lowH = a + 10, h - a - 16
+		cd.Holder.Size = UDim2.fromOffset(a, a)
+		cd.Holder.Position = UDim2.fromOffset(16, 6)
+		cd.Name.Position, cd.Name.Size = UDim2.fromOffset(x, 6), UDim2.new(1, -x - 6, 0, math.floor(a * 0.55))
+		cd.Tag.Position, cd.Tag.Size = UDim2.fromOffset(x, 6 + math.floor(a * 0.55)), UDim2.new(1, -x - 6, 0, math.floor(a * 0.4))
+		cd.Tag.TextXAlignment = Enum.TextXAlignment.Left
+		-- บทบาท (All-Rounder ฯลฯ) ซ่อนบนมือถือ: การ์ดแคบ ตัวหนังสือจะจิ๋ว · ยังเห็นได้ที่หัวข้อกลางจอตอนเลือกคลาส
+		cd.Stars.Position, cd.Stars.Size = UDim2.fromOffset(14, lowY + 2), UDim2.new(0.46, -14, 0, lowH - 4)
+		cd.Role.Visible = false
+		cd.Button.Position, cd.Button.Size = UDim2.new(0.48, 0, 0, lowY), UDim2.new(0.52, -8, 0, lowH)
+	else
+		cd.Holder.Size = UDim2.fromScale(0.84, 0.84)
+		cd.Holder.Position = UDim2.new(0, 18, 0.08, 0)
+		cd.Name.Position, cd.Name.Size = UDim2.new(0.31, 0, 0.07, 0), UDim2.new(0.66, 0, 0.32, 0)
+		cd.Stars.Position, cd.Stars.Size = UDim2.new(0.31, 0, 0.42, 0), UDim2.new(0.3, 0, 0.22, 0)
+		cd.Role.Position, cd.Role.Size = UDim2.new(0.3, 0, 0.64, 0), UDim2.new(0.32, 0, 0.3, 0)
+		cd.Role.TextWrapped = true
+		cd.Role.Visible = true
+		cd.Tag.Position, cd.Tag.Size = UDim2.new(0.62, 0, 0.4, 0), UDim2.new(0.35, 0, 0.2, 0)
+		cd.Tag.TextXAlignment = Enum.TextXAlignment.Right
+		cd.Button.Position, cd.Button.Size = UDim2.new(0.62, 0, 0.6, 0), UDim2.new(0.35, 0, 0.34, 0)
+	end
+	cd.Ratio.Parent = (not UIKit.IsPhone()) and cd.Holder or nil
 end
 
 function ClassShop.MakeCard(id, order)
@@ -406,9 +438,9 @@ function ClassShop.MakeCard(id, order)
 	holder.Size = UDim2.fromScale(0.84, 0.84)
 	holder.Position = UDim2.new(0, 18, 0.08, 0)
 	holder.Parent = card
-	local ar = Instance.new("UIAspectRatioConstraint")
-	ar.AspectRatio = 1
-	ar.Parent = holder
+	local har = Instance.new("UIAspectRatioConstraint")
+	har.AspectRatio = 1
+	har.Parent = holder
 	corner(holder, UDim.new(0.5, 0))
 	border(holder, rare, 3, 0)
 	-- พื้นหลังสว่าง (ตัวละครใส่ชุดโทนเข้ม -> ไม่กลืนกับพื้น) ไล่จากขาวอมสีดาวลงมาเป็นสีดาวอ่อน
@@ -422,11 +454,11 @@ function ClassShop.MakeCard(id, order)
 		corner(vp, UDim.new(0.5, 0)) -- Viewport ล้างลูกทิ้งตอนใส่หุ่น -> ใส่มุมกลมหลังจากนั้น
 	end)
 	-- ตัวหนังสือ
-	text(card, { Position = UDim2.new(0.31, 0, 0.07, 0), Size = UDim2.new(0.66, 0, 0.32, 0), Text = c.Thai, TextXAlignment = Enum.TextXAlignment.Left }, 30)
-	text(card, { Position = UDim2.new(0.31, 0, 0.42, 0), Size = UDim2.new(0.3, 0, 0.22, 0), Text = stars(c.Stars), TextColor3 = C(255, 205, 50), TextXAlignment = Enum.TextXAlignment.Left }, 24)
-	text(card, { Position = UDim2.new(0.3, 0, 0.64, 0), Size = UDim2.new(0.32, 0, 0.3, 0), TextWrapped = true, Text = c.Role, TextColor3 = rare:Lerp(C(255, 255, 255), 0.35), TextXAlignment = Enum.TextXAlignment.Left }, 20)
-	local tag = text(card, { Position = UDim2.new(0.62, 0, 0.4, 0), Size = UDim2.new(0.35, 0, 0.2, 0), Text = "", TextXAlignment = Enum.TextXAlignment.Right }, 20)
-	local btn = button(card, { Position = UDim2.new(0.62, 0, 0.6, 0), Size = UDim2.new(0.35, 0, 0.34, 0), TextWrapped = true, Text = "" }, BLUE, nil, 22)
+	local nameL = text(card, { Text = c.Thai, TextXAlignment = Enum.TextXAlignment.Left }, 30)
+	local starL = text(card, { Text = stars(c.Stars), TextColor3 = C(255, 205, 50), TextXAlignment = Enum.TextXAlignment.Left }, 24)
+	local roleL = text(card, { Text = c.Role, TextColor3 = rare:Lerp(C(255, 255, 255), 0.35), TextXAlignment = Enum.TextXAlignment.Left }, 20)
+	local tag = text(card, { Text = "" }, 20)
+	local btn = button(card, { TextWrapped = true, Text = "" }, BLUE, nil, 22)
 	local function pick()
 		if selected ~= id then
 			selected = id
@@ -437,7 +469,8 @@ function ClassShop.MakeCard(id, order)
 	card.Activated:Connect(pick)
 	btn.Activated:Connect(pick)
 	UIKit.EnsureTouchSize(btn, 42, pick, 10)
-	ui.Cards[id] = { Card = card, Stroke = stroke, Tag = tag, Button = btn }
+	ui.Cards[id] = { Card = card, Stroke = stroke, Tag = tag, Button = btn, Holder = holder, Ratio = har, Name = nameL, Stars = starL, Role = roleL }
+	layoutCard(ui.Cards[id], cardHeight())
 end
 
 ---------------------------------------------------------------- สร้าง UI ทั้งหมด
@@ -449,6 +482,27 @@ function ClassShop.Build(gui)
 	local ar = Instance.new("UIAspectRatioConstraint")
 	ar.AspectRatio = 16 / 9
 	ar.Parent = canvas
+	-- มือถือ: หลบแถบปุ่ม Roblox ด้านบน + เว้นขอบล่าง/ข้าง · จอยาว (iPhone) ขยายกรอบให้กว้างกว่า 16:9 แผงจะได้ไม่เบียด
+	local function layoutCanvas()
+		if UIKit.IsPhone() then
+			local vp = UIKit.Viewport()
+			local top = math.max(GuiService.TopbarInset.Max.Y + 18, 64) -- เว้นใต้ปุ่ม Roblox (โลโก้/เมนู/แชท) ให้พ้นชัวร์
+			local bot, side = 10, 12
+			canvas.AnchorPoint = Vector2.new(0.5, 0)
+			canvas.Position = UDim2.new(0.5, 0, 0, top)
+			canvas.Size = UDim2.new(1, -2 * side, 1, -top - bot)
+			ar.AspectRatio = math.clamp((vp.X - 2 * side) / math.max(vp.Y - top - bot, 1), 16 / 9, 2.3)
+		else
+			canvas.AnchorPoint = Vector2.new(0.5, 0.5)
+			canvas.Position = UDim2.fromScale(0.5, 0.5)
+			canvas.Size = UDim2.fromScale(1, 1)
+			ar.AspectRatio = 16 / 9
+		end
+	end
+	ui.Layout = layoutCanvas
+	layoutCanvas()
+	UIKit.OnResize(layoutCanvas)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(layoutCanvas)
 
 	-------------------------------------------------- ซ้าย
 	local left = panel(canvas, UDim2.fromScale(0.012, 0.03), UDim2.fromScale(0.285, 0.94))
@@ -651,6 +705,7 @@ function ClassShop.Refresh()
 		local owned = Classes.IsOwned(id, d, player)
 		local pass = c.Pass and passOf(id)
 		cd.Card.Size = UDim2.new(1, -10, 0, h)
+		layoutCard(cd, h)
 		cd.Stroke.Color = (id == selected) and C(255, 214, 60) or C(0, 0, 0)
 		cd.Stroke.Thickness = (id == selected) and 3.5 or 2
 		cd.Stroke.Transparency = (id == selected) and 0 or 0.2
@@ -659,7 +714,9 @@ function ClassShop.Refresh()
 		elseif owned then
 			cd.Tag.Text, cd.Tag.TextColor3 = "Owned", C(140, 240, 100)
 		elseif c.SeasonReward then
-			cd.Tag.Text, cd.Tag.TextColor3 = "🎟 Season Lv." .. c.SeasonReward, C(255, 200, 80)
+			-- ป้ายบอกว่าเป็นคลาสของซีซั่นไหน (ซีซั่นปัจจุบัน) · ขั้นที่ได้อยู่บนปุ่ม (Season Pass Lv.30)
+			local Quests = require(ReplicatedStorage.Shared.Quests)
+			cd.Tag.Text, cd.Tag.TextColor3 = "🎟 Season " .. Quests.Season(math.floor(workspace:GetServerTimeNow())), C(255, 200, 80)
 		elseif c.Pass then
 			cd.Tag.Text, cd.Tag.TextColor3 = "🎫 Pass", C(255, 200, 80)
 		else
@@ -712,8 +769,11 @@ function ClassShop.Refresh()
 	elseif req then
 		-- สรุปบรรทัดเดียว: "Lv2: ฆ่า 12/60 · รอด 2/4 คืน" + แถบแยกของแต่ละเงื่อนไข (ครบแล้ว = เขียว ✔)
 		local parts = {}
-		for i, k in ipairs(Classes.StatOrder) do
+		for i, k in ipairs(Classes.ReqKeys(req)) do
 			local b = ui.Bars[i]
+			if not b then
+				break
+			end
 			local have, need = stats[k] or 0, req[k] or 1
 			local done = have >= need
 			table.insert(parts, string.format(STAT_SHORT[k] or (k .. " %d/%d"), math.min(have, need), need))
@@ -738,7 +798,7 @@ function ClassShop.Refresh()
 		setButton(ui.Main, "Equip", GREEN)
 	elseif c.SeasonReward then
 		if player:GetAttribute("Pass_SeasonPass") == true then
-			setButton(ui.Main, "Reach Season Lv." .. c.SeasonReward, GRAY, false)
+			setButton(ui.Main, ("Reach Pass Lv.%d"):format(c.SeasonReward), GRAY, false)
 		elseif pass and (pass.PassId or 0) > 0 then
 			setButton(ui.Main, "🎟 Get Season Pass", GOLD)
 		else
@@ -825,6 +885,7 @@ function ClassShop.Open()
 	selected = player:GetAttribute("Class") or "Survivor"
 	ui.Root.Visible = true
 	ui.Odds.Visible = false
+	ui.Layout()
 	cameraToStage()
 	showOnStage(selected)
 	ClassShop.Refresh()

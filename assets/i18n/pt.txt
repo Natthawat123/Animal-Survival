@@ -80,8 +80,8 @@
 102	4 Filhotes Espirituais estão presos nos altares. Resgate todos para o final verdadeiro
 103	40 madeira, 20 pedra, 2 muros de madeira
 104	8 carvão, tocha, lanterna
-106	99 NOITES CONQUISTADAS
-107	99 noites... e além
+106	109 NOITES CONQUISTADAS
+107	109 noites... e além
 110	<font color="#FFE066" size="40">Notícias do acampamento</font>\n\nSobreviva às noites marco (a cada 5-25 noites)\n= Ganhe Ruby ♦️\n\nResgate um Filhote Espiritual = ♦️15\n<font color="#8CFF8C">Ruby grátis no caldeirão verde todo dia!</font>
 111	Caiu um meteoro de %s · Vá minerar o núcleo de cristal
 112	Um amigo
@@ -172,7 +172,7 @@
 209	Chefe
 210	Os covis dos chefes ficam no coração de cada zona — prepare-se antes de entrar
 211	Chefe ainda vivo · Amanhece em %s
-212	Chefes atacam nas noites 25 · 50 · 75 · 99 — desvie dos círculos de aviso no chão!
+212	Chefes atacam nas noites 25 · 50 · 75 · 109 — desvie dos círculos de aviso no chão!
 213	Rochedo
 215	Arco
 216	Traga
@@ -227,7 +227,7 @@
 273	Cor
 275	Venha cá
 276	Em breve
-277	Conquiste 99 noites
+277	Conquiste 109 noites
 278	Continuar só funciona no jogo publicado — começando nova partida
 279	Continuar · Noite
 280	Continuando a partida salva da noite
@@ -846,10 +846,10 @@
 976	Instinto de sobrevivência
 977	Sobreviva %d noites
 978	Sobreviva %d noites com amigos
-979	Sobreviva 99 noites
-980	Sobreviver 99 noites = conquistado! Mas dá para continuar jogando sem fim para subir no ranking
-981	Sobreviver 99 noites = conquistado! Continue jogando para subir no ranking
-982	Sobreviva 99 noites na selva de Terra, Água, Gelo e Fogo
+979	Sobreviva 109 noites
+980	Sobreviver 109 noites = conquistado! Mas dá para continuar jogando sem fim para subir no ranking
+981	Sobreviver 109 noites = conquistado! Continue jogando para subir no ranking
+982	Sobreviva 109 noites na selva de Terra, Água, Gelo e Fogo
 983	Sobreviva noites
 984	Sobreviva até a noite 10
 985	Sobreviva até a noite 25
@@ -1031,8 +1031,8 @@
 1182	Você já comprou este kit (recebe ao partir)
 1183	Você já tem
 1184	Você já tem a classe %s — recebeu %d Ruby no lugar
-1185	Você conquistou 99 noites na selva!
-1186	Você conquistou 99 noites — o final verdadeiro
+1185	Você conquistou 109 noites na selva!
+1186	Você conquistou 109 noites — o final verdadeiro
 1187	Você morreu na noite %d — assista seus aliados sobreviverem ou volte ao lobby
 1188	Você morreu... sem renascer nesta partida
 1189	Você morreu... sem renascer nesta partida · %d aliados ainda vivos
@@ -1060,7 +1060,7 @@
 1217	por jogo (servidor inteiro)
 1218	por jogador
 1219	a equipe
-1220	~ SOBREVIVA 99 NOITES ~
+1220	~ SOBREVIVA 109 NOITES ~
 1221	—  A equipe parte quando enche ou quando o tempo acaba  —
 1222	— Chefe elemental —
 1223	… (fique parado)
@@ -1416,9 +1416,9 @@
 1651	%s abriu a votação do portal · Se a maioria concordar, a partida termina com uma cena e todos voltam ao lobby
 1652	UM PORTAL PARA CASA
 1653	Abriu na borda do acampamento — vote lá para sair, ou continue sobrevivendo
-1654	A 99ª noite acabou — uma saída da selva se abriu
+1654	A 109ª noite acabou — uma saída da selva se abriu
 1655	Reúnam-se no portal e votem — saiam juntos, ou fiquem e continuem sobrevivendo
-1656	A noite 99 passou...
+1656	A noite 109 passou...
 1657	Pela primeira vez, a floresta está em silêncio
 1658	A fogueira que te manteve vivo brilha uma última vez
 1659	Noite após noite, ela segurou a escuridão
@@ -1494,3 +1494,574 @@
 1820	Loy Krathong
 1906	Derrote todos os guardas da tribo primeiro! (restam %d)
 1907	Derrote todos os guardas da tribo primeiro!
+1950	Melhora todos os construídos e os futuros
+1951	Jogador
+1952	Dano
+1953	Criado
+1954	Saco automático
+1955	Aperte E em um item e o saco sai sozinho
+1956	🐺 Esta noite os animais atacam o acampamento — prepare-se!
+1957	💀 Esta noite a Tribo Caveira ataca o acampamento — prepare-se!
+1958	🩸 Esta noite é Lua de Sangue — feras enlouquecidas vão atacar!
+1959	👑 Esta noite o chefe vem — prepare-se!
+1960	Ataque animal em %d noites
+1961	Ataque da Tribo Caveira em %d noites
+1962	Lua de Sangue em %d noites
+1963	Onda %d da Tribo Caveira chegou
+1964	Onda %d da Lua de Sangue chegou
+1965	Esta noite: Ataque animal!
+1966	Esta noite: Ataque da Tribo Caveira!
+1967	Esta noite: Lua de Sangue!
+1968	Esta noite: Noite do chefe!
+1969	Os animais estão vindo — volte para a fogueira!
+1970	A Tribo Caveira está vindo — volte para a fogueira!
+1971	A Lua de Sangue surgiu — volte para a fogueira!
+1972	O chefe está vindo — volte para a fogueira!
+2110	O PORTAL MISTERIOSO
+2109	Sobreviva 109 noites
+2006	Uma equipe de inventores construiu um portal para viajar no tempo. Mas o teste deu terrivelmente errado: o portal se rasgou e puxou todos para um mundo antigo que ninguém jamais tinha visto.
+2131	Ao acordar, eles estavam presos em uma terra misteriosa de florestas antigas, animais selvagens e criaturas perigosas escondidas nas sombras, principalmente os lobos e as raposas sombrias que caçam à noite. Trabalhem juntos para construir um acampamento, coletar recursos, encontrar comida, criar armas e montar defesas para sobreviver.
+2132	Explorando, você descobre 4 animais misteriosos capturados por feras ferozes e uma tribo estranha, presos por todo o mundo antigo. Viaje por 4 biomas: a Floresta Primordial, o Deserto Esquecido, o Reino Congelado e as Terras Vulcânicas. Cada um é cheio de templos e santuários antigos que escondem enigmas, tesouros e os segredos do portal, guardados por feras e um chefe que você precisa derrotar para abrir o caminho e libertar os animais capturados.
+2021	Mas a jornada nunca é fácil. Toda noite, bandos de animais selvagens caçam e atacam seu acampamento, enquanto a tribo misteriosa arma emboscadas, coloca armadilhas, rouba recursos e perturba o acampamento. Esteja pronto para tudo a cada noite: defenda o acampamento, lute contra a tribo e enfrente feras cada vez mais fortes.
+2143	Seu objetivo final: sobreviver às 109 noites e levar os 4 animais para casa. Complete as provas dos 4 biomas, derrote seus chefes e reúna os fragmentos de energia, e o portal que trouxe você até aqui se abrirá mais uma vez. Defenda-o de um último perigo e então leve os 4 animais em segurança de volta ao presente.
+2005	109 noites de sobrevivência, cheias de perigo, mistério e amizade. O portal só se abre para os corajosos que ficam juntos!
+1457	Cajado de fogo do Elementalista. Os golpes lançam bolas de fogo explosivas nos inimigos · Não corta árvores nem minera rochas
+1458	⚔ Derrote primeiro as 3 ondas de guardiões
+1459	⚔ Os guardiões do Santuário %s despertaram! Onda 1/%d — %d guardiões
+1460	⚔ Onda %d/%d — %d guardiões!
+1461	✔ Onda %d/%d concluída! Próxima onda (%d guardiões) em %d segundos
+1462	✨ Todos os guardiões derrotados! Memorize a ordem em que os pilares rúnicos piscam e desperte-os nessa ordem
+1497	A RAPOSA LUNAR
+1504	um Santuário
+1505	um Altar
+1506	adicionados ao dia
+1507	adicionados ao próximo dia
+1511	⏳ %s entrou em %s — +%d minutos %s
+1517	🫧 Afogando!
+1520	Elefante Real Celeste
+1530	Cama Real
+1531	Cama Real (+1 dia)
+1576	Comprar
+1578	Game Pass · compra única
+1579	Não, obrigado
+1580	Adquirido · Noite
+1584	A equipe caiu na Noite %d
+1585	A equipe inteira caiu
+1587	Com Salvar partida, sua partida é salva a cada amanhecer. Na próxima vez que a equipe inteira cair, continue da última noite salva em vez de recomeçar na Noite 1. Também disponível na Loja a qualquer momento.
+1588	Sua partida é salva a cada amanhecer e quando você sai. Se a equipe inteira cair, continue da última noite salva com o botão Continuar na plataforma inicial.
+1602	Desmontar arma na mão (recupera os materiais)
+1603	Segure uma arma na mão para desmontá-la (devolve os materiais de criação)
+1604	🔧 Arma desmontada — os materiais foram para o depósito do acampamento
+1606	⏳ Lutando em %s — luz do dia +%d minuto
+1607	um covil de chefe
+1608	🔥 Melhore a fogueira para Nv.%d para libertar este filhote
+1609	Requer Fogueira Nv.%d
+1610	O selo do Altar %s enfraqueceu · requer Fogueira Nv.%d para libertar o filhote
+1611	Reconectando ao acampamento...
+1613	O Santuário %s foi concluído · você ainda pode entrar, mas ele não reinicia nesta partida
+1709	+1 min de luz do dia na primeira entrada
+1710	📦 Esta caixa de armazenamento está cheia
+1711	🎒 O saco está cheio
+1712	🎒 Você precisa de um saco para carregar itens
+1713	Você precisa de um saco para carregar itens
+1714	Porta de madeira
+1715	Caixa de armazenamento
+1716	Caixa de armazenamento grande
+1717	📦 Caixa de armazenamento
+1718	📦 Na caixa
+1719	🎒 Seu saco
+1720	⬆ Pegar tudo
+1721	⬇ Guardar tudo
+1722	Pegar
+1723	📦 %s  %d/%d
+1724	Parede de madeira com uma porta que abre e fecha · Conecta às paredes · Animais podem quebrá-la
+1725	Caixa de madeira que guarda 20 itens do seu saco
+1726	Caixa de madeira grande que guarda 40 itens do seu saco
+1727	Parede com porta · Abra/feche
+1728	Guarda 20 itens
+1729	Guarda 40 itens
+1730	Colocar
+1733	📍 Onde encontrar
+1734	🪓 Corte árvores
+1735	🪓 Árvores carbonizadas na terra do Fogo (bônus)
+1736	⛏ Minere rochas
+1737	⛏ Rochas de carvão (bônus)
+1738	⛏ Minere rochas de minério de ferro (brilhantes)
+1739	⛏ Minere rochas de carvão
+1740	🪓 Corte árvores carbonizadas (terra do Fogo)
+1741	🫐 Colha em arbustos de frutas
+1742	🌱 Cultive num Canteiro de frutas
+1743	🫐 Arbustos de frutas (bônus)
+1744	💎 Quebre cristais verdes (terra da Terra)
+1745	💎 Quebre cristais azuis (terra da Água)
+1746	💎 Quebre cristais brancos (terra do Gelo)
+1747	💎 Quebre cristais vermelhos (terra do Fogo)
+1748	☄ Meteoros da Terra
+1749	☄ Meteoros da Água
+1750	☄ Meteoros do Gelo
+1751	☄ Meteoros do Fogo
+1752	🏛 Recompensa do Santuário da Terra
+1753	🏛 Recompensa do Santuário da Água
+1754	🏛 Recompensa do Santuário do Gelo
+1755	🏛 Recompensa do Santuário do Fogo
+1756	🏛 Recompensa do Santuário da Terra (às vezes)
+1757	🏛 Recompensa do Santuário da Água (às vezes)
+1758	🏛 Recompensa do Santuário do Gelo (às vezes)
+1759	🏛 Recompensa do Santuário do Fogo (às vezes)
+1760	🍲 Panela de ensopado: 2 carnes + 2 frutas
+1761	🍲 Panela de ensopado: 5 frutas + 1 madeira
+1762	🐾 Caçar: %s
+1764	👑 Chefe: %s
+1765	🔥 Cozinhe %s na fogueira
+1766	🔨 Crie na bancada Nv.%d
+1767	📦 Todos os baús (1 cada)
+1768	📦 Baús: %s
+1769	Baú verde
+1770	Baú roxo
+1771	Baú dourado
+1772	🗝 Baús antigos (todas as terras)
+1773	🗝 Baús antigos: %s
+1774	🪂 Caixas de suprimento
+1775	🧳 Mercador ambulante
+1776	🛒 Kits da loja do lobby
+1777	🎒 Item inicial de algumas classes
+1778	🎒 Todos começam com um
+1779	🎒 Todos começam com um (se a classe não tiver machado)
+1780	O EXPERIMENTO
+1781	Uma equipe de jovens exploradores construiu uma máquina capaz de viajar no tempo.
+1782	ALGO DEU ERRADO
+1783	Mas o primeiro teste falhou — o portal os puxou para o fundo do passado antigo!
+1784	UMA TERRA SELVAGEM E ANTIGA
+1785	Eles acordaram numa floresta selvagem e antiga. O portal tinha sumido — e a noite caía.
+1786	Quando escurece, a Raposa Lunar — uma raposa das sombras — caça quem estiver fora da luz do fogo.
+1787	OS FILHOTES ESPIRITUAIS
+1788	Os filhotes espirituais das quatro terras também estão perdidos aqui. Resgate todos e leve-os para casa com você.
+1789	AS QUATRO TERRAS
+1790	Enfrente Terra, Água, Gelo e Fogo — conclua os altares e santuários e derrote o chefe de cada terra.
+1791	109 NOITES
+1792	Sobreviva 109 noites até o portal abrir de novo — e leve todos para casa!
+1793	109 NOITES NA SELVA
+1794	Pular ⏭
+1795	Começar ▶
+1796	🎬 História
+1798	Sobreviva 109 noites até o portal para casa abrir
+1821	Rumo ao passado
+1823	Colete recursos
+1825	Construa um acampamento forte
+1827	Sobreviva a cada noite
+1836	Comece a aventura! ▶
+1837	Cuidado com a tribo misteriosa
+1838	Explore os 4 biomas
+1839	Resgate os 4 animais
+1840	Sobreviva 109 noites e volte para casa
+1849	📖 Guia de sobrevivência
+1850	Você precisa estar na loja do festival
+1851	🌸 Krathongs insuficientes
+1852	🌸 Troca concluída!
+1853	🌸 Loja do festival
+1854	Loja do festival
+1855	🌸 Troque krathongs aqui
+1856	Troque krathongs por presentes na loja do festival
+1857	Todos os %d: +%d krathongs de bônus
+1858	"Krathongs por presentes do festival, querido! O festival termina esta noite"
+1860	Você coletou todos os krathongs · +%d krathongs de bônus para a loja do festival
+1861	Lanceiro da Tribo Caveira
+1862	Arqueiro da Tribo Caveira
+1863	Escudeiro da Tribo Caveira
+1865	Pedra Caveira da Terra
+1866	Pedra Caveira da Água
+1867	Pedra Caveira do Gelo
+1876	Você precisa da %s — abra o baú do chefe na aldeia tribal de %s
+1877	%s colocou a %s (%d/%d)
+1878	🔥 O selo se rompeu — o portão da Fortaleza Caveira está aberto!
+1879	Tesouro do Cacique
+1880	Baú do chefe
+1882	Você encontrou uma Pedra Caveira! Leve as 3 ao portão da fortaleza do Fogo
+1884	ATAQUE ANIMAL!
+1885	LUA DE SANGUE!
+1886	ATAQUE TRIBAL!
+1887	NOITE DO CHEFE!
+1888	Animais estão atacando o acampamento
+1889	Feras enlouquecidas estão atacando o acampamento
+1890	A Tribo Caveira está atacando o acampamento
+1891	🐺 ATAQUE ANIMAL
+1892	🔴 LUA DE SANGUE
+1893	💀 ATAQUE TRIBAL
+1894	👹 NOITE DO CHEFE
+1895	Ataque repelido!
+1896	Restam %d
+1897	⛺ Altar brilhante no centro da aldeia tribal da Terra
+1899	No altar brilhante no centro da aldeia tribal da Terra · Leve as 3 Pedras Caveira ao portão da fortaleza do Fogo
+1900	⛺ Altar brilhante no centro da aldeia tribal da Água
+1902	No altar brilhante no centro da aldeia tribal da Água · Leve as 3 Pedras Caveira ao portão da fortaleza do Fogo
+1903	⛺ Altar brilhante no centro da aldeia tribal do Gelo
+1905	No altar brilhante no centro da aldeia tribal do Gelo · Leve as 3 Pedras Caveira ao portão da fortaleza do Fogo
+1908	Lança da Tribo Caveira
+1909	Arco da Tribo Caveira
+1910	Escudo da Tribo Caveira
+1911	Máscara da Tribo Caveira
+1912	Lança de guerra da tribo caveira · Longo alcance e incendeia os inimigos
+1913	Arco de osso da tribo caveira · Longo alcance, flechas atravessam 2 inimigos
+1914	Escudo da tribo caveira · Só bloqueia (não ataca) · receba 50% menos dano enquanto o segura
+1915	Máscara de guerra da tribo caveira · Usada na cabeça (por cima da armadura) · Vida máx. +30
+1916	📦 Baú da tribo caveira · Aldeias tribais da Terra/Água/Gelo
+1917	👑 Baú do chefe caveira · topo da fortaleza do Fogo
+1918	🛡 Receba %d%% menos dano enquanto segura
+1919	Baú do Chefe Caveira
+1920	Baú da Tribo Caveira
+1921	Baú tribal
+1927	Entrar na masmorra
+1929	Tesouro do Guardião
+1935	Um portão de masmorra se abriu embaixo — o Andar 1 espera: monstros, cristais e tesouros
+1936	Cristal celeste
+1938	Guardião de Cristal
+1939	🏰 A Cidadela Celeste desceu sobre as terras selvagens da Terra — um portão de masmorra se abriu embaixo!
+1940	🏰 O Guardião de Cristal caiu — seu tesouro está aberto!
+1941	🏰 Tesouro do Guardião resgatado! Ele reabastece quando o Guardião volta
+1942	Cidadela Celeste · Andar 1
+1943	Cidadela Celeste
+1944	CIDADELA CELESTE · ANDAR 1
+1945	A CIDADELA CELESTE
+1946	Uma cidadela flutuante desceu sobre as terras selvagens da Terra — um portão de masmorra se abriu embaixo
+1947	O céu está se abrindo sobre as terras selvagens da Terra...
+1948	Uma cidadela flutuante desce dos céus
+1949	Tesouro da Cidadela Celeste
+1973	  (ocupado)
+1974	  ·  esperando o anfitrião entrar no mundo
+1975	 (anfitrião) saiu do mundo
+1976	 -> renascer
+1978	 fechou a sala
+1979	 está ocupado agora
+1980	 entrou na sua sala de mundo
+1981	 saiu da sua sala de mundo
+1982	 reviveu a equipe inteira!
+1983	 reviveu você!
+1985	 · +%d mais
+1986	 · Noite
+1987	 · partida inteira
+1988	 · equipe inteira, partida inteira
+1989	 — espere o anfitrião entrar no mundo
+1992	%d %s → Acampamento
+1993	%d / %d jogadores
+1995	%s não pode entrar — a melhor noite dele (%d) não está a ±%d da sua (%d)
+1996	%s recuperou toda a vida — você saiu da arena
+2001	(vazio = qualquer um pode entrar)
+2002	+ Criar mundo
+2003	+ Criar mundo
+2007	Nevasca absoluta!
+2008	Investida abissal!
+2009	De novo!
+2010	Já está no nível máximo
+2011	Qualquer um destes
+2012	Salto da avalanche!
+2014	BÔNUS RECEBIDO
+2015	Voltar ao lobby
+2018	Quebrado
+2020	Martelo de construtor. Segure e clique numa construção para movê-la ou removê-la (pega ela inteira)
+2024	Verificando...
+2027	Fechar sala
+2028	Comum
+2031	Não foi possível entrar
+2032	Não foi possível carregar seus dados agora — entre de novo em instantes. Seu progresso está seguro.
+2033	Criar mundo
+2034	Criar um mundo novo
+2035	Criar mundos chega em breve
+2036	Elite
+2038	Todos já estão de pé — você ganhou 1 Ticket de reviver no lugar
+2039	Encontre códigos novos na página do jogo e no grupo do jogo
+2041	Grátis (dev)
+2042	Grátis (teste)
+2045	Pegue o Season Pass e chegue ao nível premium %d
+2046	Lanças glaciais!
+2047	Tremor glacial!
+2050	Anfitrião %s  ·  %s  ·  %s
+2051	Anfitrião %s (melhor %d)  ·  %s  ·  %d/%d jogadores
+2052	Mísseis hidro!
+2053	Varredura infernal!
+2054	Convide jogadores deste servidor
+2055	Convidado ✓
+2057	Sair da sala
+2060	Redemoinho!
+2061	Tremor de magma!
+2063	Máx. %d mundos
+2064	Tempestade de meteoros!
+2068	Meus mundos
+2069	Requer Noite %d-%d
+2070	Mundo novo
+2071	Ainda não há mais ninguém neste servidor
+2072	Nenhuma sala de mundo aberta agora
+2073	Nenhum mundo ainda — toque em + Criar mundo
+2074	Materiais insuficientes:
+2075	Abrir sala
+2076	Aberta para todos
+2079	Você pegou %s — voltou para sua barra rápida
+2085	Alcance Pass Nv.
+2086	Remover = pegar inteiro (volta para a barra rápida)
+2087	Removeu %s (o bônus de dia já foi usado, então não é devolvido)
+2088	Aposentado — os donos ganharam 1 mundo grátis (menu Mundos)
+2090	Reviver todos (%d)  %s %d
+2091	Me reviver
+2092	Me reviver (Ticket %d)
+2093	Você reviveu a equipe inteira (%d)!
+2094	Recompensa do nível premium %d do Season Pass — resgate em Missões
+2097	Anel infernal!
+2098	Avalanche rolante!
+2099	Season Pass Nv.
+2100	Season Pass nível
+2103	Habilidade: invoca 5 morcegos (200 de vida) que atacam monstros (metade do dano em chefes) · Dura 80 s · Recarga 120 s · Usar de novo substitui o enxame antigo
+2104	Alguém já pegou esta Pedra Caveira
+2105	Filhotes espirituais no acampamento
+2107	Tesouro da fortaleza
+2108	Certeza?
+2111	Impacto tectônico!
+2112	Teletransportador
+2114	Essa sala de mundo está cheia
+2115	Essa sala de mundo não existe mais
+2116	O anfitrião
+2117	O anfitrião removeu você da sala de mundo
+2118	O mundo foi salvo. Voltando ao lobby em %d...
+2120	Resistente
+2122	Fenda terrestre tripla!
+2123	Maremoto triplo!
+2124	Impacto tsunami!
+2126	Use qualquer um:
+2128	Aguardando a equipe (%d/%d)
+2134	Bancada de trabalho
+2136	Nome do mundo
+2137	Mundos neste servidor
+2138	Você pode ter até %d mundos — apague um primeiro
+2139	Sua sala
+2140	Sua melhor é a Noite %d — a deste anfitrião é a Noite %d. Você só pode entrar com anfitriões a ±%d noites (Noite %d-%d)
+2141	Sua melhor: Noite %d · você pode entrar com anfitriões cuja melhor esteja a ±%d noites
+2142	Sua sala está cheia
+2144	Seu mundo é salvo a cada amanhecer até a equipe inteira cair. Amigos com a senha (ou seu convite) podem entrar na sua sala.
+2148	ex.: Covil do lobo
+2149	mundo novo
+2150	… (você anda mais devagar)
+2151	▶ Entrar no mundo
+2152	▶ Entrar no mundo (
+2156	✔ Senha correta — entrando...
+2159	⬆ %s melhorado para Nv.%d!
+2161	🌍 %s  ·  Noite %d
+2162	🌍 %s está aberto%s — convide amigos ou espere eles entrarem
+2163	🌍 Criado:
+2164	🌍 Entrou em
+2165	🌍 Obrigado por comprar Salvar partida — você ganhou 1 mundo grátis (toque em + Criar mundo)
+2166	🌍 O anfitrião fechou a sala de mundo
+2167	🌍 O anfitrião apagou o mundo
+2168	🌍 O anfitrião do mundo não está aqui — este mundo está fechado
+2169	🌍 O dono do mundo saiu — o mundo dele está salvo
+2170	🌍 Mundo comprado — toque em + Criar para fazê-lo
+2171	🌍 Sala de mundo fechada
+2172	🌍 Mundo salvo · Noite %d
+2173	🌍 Mundos
+2175	🎟 Obter Season Pass
+2176	🎟 Temporada
+2177	🎭 Você vestiu:
+2180	🐺 O uivo da Raposa Lunar te arrepia — você fica mais lento!
+2181	💀 Ataque da Tribo Caveira ·
+2182	💀 A equipe inteira caiu — este mundo foi perdido
+2183	💀 A equipe inteira caiu — %d s para reviver
+2184	📨 %s convidou você para %s (%s)
+2185	📨 Convidar jogadores
+2186	📨 Convidou
+2187	🔒 Entrar
+2188	🔒 Senha
+2189	🔒 Senha de
+2190	🔒 Senha:
+2191	🔒 Senha errada — peça ao anfitrião
+2192	🔥 Acampamento   ⛩ Altar do filhote espiritual   💀 Covil de chefe   🏛 Santuário antigo   👹 Aldeia tribal   ▣ Baú   ☄ Eventos   ▲ Você   ● Colegas   (os locais aparecem quando a luz da fogueira os alcança ou você os visita) · 📍 Clique no mapa para marcar
+2193	🔥 No acampamento: usa primeiro os itens do seu saco e depois pega do depósito do acampamento
+2194	🔥 Guardou %d itens no depósito do acampamento
+2195	🗑 Mundo apagado
+2196	Não há madeira no seu saco
+2197	🎭 Você vestiu %s! Vida máx. +%d
+2198	Alcance Pass Nv.%d
+274	Combate
+1763	+%d mais
+1797	Nossa história:\nNossa máquina do tempo quebrou e nos jogou no passado antigo!\n1. Sobreviva à Raposa Lunar\n2. Resgate os 4 Filhotes Espirituais\n3. Volte para casa quando o portal abrir na noite 109
+1841	Um experimento deu errado\ne todos foram puxados pelo portal\npara o mundo antigo
+1842	Corte árvores, minere rochas, colete materiais\npara criar ferramentas, armas\ne melhorar seu acampamento
+1843	Construa abrigo, paredes e defesas\npara se preparar para os ataques à noite
+1844	Defenda o acampamento das feras selvagens\ne do lobo-raposa sombrio que não para de atacar
+1845	Repila ataques, arme armadilhas\ne detenha a tribo\nque atrapalha sua missão
+1846	Explore 4 terras: a floresta primordial,\no deserto esquecido, o reino de gelo e as terras vulcânicas\ne enfrente o chefe de cada bioma
+1847	Descubra onde os animais capturados estão presos,\nderrote os inimigos e liberte-os\nde volta ao acampamento — todos os 4
+1848	Sobreviva às 109 noites,\nresgate os 4 animais\ne ative o portal\npara voltar ao presente!
+1859	Coletados
+1874	Colocar pedra
+1875	FORTALEZA CAVEIRA
+2199	Recusar
+2200	OK
+2201	Coloque as 3 Pedras Caveira para romper o selo
+2202	(baús dos chefes das aldeias tribais da Terra, Água e Gelo)
+2203	[Clique] Golpear   [Shift] Correr   [C] Criar   [E] Pegar   [Tab] Saco   [M] Mapa
+2204	O Portal Misterioso
+2205	~ O Portal Misterioso ~
+2206	TUTORIAL %d/%d
+2207	Corte uma árvore
+2208	Siga a seta até uma árvore e acerte-a com seu machado
+2209	Pegue a madeira
+2210	Vá até a madeira no chão e aperte E (ou toque no cartão) para guardá-la no saco
+2211	Alimente a fogueira
+2212	Volte à fogueira e segure E para jogar a madeira. O fogo te protege à noite
+2213	Crie na bancada
+2214	Vá até a bancada, aperte C (ou toque em Criar) e faça algo
+2215	Sobreviva à noite
+2216	Quando a noite cair, fique perto da fogueira e enfrente as feras até o amanhecer
+2217	TUTORIAL CONCLUÍDO!
+2218	♦️ +5 Ruby — agora sobreviva às 109 noites!
+2219	🌆 A noite está chegando — volte para a fogueira!
+2220	🌙 A noite caiu! Feras vão atacar o acampamento — fique na luz do fogo e lute
+2221	❤️ Vida baixa! Coma para se curar ou recue da luta
+2222	🍖 Você está com fome — coma frutas ou carne cozida
+2223	🔥 A fogueira está fraca — jogue mais madeira ou carvão!
+2224	🆘 Um colega caiu! Vá até ele e reviva-o com uma bandagem
+2225	💫 Você caiu! Espere um colega te reviver
+2226	🏹 Aldeia tribal à frente! Cuidado com armadilhas e emboscadas
+2227	👹 Um chefe está perto! Ele é muito mais forte — traga sua equipe
+2228	🎒 Seus itens
+2229	Corpo do colega
+2230	Um colega caído · Coloque no saco (ou arraste) e leve ao acampamento para revivê-lo
+2231	Colega
+2232	%s levou %s de volta ao acampamento — revivido!
+2233	%s voltou ao acampamento — revivido!
+2234	🎁 CÓDIGOS
+2235	Resgatar: Missões ▸ Códigos
+2236	Coletar comida
+2237	Cortar madeira
+2238	Curar / reviver
+2239	Colocar construções
+2240	Abrir baús
+2241	🍓 Comida
+2242	🪓 Madeira
+2243	🩹 Curar
+2244	🔨 Construir
+2245	📦 Baús
+2246	Comida %d/%d
+2247	Madeira %d/%d
+2248	Curas %d/%d
+2249	Construções %d/%d
+2250	Baús %d/%d
+2251	Entre na nossa comunidade para resgatar a recompensa diária!
+2252	Agora sobreviva às 109 noites!
+2253	 (leve de volta ao acampamento para reviver)
+2254	Mire na água próxima para lançar a linha
+2257	Vara de pesca
+2258	Vara de pesca. Clique na água para lançar e clique de novo quando um peixe morder para puxá-lo
+2259	Peixe assado
+2260	Peixe assado. Mata a fome e cura um pouco
+2265	Peixe cru
+2266	Peixe cru. Dá para comer, mas tira vida — asse na fogueira primeiro
+2270	O peixe escapou...
+2271	Cedo demais — o peixe fugiu nadando
+2272	Seu saco está cheio — o peixe caiu aos seus pés
+2275	❗ Um peixe está mordendo! Clique para puxar!
+2276	❗ Um peixe está mordendo! Toque para puxar!
+2277	🎣 Lançado! Espere o peixe morder...
+2278	🐟 O peixe está assado! Guarde no saco ou aperte R para comer
+2279	🐟 Assando peixe x%d
+2280	🐟 Você pescou %d peixe(s)!
+2282	💖 Revivendo… %d
+2283	🆘 SOCORRO!
+2284	Reviva agora!
+2285	Vá reviver!
+2286	%d min
+2287	🎒 Você precisa de um saco para carregar materiais
+2290	2 Cogumelo brilhante + 1 Osso
+2291	2 Cogumelo brilhante + 1 Carvão
+2292	2 Cogumelo brilhante + 1 Carne assada
+2293	2 Cogumelo brilhante + 2 Frutas
+2298	Chuva de cinzas
+2299	Raio azul
+2300	Preparar %s (%s)
+2301	Caldeirão de poções
+2302	Caldeirão de poções. Transforma Cogumelos brilhantes em poções: Rapidez, Regeneração, Visão noturna, Proteção
+2303	Prepara poções com Cogumelos brilhantes
+2304	Céu limpo
+2305	Rachaduras revelam minério · Muros sofrem dano
+2306	Desvie das rochas de lava · Crateras têm Fragmentos de brasa
+2307	Desvie dos círculos vermelhos
+2308	Desvie das ondas (círculos azuis)
+2309	Tempestade de poeira
+2310	Tornado de fogo
+2311	O fogo queima mais rápido · Árvores crescem mais rápido
+2312	Congelando! Fique perto do fogo ou segure uma tocha
+2313	Fique sob um telhado ou árvore
+2314	Cogumelo brilhante
+2315	Cogumelos brilhantes brotam · Demais deixa tonto
+2316	Cogumelo brilhante da chuva de esporos (bioma de Terra). Transforme em poções
+2317	Vá reviver! · %dm
+2318	Céu cinzento sobre o bioma de Fogo
+2319	Onda de calor
+2320	Maré alta
+2321	Fique longe dos redemoinhos de fogo
+2322	Garoa
+2323	Maré baixa
+2324	Pouca visibilidade · Feras de Terra agitadas
+2325	Pouca visibilidade · Mantenha uma tocha por perto
+2326	Você se move mais rápido
+2327	Poção de visão noturna
+2328	Orcas nadam perto da praia
+2329	Pérolas chegaram à praia
+2330	Arco-íris
+2331	Baú do arco-íris
+2332	Recupera 2 PV por segundo por 30 s
+2333	Regeneração
+2334	Poção de regeneração
+2335	Descanse na sombra
+2336	Corra 20% mais rápido por 60 s
+2337	Tempestade marítima
+2338	Enxergue bem no escuro por 90 s
+2339	Visão
+2340	Lento contra o vento · Flechas desviam
+2341	Chuva de esporos
+2342	Atinge os mesmos pontos · Penas de gelo caem ali
+2343	Vento forte
+2344	Suga animais · Itens caem do céu
+2345	Rapidez
+2346	Poção de rapidez
+2347	Receba 20% menos dano por 60 s
+2348	Névoa densa
+2349	Proteção
+2350	Poção de proteção
+2351	☀️ Céu limpo hoje: você se move um pouco mais rápido
+2352	⚗️ Preparado: 
+2353	⚡ Raios azuis atingem os mesmos pontos no bioma de Gelo · Penas de gelo caem ali
+2354	⚡ Tempestade hoje: cuidado com os círculos vermelhos, armas de metal atraem raios
+2355	❄️ Nevasca no bioma de Gelo! Fique perto do fogo ou segure uma tocha
+2356	❤️ Poção de regeneração: +2 PV por segundo por 30 s
+2357	🌈 %s encontrou o tesouro do arco-íris!
+2358	🌈 Um arco-íris apareceu! Um baú espera no fim, o primeiro a chegar leva
+2359	🌊 Maré alta no bioma de Água! Orcas nadam perto da praia
+2360	🌊 Maré baixa no bioma de Água! Pérolas chegaram à praia
+2361	🌊 Tempestade no bioma de Água! As ondas te empurram
+2362	🌋 Cinzas caem sobre o bioma de Fogo
+2363	🌋 O vulcão entrou em erupção! Rochas de lava caem no bioma de Fogo · Crateras têm Fragmentos de brasa
+2364	🌧️ Garoa hoje: o fogo queima mais rápido, árvores crescem mais rápido
+2365	🌪️ Um tornado percorre o bioma de Gelo! Suga animais e solta seus itens
+2366	🌫️ Névoa densa hoje: mantenha uma tocha por perto, feras se aproximam escondidas
+2367	🍄 Chuva de esporos no bioma de Terra! Cogumelos brilhantes estão brotando
+2368	👁 Poção de visão noturna: enxergue no escuro por 90 s
+2369	💨 Vento forte hoje: lento contra, rápido a favor, flechas desviam
+2370	💨 Poção de rapidez: corra 20% mais rápido por 60 s
+2371	🔥 Tornados de fogo varrem o bioma de Fogo! Fique longe
+2372	🔥 Onda de calor hoje: fome e energia caem mais rápido, descanse na sombra
+2373	🛡 Poção de proteção: receba 20% menos dano por 60 s
+2374	🟫 Tempestade de poeira no bioma de Terra! Feras de Terra agitadas
+2375	🧊 Granizo hoje: fique sob telhados ou árvores
+2376	🪨 Terremoto no bioma de Terra! Rachaduras revelam minério
+2383	Terremoto
+2384	Erupção
+2387	Chuva de granizo
+2389	Protegido
+2393	Tempestade
+2394	Tornado
+2395	Vulcão
+2396	Aquecido perto do fogo
+2398	Precisa de 
+2399	Preparar poções
+2400	Preparar
+2401	Ingredientes:
+2402	Ingredientes insuficientes
+2403	Cogumelos brilhantes crescem no bioma de terra durante a chuva de esporos. Beba uma poção do seu saco para ganhar o efeito

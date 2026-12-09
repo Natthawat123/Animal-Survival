@@ -17,6 +17,7 @@ local Config = require(Shared.Config)
 local Classes = require(Shared.Classes)
 local Quests = require(Shared.Quests)
 local Codes = require(script.Parent:WaitForChild("Codes"))
+local RunStats = require(script.Parent:WaitForChild("RunStats"))
 
 local QuestService = {}
 
@@ -51,6 +52,13 @@ function QuestService:Ensure(player, data)
 	if q.Week ~= week or type(q.Weekly) ~= "table" then
 		q.Week = week
 		q.Weekly = Quests.Roll("Weekly", week, player.UserId, Quests.PerWeek)
+		changed = true
+	end
+	-- ชุดที่สุ่มไว้ก่อนปรับเกณฑ์ Ruby (เซฟเก่า ยังไม่ถึงรอบรีเซ็ต) -> ปรับให้ตรงเกณฑ์ใหม่ทันที ไม่ต้องรอรีเซ็ต
+	if q.RubyV ~= Quests.RubyVersion then
+		Quests.Rebalance("Daily", q.Daily)
+		Quests.Rebalance("Weekly", q.Weekly)
+		q.RubyV = Quests.RubyVersion
 		changed = true
 	end
 	for _, k in ipairs({ "AchClaimed", "CodesUsed", "WeekBest" }) do
@@ -131,9 +139,16 @@ local function bump(self, player, list, key, n)
 end
 
 function QuestService:Progress(player, kind, n, extra)
+	local guide = self.ctx and self.ctx.Services.GuideService
+	if guide then
+		pcall(guide.OnEvent, guide, player, kind, extra) -- ภารกิจนำทางผู้เล่นใหม่ (ตัดไม้/เติมไฟ/คราฟต์/รอดคืน)
+	end
 	n = tonumber(n) or 1
 	if n <= 0 or not (player and player.Parent) or not player:GetAttribute("InRun") then
 		return
+	end
+	if RunStats.FromQuest[kind] then
+		RunStats.Add(player, RunStats.FromQuest[kind], n) -- หน้าสรุปจบรอบ
 	end
 	local data = ds(self):Get(player)
 	if not data then

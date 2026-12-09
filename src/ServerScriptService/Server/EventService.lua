@@ -1,7 +1,7 @@
 --[[
 	EventService — เหตุการณ์สุ่มช่วงกลางวัน (0-2 ครั้งต่อวัน · วันแรกได้อย่างมาก 1 หลังผ่านไปสักพัก)
 	  Meteor    "อุกกาบาตธาตุตก"  : ลูกไฟพุ่งลงจากฟ้า (client วาด) -> หลุมอุกกาบาต + แกนผลึก มีสัตว์ธาตุเฝ้า
-	                                 ขุดแกน = แก่นธาตุคนละ 2-3 + Ruby 2-5 ให้ทุกคนที่อยู่ใกล้ + ลุ้นหัวใจอสูรธาตุนั้น 22%
+	                                 ขุดแกน = แก่นธาตุคนละ 2-3 ให้ทุกคนที่อยู่ใกล้ + ลุ้นหัวใจอสูรธาตุนั้น 22%
 	  Migration "ฝูงสัตว์อพยพ"      : ฝูงกวาง/กระต่ายเดินผ่านแถวแคมป์ (ล่าได้ ได้หนังเพิ่ม)
 	  Supply    "เสบียงตกจากฟ้า"    : มาแน่นอนทุก 10 วัน (SUPPLY_EVERY · ไม่สุ่ม) หีบร่มชูชีพร่อนลง ควันแดง -> เปิดได้อาหาร/ยา/วัตถุดิบ
 	ทุกอย่างหายไปเองตอนพลบค่ำ / กลับล็อบบี้ / จบเกม · ไม่ทำงานในล็อบบี้ · client: WorldEventsClient (Remotes "WorldEvent")
@@ -461,7 +461,6 @@ function EventService:Meteor(token)
 					local k = self.rng:NextInteger(2, 3)
 					k = drops:SpawnLoot(ESSENCE[el], k, core.Position, { Spread = 4 })
 					got[ESSENCE[el]] = (got[ESSENCE[el]] or 0) + k
-					ctx.Services.DataService:AddDiamonds(p, self.rng:NextInteger(2, 5), "Element Meteor")
 				end
 			end
 			if self.rng:NextNumber() < 0.22 then
@@ -770,7 +769,6 @@ function EventService:Supply(token)
 					break
 				end
 			end
-			ctx.Services.DataService:AddDiamonds(player, rng:NextInteger(2, 3), "Supply Chest")
 			ctx.Remotes.Get("HitFx"):FireClient(player, "Loot", { Items = got, Position = pos, Chest = true })
 			ctx.Services.LootService:ChestFx(model, pos, 2, Color3.fromRGB(255, 120, 90))
 			ctx.Broadcast(string.format("%s opened the supply chest", player.DisplayName), "Good")

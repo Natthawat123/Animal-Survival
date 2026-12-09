@@ -159,6 +159,11 @@ def main():
         items = [(n, os.path.join(ROOT, "assets", "ui", "menu_th", n + ".png"), WIDTH) for n in NAMES]
         write_lua(OUT.replace("MenuArt.lua", "MenuArt_th.lua"), "MenuArt", "รูปปุ่มเมนูล็อบบี้ ภาษาไทย (สร้างโดย tools/menu_art.py --th — อย่าแก้มือ)", items)
         return
+    if "--blank" in sys.argv:
+        # ชุดไม่มีตัวหนังสือ (assets/ui/menu_blank: ลบคำบนป้ายไม้ออก) -> MenuArt_blank.lua · ภาษาอื่นนอกจาก en/th วางชื่อปุ่มที่แปลแล้วทับ (LobbyUI)
+        items = [(n, os.path.join(ROOT, "assets", "ui", "menu_blank", n + ".png"), WIDTH) for n in NAMES]
+        write_lua(OUT.replace("MenuArt.lua", "MenuArt_blank.lua"), "MenuArt", "รูปปุ่มเมนูล็อบบี้ แบบไม่มีตัวหนังสือ (สร้างโดย tools/menu_art.py --blank — อย่าแก้มือ)", items)
+        return
     if len(sys.argv) > 1:
         cut_sheet(sys.argv[1])
     items = [(n, os.path.join(ART, n + ".png"), WIDTH) for n in NAMES]

@@ -25,6 +25,7 @@ ClientSettings.Defaults = {
 	UIScale = 1, -- 0.7 - 1.3 (คูณกับสเกลอัตโนมัติตามขนาดจอ)
 	TouchSize = 1, -- ขนาดปุ่มมือถือ 0.8 - 1.4
 	AutoTool = true, -- ตีต้นไม้/หิน/สัตว์ -> หยิบเครื่องมือที่เหมาะที่สุดขึ้นมือเอง
+	AutoSack = true, -- กด E ที่ของบนพื้นตอนไม่ได้ถือกระสอบ -> หยิบกระสอบขึ้นมือให้เอง (เซิร์ฟเวอร์อ่านจาก profile.Settings)
 	PinRecipe = "", -- สูตรที่ปักหมุดไว้ (แถบติดตามวัตถุดิบ)
 	Language = "Auto", -- ภาษา (Localizer): "Auto" = ตามภาษาบัญชี Roblox · หรือรหัส en/th/es/pt/id/vi/fil/ja/ko/zh
 }

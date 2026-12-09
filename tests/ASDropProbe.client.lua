@@ -2,12 +2,47 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
-if not ReplicatedStorage:FindFirstChild("ASDropProbe") then
-	return
+if not ReplicatedStorage:FindFirstChild("ASDropProbe") or (ReplicatedStorage:FindFirstChild("ASDropMode") and ReplicatedStorage.ASDropMode.Value == "drag") then
+	return -- (--dropprobe=drag: ASDragProbe.*)
 end
 local dm = ReplicatedStorage:FindFirstChild("ASDropMode")
 if dm and dm.Value == "overlap" then
 	return -- โหมดวัดของทับกัน: เซิร์ฟเวอร์ทำเองทั้งหมด
+end
+if dm and (dm.Value == "salvage" or dm.Value == "bossfling") then
+	return
+end
+if dm and dm.Value == "guide" then
+	local LP = Players.LocalPlayer
+	local n = 0
+	local function shot(name)
+		-- ปิดหน้าต่างที่เด้งบัง (ล็อกอินรายวัน ฯลฯ) แต่ไม่ปิด HUD/Guide
+		local ok, UIKit = pcall(require, LP.PlayerScripts.Client.UIKit)
+		for _ = 1, 4 do
+			if ok and UIKit.AnyWindowOpen and UIKit.AnyWindowOpen() then
+				pcall(UIKit.CloseTopWindow)
+			end
+		end
+		print("[SHOT] " .. name)
+	end
+	LP:GetAttributeChangedSignal("GuideStep"):Connect(function()
+		n += 1
+		local s = LP:GetAttribute("GuideStep")
+		task.delay(2.5, function()
+			shot(string.format("guide_%02d_step%s", n, tostring(s)))
+		end)
+	end)
+	LP:GetAttributeChangedSignal("GuideHints"):Connect(function()
+		task.delay(1.2, function()
+			shot("guide_hint_" .. tostring(os.clock()):gsub("%.", "_"))
+		end)
+	end)
+	LP:GetAttributeChangedSignal("GuideDoneAt"):Connect(function()
+		task.delay(1.5, function()
+			shot("guide_done")
+		end)
+	end)
+	return
 end
 if dm and dm.Value == "story" then
 	local board = Workspace:WaitForChild("Lobby", 120) and Workspace.Lobby:FindFirstChild("StoryBoard", true)

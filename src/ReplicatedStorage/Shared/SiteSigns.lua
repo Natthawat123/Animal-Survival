@@ -39,7 +39,7 @@ function SiteSigns.Get(kind, el)
 			Rewards = {
 				{ "🐾", SiteSigns.PupBuff[el] },
 				{ "📅", string.format("Days count +%d faster", Config.SpiritBonusDays[el] or 1) },
-				{ "♦️", string.format("+%d Ruby each", Classes.SpiritReward or 5) },
+				{ "♦️", string.format("+%d Ruby each", (Classes.SpiritReward or {})[el] or 1) },
 				{ "⏳", "+1 min of daylight on first entry" },
 			},
 		}
@@ -51,7 +51,6 @@ function SiteSigns.Get(kind, el)
 			Rewards = {
 				{ "✨", SiteSigns.Aura[el] .. " · whole run" },
 				{ "🎁", string.format("Sacred chest: legendary weapon + %s x4-6", name(ESSENCE[el])) },
-				{ "♦️", "+5-8 Ruby each" },
 				{ "⏳", "+1 min of daylight on first entry" },
 			},
 		}

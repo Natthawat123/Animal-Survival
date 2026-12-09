@@ -489,25 +489,16 @@ function TraderService:ArriveRig(instant, m, root, hum)
 		self.ctx.Broadcast("The wandering trader has arrived at camp", "Reward")
 		self:Wander(token)
 	end
-	local startPos = inPos
-	if not instant then
-		local hit = ground(camp + dir * (campR + WALK_IN))
-		startPos = hit and hit.Position or camp + dir * (campR + WALK_IN)
-	end
+	-- วาร์ปมาโผล่ในแคมป์เลย (เดิมเดินเข้าจากนอกแคมป์ -> ติดกำแพงที่ผู้เล่นสร้างล้อมไว้ เข้าไม่ได้)
+	local startPos = self:WanderPoint() or inPos
 	m:PivotTo(CFrame.lookAt(startPos, startPos + (camp - startPos) * V(1, 0, 1)) * CF(0, hum.HipHeight + root.Size.Y / 2, 0))
 	m.Parent = workspace
 	pcall(root.SetNetworkOwner, root, nil) -- เซิร์ฟเวอร์คุมการเดินเอง (ไม่สั่นตามเน็ตผู้เล่น)
 	self:Animate()
-	if instant then
-		arrived()
-		return
+	if not instant then
+		self.ctx.Remotes.Get("HitFx"):FireAllClients("Vanish", { Position = startPos + V(0, 3, 0) })
 	end
-	task.spawn(function()
-		self:GoTo(inPos, token)
-		if self.token == token then
-			arrived()
-		end
-	end)
+	arrived()
 end
 
 -- instant = เกิดที่จุดยืนเลย ไม่ต้องเดินเข้า (เทสต์)
@@ -649,21 +640,14 @@ function TraderService:Leave(instant)
 		return
 	end
 	if self.root then
-		-- ตัวจริง: เดินออกจากแคมป์กลับเข้าป่า แล้วหายไป (กันค้าง: 45 วิ ลบทิ้ง)
+		-- ตัวจริง: วาร์ปหายไปจากจุดที่ยืนอยู่เลย (เดิมเดินออกนอกแคมป์ -> ติดกำแพง)
 		self.token += 1
 		local token = self.token
-		local camp = self.ctx.CampPosition
-		local out = (self.root.Position - camp) * V(1, 0, 1)
-		out = out.Magnitude > 0.1 and out.Unit or V(1, 0, 0)
-		local far = camp + out * (self.ctx.Services.CampService:CampRadius() + WALK_IN + 15)
-		local hit = ground(far)
-		task.spawn(function()
-			self:GoTo(hit and hit.Position or far, token)
-			if self.token == token then
-				self:Remove()
-			end
-		end)
-		task.delay(45, function()
+		if self.hum then
+			self.hum:MoveTo(self.root.Position)
+		end
+		self.ctx.Remotes.Get("HitFx"):FireAllClients("Vanish", { Position = self.root.Position })
+		task.delay(0.35, function()
 			if self.token == token then
 				self:Remove()
 			end
@@ -691,8 +675,11 @@ end
 function TraderService:Start(ctx)
 	-- พ่อค้าไม่ชน/ไม่ดันผู้เล่น (ยังชนพื้น/กำแพง/ของในโลกตามปกติ)
 	pcall(function()
-		PhysicsService:RegisterCollisionGroup(GROUP)
-		PhysicsService:RegisterCollisionGroup(PGROUP)
+		for _, g in ipairs({ GROUP, PGROUP }) do
+			if not PhysicsService:IsCollisionGroupRegistered(g) then -- ASPlayers อาจลงทะเบียนไว้แล้ว (AnimalService: บอสไม่ชนผู้เล่น)
+				PhysicsService:RegisterCollisionGroup(g)
+			end
+		end
 		PhysicsService:CollisionGroupSetCollidable(GROUP, PGROUP, false)
 	end)
 	local function tagChar(char)

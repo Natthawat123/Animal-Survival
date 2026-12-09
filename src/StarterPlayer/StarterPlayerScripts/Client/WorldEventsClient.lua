@@ -5,6 +5,7 @@
 	  วิหารโบราณ: ป้ายคำใบ้ตอนเข้าใกล้ครั้งแรก + ค้นพบบนแผนที่ + นับถอยหลังปริศนา
 ]]
 
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -27,6 +28,8 @@ local EVENTS = {
 	{ Kind = "Migration", Icon = "🦌", Color = Color3.fromRGB(230, 200, 140), Name = "Animal Migration" },
 	{ Kind = "Supply", Icon = "", Prop = "AirdropCrate", Color = Color3.fromRGB(255, 90, 70), Name = "Supply Chest" }, -- ไอคอน = โมเดลกล่องแอร์ดรอปจริง
 	{ Kind = "Krathong", Icon = "🌸", Color = Color3.fromRGB(255, 160, 210), Name = "Loy Krathong" }, -- ประตูเทศกาลลอยกระทง (KrathongService)
+	{ Kind = "Rainbow", Icon = "🌈", Color = Color3.fromRGB(255, 220, 120), Name = "Rainbow Chest" }, -- ปลายรุ้งหลังฝน (WeatherService)
+	{ Kind = "Lighthouse", Icon = "🏰", Color = Color3.fromRGB(90, 235, 255), Name = "Sky Citadel" }, -- ปราสาทประภาคารลอยฟ้า + ประตูดันเจี้ยน (SkyLighthouseService)
 }
 
 local fxFolder
@@ -246,6 +249,7 @@ end
 
 ---------------------------------------------------------------- หมุดลอยในโลก (ไอคอน + ระยะ)
 local pins = {}
+local hudRef
 local function updatePins(state)
 	local me = myPos()
 	local inRun = player:GetAttribute("InRun")
@@ -285,15 +289,118 @@ local function updatePins(state)
 			local dist = (me - pos).Magnitude
 			pin.Label.Text = string.format("%s%s\n%d m", ev.Icon ~= "" and ev.Icon .. " " or "", ev.Name, math.floor(dist / 3.5))
 			pin.Holder.Parent = dist > 45 and folder() or nil
+			-- เข็มทิศบนจอ: ไอคอนอีเวนต์ + ระยะ (หมดอายุเองถ้าอีเวนต์จบ)
+			if hudRef and hudRef.ExtraPOI and ev.Icon ~= "" then
+				hudRef.ExtraPOI["ev_" .. ev.Kind] = { Position = pos, Icon = ev.Icon, Color = ev.Color, Expire = os.clock() + 2 }
+			end
 		elseif pin then
 			pin.Holder:Destroy()
 			pins[ev.Kind] = nil
+			if hudRef and hudRef.ExtraPOI then
+				hudRef.ExtraPOI["ev_" .. ev.Kind] = nil
+			end
+		end
+	end
+end
+
+-- สัตว์เลี้ยง (ลูกสัตว์ธาตุที่ช่วยแล้ว): หมุดลอยบอกชื่อ + ระยะในโลก + เข็มทิศ (ตำแหน่งจาก State "PetPos_<ธาตุ>" — SpiritService)
+local Animals = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Animals"))
+local petPins = {}
+local function petName(el)
+	local info = Animals.Data[Animals.Spirits[el]]
+	return info and info.Thai or "Pet"
+end
+local function updatePetPins(state)
+	local me = myPos()
+	local inRun = player:GetAttribute("InRun")
+	for _, el in ipairs(ELEMENTS) do
+		local pos = state:GetAttribute("PetPos_" .. el)
+		local pin = petPins[el]
+		local col = C.Element[el] or Color3.fromRGB(255, 230, 150)
+		if pos and inRun and me then
+			if not pin then
+				local holder = part({ Size = Vector3.new(1, 1, 1), Transparency = 1, Position = pos })
+				local bb = Instance.new("BillboardGui")
+				bb.Size = UDim2.fromOffset(130, 50)
+				bb.AlwaysOnTop = true
+				bb.LightInfluence = 0
+				bb.MaxDistance = 2500
+				bb.StudsOffsetWorldSpace = Vector3.new(0, 9, 0)
+				bb.Parent = holder
+				local t = Instance.new("TextLabel")
+				t.Size = UDim2.fromScale(1, 1)
+				t.BackgroundTransparency = 1
+				t.Font = Enum.Font.BuilderSansBold
+				t.TextSize = 18
+				t.TextStrokeTransparency = 0.3
+				t.TextColor3 = col
+				t.Parent = bb
+				local name = Instance.new("TextLabel") -- ชื่อแยกบรรทัด (Localizer แปลชื่อ)
+				name.Name = "PetName"
+				name.Size = UDim2.new(1, 0, 0.5, 0)
+				name.BackgroundTransparency = 1
+				name.Font = Enum.Font.BuilderSansBold
+				name.TextSize = 18
+				name.TextStrokeTransparency = 0.3
+				name.TextColor3 = col
+				name.Text = petName(el)
+				name.Parent = bb
+				t.Size = UDim2.new(1, 0, 0.5, 0)
+				t.Position = UDim2.fromScale(0, 0.5)
+				pin = { Holder = holder, Label = t }
+				petPins[el] = pin
+			end
+			pin.Holder.Position = pos
+			local dist = (me - pos).Magnitude
+			pin.Label.Text = string.format("🐾 %d m", math.floor(dist / 3.5))
+			pin.Holder.Parent = dist > 40 and folder() or nil -- ใกล้แล้วเห็นตัวจริง ไม่ต้องมีหมุด
+			if hudRef and hudRef.ExtraPOI then
+				hudRef.ExtraPOI["pet_" .. el] = { Position = pos, Icon = "🐾", Color = col, Expire = os.clock() + 2 }
+			end
+		elseif pin then
+			pin.Holder:Destroy()
+			petPins[el] = nil
+			if hudRef and hudRef.ExtraPOI then
+				hudRef.ExtraPOI["pet_" .. el] = nil
+			end
 		end
 	end
 end
 
 ---------------------------------------------------------------- เริ่ม
 function WorldEventsClient.Init(state, hud, mapUI, combat)
+	hudRef = hud
+	-- ประภาคารลอยฟ้า: ลำแสงโคมหมุนกวาด (หมุนในเครื่องผู้เล่น) · จุดโคมตามเวลา LitAt (ฉากเปิดจุดตรงจังหวะ)
+	local lampAngle = 0
+	RunService.RenderStepped:Connect(function(dt)
+		lampAngle = (lampAngle + dt * 0.45) % (math.pi * 2)
+		for _, pv in ipairs(CollectionService:GetTagged("LighthouseLamp")) do
+			local island = pv.Parent
+			local lit = island and (island:GetAttribute("LitAt") or 0) <= Workspace:GetServerTimeNow()
+			for _, b in ipairs(pv:GetChildren()) do
+				if b:IsA("Beam") then
+					b.Enabled = lit
+				end
+			end
+			local core = island and island:FindFirstChild("LampCrystal")
+			if core then
+				core.LocalTransparencyModifier = lit and 0 or 1
+				for _, c in ipairs(core:GetChildren()) do
+					if c:IsA("PointLight") or c:IsA("ParticleEmitter") then
+						c.Enabled = lit
+					end
+				end
+			end
+			pv.CFrame = CFrame.new(pv.Position) * CFrame.Angles(0, lampAngle, 0)
+		end
+		-- คริสตัลยักษ์ลอยหมุน + ขึ้นลงช้าๆ เหนือวิหารยอดเกาะ
+		for _, m in ipairs(CollectionService:GetTagged("SkyCrystal")) do
+			local b = m:GetAttribute("Base")
+			if typeof(b) == "Vector3" and m:IsA("Model") then
+				m:PivotTo(CFrame.new(b + Vector3.new(0, math.sin(os.clock() * 0.8) * 3, 0)) * CFrame.Angles(0, lampAngle * 0.8, 0))
+			end
+		end
+	end)
 	local gui = UIKit.Screen("WorldEvents", 22)
 	local timerFrame = UIKit.Frame(gui, { Size = UDim2.fromOffset(420, 44), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.13, 0), BackgroundTransparency = 1 })
 	UIKit.AutoScale(timerFrame)
@@ -369,6 +476,16 @@ function WorldEventsClient.Init(state, hud, mapUI, combat)
 					place(m, pos)
 				end
 			end
+			-- สัตว์เลี้ยง: เห็นบนแผนที่เสมอ (ไม่ติดหมอก) สีตามธาตุ
+			for _, el in ipairs(ELEMENTS) do
+				local pos = state:GetAttribute("PetPos_" .. el)
+				local m = marker("pet_" .. el, "🐾", C.Element[el], 20)
+				m.Visible = pos ~= nil
+				if pos then
+					m.ZIndex = 7
+					place(m, pos)
+				end
+			end
 			for _, el in ipairs(ELEMENTS) do
 				local pos = state:GetAttribute("Sanctum_" .. el)
 				local key = "Sanctum_" .. el
@@ -394,6 +511,7 @@ function WorldEventsClient.Init(state, hud, mapUI, combat)
 			task.wait(0.5)
 			local ok, err = pcall(function()
 				updatePins(state)
+				updatePetPins(state)
 				local me = myPos()
 				local showTimer = false
 				if me and player:GetAttribute("InRun") then

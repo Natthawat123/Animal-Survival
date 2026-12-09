@@ -28,6 +28,9 @@ end
 function SeasonService:Ensure(_player, data)
 	local changed = false
 	local cur = Quests.Season()
+	if type(data.Season) == "table" and data.Season.Id == 2 and cur == 1 then
+		data.Season.Id = 1 -- เลื่อนวันเริ่มซีซั่น (ซีซั่น 2 เดิม = ซีซั่น 1 ใหม่) -> เก็บ XP/รางวัลที่รับไว้ ไม่ล้าง
+	end
 	if type(data.Season) ~= "table" or data.Season.Id ~= cur then
 		data.Season = { Id = cur, XP = 0, Free = {}, Prem = {} }
 		changed = true

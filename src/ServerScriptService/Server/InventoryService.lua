@@ -226,6 +226,17 @@ function InventoryService:Add(player, id, n, silent)
 		return
 	end
 	local bag = self:Get(player)
+	-- หน้ากาก (ช่องหัว): เก็บแล้วสวมเลย ไม่เข้ากระเป๋า (มีอยู่แล้ว = ไม่รับซ้ำ)
+	if Items.Data[id].Slot == "Head" then
+		if player:GetAttribute("Mask") ~= id then
+			self.ctx.Services.SurvivalService:EquipMask(player, id)
+			self.ctx.Notify(player, ("🎭 You put on the %s! Max HP +%d"):format(Items.DisplayName(id), Items.Data[id].ArmorHP or 0), "Good")
+			if not silent then
+				self.ctx.Remotes.Get("HitFx"):FireClient(player, "Pickup", { Item = id, Count = 1 })
+			end
+		end
+		return
+	end
 	if Items.Sacks[id] then
 		-- กระสอบมีได้ใบเดียว: ได้ใบใหญ่กว่า -> แทนใบเก่า · ได้ใบเล็กกว่า/เท่าเดิม -> ไม่รับ
 		local best = self:BestSack(player)
@@ -330,6 +341,38 @@ function InventoryService:HoldingSack(player)
 	return tool ~= nil and tool:GetAttribute("Kind") == "Sack"
 end
 
+-- Auto Sack: กด E เก็บของตอนไม่ได้ถือกระสอบ -> หยิบกระสอบ (ใบใหญ่สุดในแถบ) ขึ้นมือให้ · คืน true = ถือกระสอบแล้ว
+-- ปิดได้ในหน้าตั้งค่า ("AutoSack" = false ใน profile.Settings)
+function InventoryService:EquipSack(player)
+	if self:HoldingSack(player) then
+		return true
+	end
+	local data = self.ctx.Services.DataService:Get(player)
+	if data and type(data.Settings) == "table" and data.Settings.AutoSack == false then
+		return false
+	end
+	local char = player.Character
+	local hum = char and char:FindFirstChildOfClass("Humanoid")
+	local bp = player:FindFirstChildOfClass("Backpack")
+	if not (hum and hum.Health > 0 and bp) then
+		return false
+	end
+	local best, cap = nil, -1
+	for _, t in ipairs(bp:GetChildren()) do
+		if t:IsA("Tool") and t:GetAttribute("Kind") == "Sack" then
+			local c = Items.Sacks[t:GetAttribute("ItemId")] or 0
+			if c > cap then
+				best, cap = t, c
+			end
+		end
+	end
+	if not best then
+		return false
+	end
+	hum:EquipTool(best)
+	return self:HoldingSack(player)
+end
+
 function InventoryService:Remove(player, id, n)
 	n = n or 1
 	local bag = self:Get(player)
@@ -415,7 +458,7 @@ function InventoryService:Deposit(player)
 	local moved, got = 0, {}
 	for id, n in pairs(bag) do
 		local d = Items.Data[id]
-		if d and DEPOSIT[d.Category] and n > 0 then
+		if d and DEPOSIT[d.Category] and not d.Quest and n > 0 then -- ของภารกิจ (หินกะโหลก) เก็บไว้ในกระสอบ
 			camp[id] = (camp[id] or 0) + n
 			bag[id] = nil
 			moved += n

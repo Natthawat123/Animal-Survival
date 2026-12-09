@@ -54,7 +54,7 @@
 64	Còn %d/%d lần đổi
 66	%dng %dg
 67	%dg %dp
-68	%dp
+68	%dm
 71	%s %d ngày
 76	%s đã giải cứu %s
 77	%s đã chết
@@ -80,8 +80,8 @@
 102	4 Linh Thú Con bị nhốt trong đền. Giải cứu tất cả để có kết thúc thật
 103	40 Gỗ, 20 Đá, 2 Tường gỗ
 104	8 Than, Đuốc, Đèn lồng
-106	ĐÃ CHINH PHỤC 99 ĐÊM
-107	99 đêm... và hơn thế nữa
+106	ĐÃ CHINH PHỤC 109 ĐÊM
+107	109 đêm... và hơn thế nữa
 110	<font color="#FFE066" size="40">Tin trại</font>\n\nSống sót qua đêm mốc (mỗi 5-25 đêm)\n= Nhận Ruby ♦️\n\nCứu một Linh Thú Con = ♦️15\n<font color="#8CFF8C">Ruby miễn phí ở vạc xanh mỗi ngày!</font>
 111	Thiên thạch %s đã rơi · Đi đào lõi pha lê
 112	Một người bạn
@@ -172,7 +172,7 @@
 209	Trùm
 210	Hang trùm nằm ở trung tâm mỗi vùng nguyên tố — chuẩn bị kỹ trước khi vào
 211	Trùm vẫn còn sống · Bình minh sau %s
-212	Trùm tấn công vào đêm 25 · 50 · 75 · 99 — né vòng cảnh báo dưới đất!
+212	Trùm tấn công vào đêm 25 · 50 · 75 · 109 — né vòng cảnh báo dưới đất!
 213	Tảng đá
 215	Cung
 216	Mang
@@ -227,7 +227,7 @@
 273	Màu
 275	Lại đây
 276	Sắp ra mắt
-277	Chinh phục 99 đêm
+277	Chinh phục 109 đêm
 278	Tiếp tục chỉ hoạt động ở bản phát hành — bắt đầu lượt mới
 279	Tiếp tục · Đêm
 280	Tiếp tục lượt đã lưu từ đêm
@@ -846,10 +846,10 @@
 976	Bản năng sinh tồn
 977	Sống sót %d đêm
 978	Sống sót %d đêm cùng bạn bè
-979	Sống sót 99 đêm
-980	Sống sót 99 đêm = chinh phục! Nhưng bạn có thể chơi tiếp vô tận để leo bảng xếp hạng
-981	Sống sót 99 đêm = chinh phục! Chơi tiếp để leo bảng xếp hạng
-982	Sống sót 99 đêm trong vùng hoang dã Đất, Nước, Băng và Lửa
+979	Sống sót 109 đêm
+980	Sống sót 109 đêm = chinh phục! Nhưng bạn có thể chơi tiếp vô tận để leo bảng xếp hạng
+981	Sống sót 109 đêm = chinh phục! Chơi tiếp để leo bảng xếp hạng
+982	Sống sót 109 đêm trong vùng hoang dã Đất, Nước, Băng và Lửa
 983	Sống sót qua đêm
 984	Sống tới Đêm 10
 985	Sống tới Đêm 25
@@ -1031,8 +1031,8 @@
 1182	Bạn đã mua bộ này (sẽ nhận khi xuất phát)
 1183	Bạn đã có
 1184	Bạn đã có lớp %s — nhận %d Ruby thay thế
-1185	Bạn đã chinh phục 99 đêm hoang dã!
-1186	Bạn đã chinh phục 99 đêm — kết thúc thật
+1185	Bạn đã chinh phục 109 đêm hoang dã!
+1186	Bạn đã chinh phục 109 đêm — kết thúc thật
 1187	Bạn đã chết ở đêm %d — xem đồng đội sống sót, hoặc về sảnh
 1188	Bạn đã chết... không hồi sinh trong lượt này
 1189	Bạn đã chết... không hồi sinh trong lượt này · Còn %d đồng đội sống
@@ -1060,7 +1060,7 @@
 1217	mỗi ván (toàn máy chủ)
 1218	mỗi người chơi
 1219	cả đội
-1220	~ SỐNG SÓT 99 ĐÊM ~
+1220	~ SỐNG SÓT 109 ĐÊM ~
 1221	—  Đội xuất phát khi đủ người hoặc hết giờ  —
 1222	— Trùm nguyên tố —
 1223	… (đứng yên)
@@ -1416,9 +1416,9 @@
 1651	%s đã mở bỏ phiếu ở cổng · Nếu đa số đồng ý, lượt chơi kết thúc bằng đoạn phim và mọi người về sảnh
 1652	CỔNG VỀ NHÀ
 1653	Cổng mở ở rìa trại — bỏ phiếu ở đó để rời đi, hoặc tiếp tục sinh tồn
-1654	Đêm thứ 99 đã qua — lối thoát khỏi vùng hoang dã đã mở
+1654	Đêm thứ 109 đã qua — lối thoát khỏi vùng hoang dã đã mở
 1655	Tập trung ở cổng và bỏ phiếu — cùng rời đi, hoặc ở lại sinh tồn
-1656	Đêm thứ 99 đã qua...
+1656	Đêm thứ 109 đã qua...
 1657	Lần đầu tiên, khu rừng im lặng
 1658	Đống lửa giữ bạn sống sót bừng sáng lần cuối
 1659	Đêm này qua đêm khác, nó đẩy lùi bóng tối
@@ -1494,3 +1494,574 @@
 1820	Loy Krathong
 1906	Hãy hạ hết lính canh bộ tộc trước! (còn %d)
 1907	Hãy hạ hết lính canh bộ tộc trước!
+1950	Nâng cấp tất cả đã xây + xây sau này
+1951	Người chơi
+1952	Sát thương
+1953	Đã chế
+1954	Tự lấy túi
+1955	Nhấn E vào vật phẩm, túi sẽ tự lấy ra
+1956	🐺 Đêm nay thú dữ tấn công trại — hãy chuẩn bị!
+1957	💀 Đêm nay Bộ tộc Đầu lâu tấn công trại — hãy chuẩn bị!
+1958	🩸 Đêm nay là Trăng Máu — thú điên sẽ tấn công!
+1959	👑 Đêm nay trùm sẽ đến — hãy chuẩn bị!
+1960	Thú tấn công sau %d đêm
+1961	Bộ tộc Đầu lâu tấn công sau %d đêm
+1962	Trăng Máu sau %d đêm
+1963	Đợt %d của Bộ tộc Đầu lâu đã đến
+1964	Đợt %d của Trăng Máu đã đến
+1965	Đêm nay: Thú tấn công!
+1966	Đêm nay: Bộ tộc Đầu lâu tấn công!
+1967	Đêm nay: Trăng Máu!
+1968	Đêm nay: Đêm trùm!
+1969	Thú đang đến — về đống lửa!
+1970	Bộ tộc Đầu lâu đang đến — về đống lửa!
+1971	Trăng Máu đã lên — về đống lửa!
+1972	Trùm đang đến — về đống lửa!
+2110	CÁNH CỔNG BÍ ẨN
+2109	Sống sót 109 đêm
+2006	Một nhóm nhà phát minh đã chế tạo cánh cổng để du hành ngược thời gian. Nhưng cuộc thử nghiệm thất bại thảm hại: cánh cổng bị xé toạc và hút mọi người vào một thế giới cổ xưa chưa ai từng thấy.
+2131	Khi tỉnh dậy, họ bị mắc kẹt ở một vùng đất bí ẩn với rừng cổ thụ, thú hoang và những sinh vật nguy hiểm ẩn trong bóng tối, đặc biệt là bầy sói và cáo bóng đêm săn mồi vào ban đêm. Hãy cùng nhau dựng trại, thu thập tài nguyên, tìm thức ăn, chế tạo vũ khí và dựng phòng thủ để sống sót.
+2132	Trong lúc khám phá, bạn phát hiện 4 con vật bí ẩn bị mãnh thú và một bộ tộc kỳ lạ bắt giữ, giam khắp thế giới cổ xưa. Hãy băng qua 4 quần xã: Rừng Nguyên Sinh, Sa Mạc Bị Lãng Quên, Vương Quốc Băng Giá và Vùng Đất Núi Lửa. Mỗi nơi đều đầy đền thờ và miếu cổ ẩn chứa câu đố, kho báu và bí mật của cánh cổng, được canh giữ bởi mãnh thú và trùm mà bạn phải đánh bại để mở đường và giải cứu những con vật bị bắt.
+2021	Nhưng hành trình không bao giờ dễ dàng. Mỗi đêm, bầy thú hoang săn mồi và tấn công trại của bạn, trong khi bộ tộc bí ẩn phục kích, đặt bẫy, trộm tài nguyên và quấy phá trại. Hãy sẵn sàng cho mọi thứ mỗi đêm: bảo vệ trại, chiến đấu với bộ tộc và đối mặt với những mãnh thú ngày càng mạnh hơn.
+2143	Mục tiêu cuối cùng: sống sót qua 109 đêm và đưa 4 con vật về nhà. Vượt qua thử thách của cả 4 quần xã, đánh bại các trùm và thu thập mảnh năng lượng, rồi cánh cổng đã đưa bạn đến đây sẽ mở ra một lần nữa. Bảo vệ nó khỏi mối nguy cuối cùng, rồi dẫn 4 con vật trở về hiện tại an toàn.
+2005	109 đêm sinh tồn đầy hiểm nguy, bí ẩn và tình bạn. Cánh cổng chỉ mở ra cho những người dũng cảm biết đồng lòng!
+1457	Gậy lửa của Pháp sư nguyên tố. Đòn đánh bắn cầu lửa nổ vào kẻ địch · Không thể chặt cây hay đào đá
+1458	⚔ Hãy đánh bại 3 đợt hộ vệ trước
+1459	⚔ Hộ vệ Thánh điện %s thức tỉnh! Đợt 1/%d — %d hộ vệ
+1460	⚔ Đợt %d/%d — %d hộ vệ!
+1461	✔ Đã qua đợt %d/%d! Đợt tiếp theo (%d hộ vệ) sau %d giây
+1462	✨ Đã hạ hết hộ vệ! Hãy nhớ thứ tự các trụ rune nhấp nháy, rồi đánh thức chúng theo đúng thứ tự đó
+1497	CÁO TRĂNG
+1504	một Thánh điện
+1505	một Đền thờ
+1506	được cộng vào hôm nay
+1507	được cộng vào ngày hôm sau
+1511	⏳ %s đã vào %s — +%d phút %s
+1517	🫧 Đang chết đuối!
+1520	Voi Hoàng Gia Xanh Thẳm
+1530	Giường Hoàng Gia
+1531	Giường Hoàng Gia (+1 ngày)
+1576	Mua
+1578	Game Pass · mua một lần
+1579	Không, cảm ơn
+1580	Đã sở hữu · Đêm
+1584	Đội đã gục ở Đêm %d
+1585	Cả đội đã gục
+1587	Với Lưu lượt chơi, lượt chơi được lưu mỗi bình minh. Lần sau nếu cả đội gục, hãy chơi tiếp từ đêm đã lưu gần nhất thay vì bắt đầu lại từ Đêm 1. Có thể mua bất cứ lúc nào trong Cửa hàng.
+1588	Lượt chơi được lưu mỗi bình minh và khi bạn thoát. Nếu cả đội gục, hãy chơi tiếp từ đêm đã lưu gần nhất bằng nút Tiếp tục trên bệ bắt đầu.
+1602	Tháo vũ khí đang cầm (lấy lại nguyên liệu)
+1603	Cầm vũ khí trên tay để tháo nó (trả lại nguyên liệu chế tạo)
+1604	🔧 Đã tháo vũ khí — nguyên liệu đã vào kho trại
+1606	⏳ Chiến đấu tại %s — ban ngày +%d phút
+1607	một hang trùm
+1608	🔥 Nâng đống lửa lên Lv.%d để giải cứu linh thú con này
+1609	Cần Đống lửa Lv.%d
+1610	Phong ấn Đền thờ %s đã yếu đi · cần Đống lửa Lv.%d để giải cứu linh thú con
+1611	Đang kết nối lại với trại...
+1613	Thánh điện %s đã hoàn thành · bạn vẫn vào được, nhưng nó sẽ không làm mới trong lượt này
+1709	+1 phút ban ngày khi vào lần đầu
+1710	📦 Hộp chứa đồ này đã đầy
+1711	🎒 Bao đã đầy
+1712	🎒 Bạn cần bao để mang đồ
+1713	Bạn cần bao để mang đồ
+1714	Cửa gỗ
+1715	Hộp chứa đồ
+1716	Hộp chứa đồ lớn
+1717	📦 Hộp chứa đồ
+1718	📦 Trong hộp
+1719	🎒 Bao của bạn
+1720	⬆ Lấy hết
+1721	⬇ Cất hết
+1722	Lấy
+1723	📦 %s  %d/%d
+1724	Tường gỗ có cửa đóng mở được · Nối với tường · Thú có thể phá
+1725	Hộp gỗ chứa 20 món từ bao của bạn
+1726	Hộp gỗ lớn chứa 40 món từ bao của bạn
+1727	Tường có cửa · Mở/đóng
+1728	Chứa 20 món
+1729	Chứa 40 món
+1730	Cất vào
+1733	📍 Nơi tìm thấy
+1734	🪓 Chặt cây
+1735	🪓 Cây cháy ở vùng Lửa (thêm)
+1736	⛏ Đào đá
+1737	⛏ Đá than (thêm)
+1738	⛏ Đào đá quặng sắt (lấp lánh)
+1739	⛏ Đào đá than
+1740	🪓 Chặt cây cháy (vùng Lửa)
+1741	🫐 Hái bụi dâu
+1742	🌱 Trồng trong Luống dâu
+1743	🫐 Bụi dâu (thêm)
+1744	💎 Đập pha lê xanh lá (vùng Đất)
+1745	💎 Đập pha lê xanh dương (vùng Nước)
+1746	💎 Đập pha lê trắng (vùng Băng giá)
+1747	💎 Đập pha lê đỏ (vùng Lửa)
+1748	☄ Thiên thạch Đất
+1749	☄ Thiên thạch Nước
+1750	☄ Thiên thạch Băng giá
+1751	☄ Thiên thạch Lửa
+1752	🏛 Phần thưởng Thánh điện Đất
+1753	🏛 Phần thưởng Thánh điện Nước
+1754	🏛 Phần thưởng Thánh điện Băng giá
+1755	🏛 Phần thưởng Thánh điện Lửa
+1756	🏛 Phần thưởng Thánh điện Đất (đôi khi)
+1757	🏛 Phần thưởng Thánh điện Nước (đôi khi)
+1758	🏛 Phần thưởng Thánh điện Băng giá (đôi khi)
+1759	🏛 Phần thưởng Thánh điện Lửa (đôi khi)
+1760	🍲 Nồi hầm: 2 thịt + 2 dâu
+1761	🍲 Nồi hầm: 5 dâu + 1 gỗ
+1762	🐾 Săn: %s
+1764	👑 Trùm: %s
+1765	🔥 Nấu %s ở đống lửa
+1766	🔨 Chế tạo ở bàn Lv.%d
+1767	📦 Mọi rương (mỗi rương 1)
+1768	📦 Rương: %s
+1769	Rương xanh lá
+1770	Rương tím
+1771	Rương vàng
+1772	🗝 Rương cổ (mọi vùng)
+1773	🗝 Rương cổ: %s
+1774	🪂 Thùng tiếp tế
+1775	🧳 Thương nhân lang thang
+1776	🛒 Gói đồ cửa hàng sảnh
+1777	🎒 Vật phẩm khởi đầu của một số lớp
+1778	🎒 Ai cũng bắt đầu với một cái
+1779	🎒 Ai cũng bắt đầu với một cái (nếu lớp không có rìu)
+1780	CUỘC THÍ NGHIỆM
+1781	Một nhóm nhà thám hiểm trẻ đã chế tạo cỗ máy có thể du hành thời gian.
+1782	CÓ GÌ ĐÓ SAI RỒI
+1783	Nhưng lần thử đầu tiên thất bại — cánh cổng kéo họ vào sâu trong quá khứ xa xưa!
+1784	VÙNG ĐẤT HOANG DÃ CỔ XƯA
+1785	Họ tỉnh dậy trong một khu rừng hoang dã cổ xưa. Cánh cổng đã biến mất — và màn đêm đang buông xuống.
+1786	Khi bóng tối kéo đến, Cáo Trăng — một con cáo bóng đêm — săn bất kỳ ai ở ngoài ánh lửa.
+1787	NHỮNG LINH THÚ CON
+1788	Linh thú con của bốn vùng đất cũng bị lạc ở đây. Hãy giải cứu tất cả và đưa chúng về nhà cùng bạn.
+1789	BỐN VÙNG ĐẤT
+1790	Vượt qua Đất, Nước, Băng giá và Lửa — hoàn thành các đền thờ và thánh điện, đánh bại trùm của mỗi vùng.
+1791	109 ĐÊM
+1792	Sống sót 109 đêm cho đến khi cánh cổng mở lại — và đưa mọi người về nhà!
+1793	109 ĐÊM NƠI HOANG DÃ
+1794	Bỏ qua ⏭
+1795	Bắt đầu ▶
+1796	🎬 Cốt truyện
+1798	Sống sót 109 đêm cho đến khi cổng về nhà mở ra
+1821	Về quá khứ
+1823	Thu thập tài nguyên
+1825	Xây trại vững chắc
+1827	Sống sót mỗi đêm
+1836	Bắt đầu phiêu lưu! ▶
+1837	Cẩn thận bộ tộc bí ẩn
+1838	Khám phá 4 quần xã
+1839	Giải cứu cả 4 con vật
+1840	Sống sót 109 đêm & về nhà
+1849	📖 Cẩm nang sinh tồn
+1850	Bạn phải ở cửa hàng lễ hội
+1851	🌸 Không đủ krathong
+1852	🌸 Đổi thành công!
+1853	🌸 Cửa hàng lễ hội
+1854	Cửa hàng lễ hội
+1855	🌸 Đổi krathong tại đây
+1856	Đổi krathong lấy quà ở cửa hàng lễ hội
+1857	Đủ %d: +%d krathong thưởng
+1858	"Krathong đổi quà lễ hội đây cưng! Lễ hội kết thúc tối nay"
+1860	Bạn đã nhặt hết krathong · +%d krathong thưởng cho cửa hàng lễ hội
+1861	Lính giáo Bộ tộc Đầu lâu
+1862	Cung thủ Bộ tộc Đầu lâu
+1863	Lính khiên Bộ tộc Đầu lâu
+1865	Đá Đầu lâu Đất
+1866	Đá Đầu lâu Nước
+1867	Đá Đầu lâu Băng giá
+1876	Bạn cần %s — mở rương tù trưởng ở làng bộ tộc %s
+1877	%s đã đặt %s (%d/%d)
+1878	🔥 Phong ấn đã vỡ — cổng Pháo đài Đầu lâu đã mở!
+1879	Kho báu Tù trưởng
+1880	Rương Tù trưởng
+1882	Bạn tìm thấy một Đá Đầu lâu! Mang đủ 3 viên đến cổng pháo đài Lửa
+1884	THÚ HOANG ĐỘT KÍCH!
+1885	TRĂNG MÁU!
+1886	BỘ TỘC ĐỘT KÍCH!
+1887	ĐÊM TRÙM!
+1888	Thú hoang đang tấn công trại
+1889	Mãnh thú điên cuồng đang tấn công trại
+1890	Bộ tộc Đầu lâu đang tấn công trại
+1891	🐺 THÚ HOANG ĐỘT KÍCH
+1892	🔴 TRĂNG MÁU
+1893	💀 BỘ TỘC ĐỘT KÍCH
+1894	👹 ĐÊM TRÙM
+1895	Đã đẩy lùi đột kích!
+1896	Còn %d
+1897	⛺ Bàn thờ phát sáng giữa làng bộ tộc Đất
+1899	Trên bàn thờ phát sáng giữa làng bộ tộc Đất · Mang đủ 3 Đá Đầu lâu đến cổng pháo đài Lửa
+1900	⛺ Bàn thờ phát sáng giữa làng bộ tộc Nước
+1902	Trên bàn thờ phát sáng giữa làng bộ tộc Nước · Mang đủ 3 Đá Đầu lâu đến cổng pháo đài Lửa
+1903	⛺ Bàn thờ phát sáng giữa làng bộ tộc Băng giá
+1905	Trên bàn thờ phát sáng giữa làng bộ tộc Băng giá · Mang đủ 3 Đá Đầu lâu đến cổng pháo đài Lửa
+1908	Giáo Bộ tộc Đầu lâu
+1909	Cung Bộ tộc Đầu lâu
+1910	Khiên Bộ tộc Đầu lâu
+1911	Mặt nạ Bộ tộc Đầu lâu
+1912	Giáo chiến của bộ tộc đầu lâu · Tầm đánh xa và đốt cháy kẻ địch
+1913	Cung xương của bộ tộc đầu lâu · Tầm xa, mũi tên xuyên 2 kẻ địch
+1914	Khiên của bộ tộc đầu lâu · Chỉ đỡ đòn (không tấn công được) · nhận ít hơn 50% sát thương khi cầm
+1915	Mặt nạ chiến của bộ tộc đầu lâu · Đội trên đầu (bên trên giáp) · Máu tối đa +30
+1916	📦 Rương bộ tộc đầu lâu · Làng bộ tộc Đất/Nước/Băng giá
+1917	👑 Rương tù trưởng đầu lâu · đỉnh pháo đài Lửa
+1918	🛡 Nhận ít hơn %d%% sát thương khi cầm
+1919	Rương Tù trưởng Đầu lâu
+1920	Rương Bộ tộc Đầu lâu
+1921	Rương Bộ tộc
+1927	Vào Hầm ngục
+1929	Kho báu Hộ vệ
+1935	Một cổng hầm ngục đã mở bên dưới — Tầng 1 đang chờ: quái vật, pha lê và kho báu
+1936	Pha lê Trời
+1938	Hộ vệ Pha lê
+1939	🏰 Thành Trời đã hạ xuống vùng hoang dã Đất — một cổng hầm ngục mở ra bên dưới!
+1940	🏰 Hộ vệ Pha lê đã gục — kho báu đã mở!
+1941	🏰 Đã nhận Kho báu Hộ vệ! Sẽ đầy lại khi Hộ vệ trở lại
+1942	Thành Trời · Tầng 1
+1943	Thành Trời
+1944	THÀNH TRỜI · TẦNG 1
+1945	THÀNH TRỜI
+1946	Một tòa thành bay đã hạ xuống vùng hoang dã Đất — một cổng hầm ngục mở ra bên dưới
+1947	Bầu trời đang nứt toác trên vùng hoang dã Đất...
+1948	Một tòa thành bay hạ xuống từ trời cao
+1949	Kho báu Thành Trời
+1973	  (bận)
+1974	  ·  đang chờ chủ phòng vào thế giới
+1975	 (chủ phòng) đã rời thế giới
+1976	 -> hồi sinh
+1978	 đã đóng phòng
+1979	 đang bận
+1980	 đã vào phòng thế giới của bạn
+1981	 đã rời phòng thế giới của bạn
+1982	 đã hồi sinh cả đội!
+1983	 đã hồi sinh bạn!
+1985	 · thêm +%d
+1986	 · Đêm
+1987	 · cả lượt chơi
+1988	 · cả đội, cả lượt chơi
+1989	 — chờ chủ phòng vào thế giới
+1992	%d %s → Trại
+1993	%d / %d người chơi
+1995	%s không thể vào — đêm cao nhất của họ (%d) không nằm trong ±%d so với bạn (%d)
+1996	%s đã hồi đầy máu — bạn đã rời đấu trường
+2001	(để trống = ai cũng vào được)
+2002	+ Tạo thế giới
+2003	+ Tạo thế giới
+2007	Bão tuyết tuyệt đối!
+2008	Lao vực thẳm!
+2009	Lần nữa!
+2010	Đã đạt cấp tối đa
+2011	Một trong các thứ này
+2012	Nhảy tuyết lở!
+2014	NHẬN BUFF
+2015	Về sảnh
+2018	Hỏng
+2020	Búa thợ xây. Cầm búa rồi bấm vào công trình để di chuyển hoặc gỡ bỏ (nhặt lại nguyên cái)
+2024	Đang kiểm tra...
+2027	Đóng phòng
+2028	Thường
+2031	Không thể vào
+2032	Hiện không tải được dữ liệu lưu — vui lòng vào lại sau ít phút. Tiến trình của bạn vẫn an toàn.
+2033	Tạo thế giới
+2034	Tạo thế giới mới
+2035	Tính năng tạo thế giới sắp ra mắt
+2036	Tinh nhuệ
+2038	Mọi người đều đã đứng dậy — nhận 1 Vé hồi sinh thay thế
+2039	Tìm mã mới trên trang game và trong nhóm của game
+2041	Miễn phí (dev)
+2042	Miễn phí (thử)
+2045	Mua Season Pass, rồi đạt bậc cao cấp %d
+2046	Thương băng!
+2047	Địa chấn sông băng!
+2050	Chủ phòng %s  ·  %s  ·  %s
+2051	Chủ phòng %s (cao nhất %d)  ·  %s  ·  %d/%d người chơi
+2052	Tên lửa nước!
+2053	Quét lửa địa ngục!
+2054	Mời người chơi trong máy chủ này
+2055	Đã mời ✓
+2057	Rời phòng
+2060	Xoáy nước!
+2061	Địa chấn dung nham!
+2063	Tối đa %d thế giới
+2064	Bão thiên thạch!
+2068	Thế giới của tôi
+2069	Cần Đêm %d-%d
+2070	Thế giới mới
+2071	Chưa có ai khác trong máy chủ này
+2072	Hiện chưa có phòng thế giới nào mở
+2073	Chưa có thế giới — nhấn + Tạo thế giới
+2074	Không đủ nguyên liệu:
+2075	Mở phòng
+2076	Mở cho mọi người
+2079	Đã nhặt %s — đã trở lại thanh vật phẩm
+2085	Đạt Pass Lv.
+2086	Gỡ = nhặt lại nguyên cái (về thanh vật phẩm)
+2087	Đã gỡ %s (phần thưởng ngày của nó đã dùng nên không được hoàn lại)
+2088	Đã ngừng bán — chủ sở hữu được 1 thế giới miễn phí (menu Thế giới)
+2090	Hồi sinh tất cả (%d)  %s %d
+2091	Hồi sinh tôi
+2092	Hồi sinh tôi (Vé %d)
+2093	Đã hồi sinh cả đội (%d)!
+2094	Phần thưởng bậc cao cấp %d của Season Pass — nhận trong Nhiệm vụ
+2097	Vòng lửa địa ngục!
+2098	Tuyết lở cuộn!
+2099	Season Pass Lv.
+2100	Season Pass bậc
+2103	Kỹ năng: triệu hồi 5 con dơi (200 máu) tấn công quái (gây nửa sát thương lên trùm) · Kéo dài 80 giây · Hồi chiêu 120 giây · Dùng lại sẽ thay đàn cũ
+2104	Có người đã lấy Đá Đầu lâu này rồi
+2105	Linh thú con trong trại
+2107	Kho báu Pháo đài
+2108	Chắc chưa?
+2111	Đập kiến tạo!
+2112	Dịch chuyển
+2114	Phòng thế giới đó đã đầy
+2115	Phòng thế giới đó không còn nữa
+2116	Chủ phòng
+2117	Chủ phòng đã mời bạn ra khỏi phòng thế giới
+2118	Thế giới đã được lưu. Về sảnh sau %d...
+2120	Cứng cáp
+2122	Ba vết nứt đất!
+2123	Ba cơn sóng thần!
+2124	Đập sóng thần!
+2126	Dùng một trong:
+2128	Đang chờ đội (%d/%d)
+2134	Bàn chế tạo
+2136	Tên thế giới
+2137	Thế giới trong máy chủ này
+2138	Bạn chỉ giữ được tối đa %d thế giới — hãy xóa bớt một cái
+2139	Phòng của bạn
+2140	Kỷ lục của bạn là Đêm %d — của chủ phòng này là Đêm %d. Bạn chỉ có thể vào phòng có chênh lệch ±%d đêm (Đêm %d-%d)
+2141	Kỷ lục của bạn: Đêm %d · bạn có thể vào phòng có kỷ lục chênh ±%d đêm
+2142	Phòng của bạn đã đầy
+2144	Thế giới của bạn được lưu mỗi bình minh cho đến khi cả đội gục. Bạn bè có mật khẩu (hoặc lời mời của bạn) có thể vào phòng.
+2148	vd. Hang Sói
+2149	thế giới mới
+2150	… (bạn đi chậm hơn)
+2151	▶ Vào thế giới
+2152	▶ Vào thế giới (
+2156	✔ Mật khẩu đúng — đang vào...
+2159	⬆ Đã nâng %s lên Lv.%d!
+2161	🌍 %s  ·  Đêm %d
+2162	🌍 %s đã mở%s — mời bạn bè hoặc chờ họ vào
+2163	🌍 Đã tạo:
+2164	🌍 Đã vào:
+2165	🌍 Cảm ơn đã mua Lưu lượt chơi — bạn nhận 1 thế giới miễn phí (nhấn + Tạo thế giới)
+2166	🌍 Chủ phòng đã đóng phòng thế giới
+2167	🌍 Chủ phòng đã xóa thế giới
+2168	🌍 Chủ thế giới không có ở đây — thế giới này đã đóng
+2169	🌍 Chủ thế giới đã rời đi — thế giới của họ đã được lưu
+2170	🌍 Đã mua thế giới — nhấn + Tạo để tạo
+2171	🌍 Đã đóng phòng thế giới
+2172	🌍 Đã lưu thế giới · Đêm %d
+2173	🌍 Thế giới
+2175	🎟 Mua Season Pass
+2176	🎟 Mùa
+2177	🎭 Bạn đã mặc:
+2180	🐺 Tiếng hú của Cáo Trăng làm bạn rùng mình — bạn chậm lại!
+2181	💀 Bộ tộc Đầu lâu đột kích ·
+2182	💀 Cả đội đã gục — thế giới này đã mất
+2183	💀 Cả đội đã gục — còn %d giây để hồi sinh
+2184	📨 %s mời bạn vào %s (%s)
+2185	📨 Mời người chơi
+2186	📨 Đã mời:
+2187	🔒 Vào
+2188	🔒 Mật khẩu
+2189	🔒 Mật khẩu của
+2190	🔒 Mật khẩu:
+2191	🔒 Sai mật khẩu — hãy hỏi chủ phòng
+2192	🔥 Trại   ⛩ Đền Linh thú con   💀 Hang trùm   🏛 Thánh điện cổ   👹 Làng bộ tộc   ▣ Rương   ☄ Sự kiện   ▲ Bạn   ● Đồng đội   (địa điểm hiện ra khi ánh lửa trại chiếu tới hoặc bạn ghé qua) · 📍 Bấm vào bản đồ để đặt điểm đánh dấu
+2193	🔥 Trong trại: dùng đồ trong bao trước, sau đó lấy từ kho trại
+2194	🔥 Đã cất %d món vào kho trại
+2195	🗑 Đã xóa thế giới
+2196	Không có gỗ trong bao
+2197	🎭 Bạn đã mặc %s! Máu tối đa +%d
+2198	Đạt Pass Lv.%d
+274	Chiến đấu
+1763	+%d nữa
+1797	Câu chuyện của chúng tôi:\nCỗ máy thời gian bị hỏng và ném chúng tôi về quá khứ xa xưa!\n1. Sống sót trước Cáo Trăng\n2. Giải cứu 4 Linh Thú Con\n3. Về nhà khi cánh cổng mở vào đêm 109
+1841	Một thí nghiệm đã thất bại\nvà mọi người bị kéo qua cánh cổng\nvào thế giới cổ xưa
+1842	Chặt cây, đào đá, thu thập nguyên liệu\nđể chế tạo công cụ, vũ khí\nvà nâng cấp trại
+1843	Dựng nơi trú ẩn, tường và phòng thủ\nđể chuẩn bị cho các cuộc tấn công ban đêm
+1844	Bảo vệ trại khỏi thú hoang\nvà con sói-cáo bóng đêm liên tục tấn công
+1845	Đẩy lùi tấn công, đặt bẫy\nvà ngăn chặn bộ tộc\ncản trở nhiệm vụ của bạn
+1846	Khám phá 4 vùng đất: rừng nguyên sinh,\nsa mạc bị lãng quên, vương quốc băng giá và vùng núi lửa\nrồi đối đầu trùm của mỗi quần xã
+1847	Tìm nơi giam giữ các con vật bị bắt,\nđánh bại kẻ địch và giải cứu chúng\nvề trại — cả 4 con
+1848	Sống sót qua 109 đêm,\ngiải cứu cả 4 con vật\nvà kích hoạt cánh cổng\nđể trở về hiện tại!
+1859	Đã nhặt
+1874	Đặt đá
+1875	PHÁO ĐÀI ĐẦU LÂU
+2199	Từ chối
+2200	OK
+2201	Đặt đủ 3 Đá Đầu lâu để phá phong ấn
+2202	(rương tù trưởng ở các làng bộ tộc Đất, Nước và Băng giá)
+2203	[Click] Đánh   [Shift] Chạy   [C] Chế tạo   [E] Nhặt   [Tab] Bao   [M] Bản đồ
+2204	Cánh Cổng Bí Ẩn
+2205	~ Cánh Cổng Bí Ẩn ~
+2206	HƯỚNG DẪN %d/%d
+2207	Chặt một cái cây
+2208	Đi theo mũi tên tới một cái cây và chặt bằng rìu
+2209	Nhặt gỗ
+2210	Đi tới chỗ gỗ trên đất và nhấn E (hoặc chạm thẻ) để bỏ vào bao
+2211	Thêm củi cho lửa trại
+2212	Quay lại lửa trại và giữ E để ném gỗ vào. Ngọn lửa giữ bạn an toàn vào ban đêm
+2213	Chế tạo tại bàn
+2214	Đến bàn chế tạo, nhấn C (hoặc chạm Chế tạo) và làm một món đồ
+2215	Sống sót qua đêm
+2216	Khi đêm xuống, hãy ở gần lửa trại và chống lại thú dữ đến sáng
+2217	HOÀN THÀNH HƯỚNG DẪN!
+2218	♦️ +5 Ruby — giờ hãy sống sót đủ 109 đêm!
+2219	🌆 Trời sắp tối — quay về lửa trại!
+2220	🌙 Đêm đã xuống! Thú dữ sẽ tấn công trại — ở trong ánh lửa và chống trả
+2221	❤️ Máu thấp! Ăn để hồi máu hoặc lùi khỏi trận chiến
+2222	🍖 Bạn đang đói — ăn quả mọng hoặc thịt chín
+2223	🔥 Lửa trại sắp tắt — ném thêm gỗ hoặc than!
+2224	🆘 Đồng đội gục ngã! Đến hồi sinh bằng băng gạc
+2225	💫 Bạn đã gục! Chờ đồng đội hồi sinh
+2226	🏹 Phía trước là làng bộ lạc! Coi chừng bẫy và phục kích
+2227	👹 Có trùm ở gần! Nó mạnh hơn nhiều — hãy đi cùng đồng đội
+2228	🎒 Đồ của bạn
+2229	Thi thể đồng đội
+2230	Đồng đội đã gục · Cho vào bao (hoặc kéo) rồi mang về trại để hồi sinh
+2231	Đồng đội
+2232	%s đã mang %s về trại — hồi sinh!
+2233	%s đã được mang về trại — hồi sinh!
+2234	🎁 MÃ CODE
+2235	Đổi mã: Nhiệm vụ ▸ Mã
+2236	Thu thập thức ăn
+2237	Chặt gỗ
+2238	Hồi máu / hồi sinh
+2239	Đặt công trình
+2240	Mở rương
+2241	🍓 Thức ăn
+2242	🪓 Gỗ
+2243	🩹 Hồi máu
+2244	🔨 Xây
+2245	📦 Rương
+2246	Thức ăn %d/%d
+2247	Gỗ %d/%d
+2248	Hồi máu %d/%d
+2249	Công trình %d/%d
+2250	Rương %d/%d
+2251	Hãy tham gia cộng đồng trước để nhận thưởng hằng ngày!
+2252	Giờ hãy sống sót đủ 109 đêm!
+2253	 (mang về trại để hồi sinh)
+2254	Nhắm vào vùng nước gần đó để quăng câu
+2257	Cần câu
+2258	Cần câu. Nhấp vào nước để quăng câu, rồi nhấp lần nữa khi cá cắn câu để kéo lên
+2259	Cá nướng
+2260	Cá nướng. Giảm đói và hồi một ít máu
+2265	Cá sống
+2266	Cá sống. Ăn được nhưng mất máu — hãy nướng ở lửa trại trước
+2270	Cá đã thoát mất...
+2271	Kéo sớm quá — cá đã bơi đi
+2272	Bao đã đầy — cá rơi xuống dưới chân bạn
+2275	❗ Cá đang cắn câu! Nhấp để kéo lên!
+2276	❗ Cá đang cắn câu! Chạm để kéo lên!
+2277	🎣 Đã quăng câu! Chờ cá cắn...
+2278	🐟 Cá đã nướng chín! Cho vào bao hoặc bấm R để ăn
+2279	🐟 Đang nướng cá x%d
+2280	🐟 Bạn câu được %d con cá!
+2282	💖 Đang hồi sinh… %d
+2283	🆘 CỨU VỚI!
+2284	Hồi sinh ngay!
+2285	Đi cứu bạn!
+2286	%d phút
+2287	🎒 Bạn cần bao tải để mang nguyên liệu
+2290	2 Nấm phát sáng + 1 Xương
+2291	2 Nấm phát sáng + 1 Than
+2292	2 Nấm phát sáng + 1 Thịt nướng
+2293	2 Nấm phát sáng + 2 Dâu rừng
+2298	Mưa tro
+2299	Sét xanh
+2300	Nấu %s (%s)
+2301	Vạc nấu thuốc
+2302	Vạc nấu thuốc. Biến Nấm phát sáng thành thuốc: Tốc độ, Hồi máu, Nhìn đêm, Bảo hộ
+2303	Nấu thuốc từ Nấm phát sáng
+2304	Trời quang
+2305	Vết nứt lộ quặng · Tường bị hư hại
+2306	Né đá dung nham rơi · Hố chứa Mảnh lửa
+2307	Né các vòng đỏ
+2308	Né sóng (vòng xanh)
+2309	Bão bụi
+2310	Lốc xoáy lửa
+2311	Lửa cháy nhanh hơn · Cây mọc lại nhanh hơn
+2312	Lạnh cóng! Ở gần lửa hoặc cầm đuốc
+2313	Trú dưới mái nhà hoặc cây
+2314	Nấm phát sáng
+2315	Nấm phát sáng mọc lên · Hít nhiều sẽ chóng mặt
+2316	Nấm phát sáng từ mưa bào tử (quần xã Đất). Nấu thành thuốc
+2317	Đi hồi sinh! · %dm
+2318	Bầu trời xám trên quần xã Lửa
+2319	Nắng nóng
+2320	Triều cường
+2321	Tránh xa lốc lửa
+2322	Mưa phùn
+2323	Triều xuống
+2324	Tầm nhìn thấp · Thú Đất trở nên hung dữ
+2325	Tầm nhìn thấp · Giữ đuốc bên mình
+2326	Di chuyển nhanh hơn
+2327	Thuốc nhìn đêm
+2328	Cá voi sát thủ bơi sát bờ
+2329	Ngọc trai dạt vào bờ
+2330	Cầu vồng
+2331	Rương cầu vồng
+2332	Hồi 2 HP mỗi giây trong 30 giây
+2333	Hồi máu
+2334	Thuốc hồi máu
+2335	Nghỉ trong bóng râm
+2336	Chạy nhanh hơn 20% trong 60 giây
+2337	Bão biển
+2338	Nhìn rõ trong bóng tối trong 90 giây
+2339	Nhìn đêm
+2340	Đi ngược gió chậm · Tên bị lệch
+2341	Mưa bào tử
+2342	Đánh cùng chỗ · Rơi Lông vũ băng ở đó
+2343	Gió mạnh
+2344	Hút thú vật · Chiến lợi phẩm rơi từ trời
+2345	Tốc độ
+2346	Thuốc tốc độ
+2347	Nhận ít hơn 20% sát thương trong 60 giây
+2348	Sương mù dày
+2349	Bảo hộ
+2350	Thuốc bảo hộ
+2351	☀️ Hôm nay trời quang: bạn di chuyển nhanh hơn một chút
+2352	⚗️ Đã nấu: 
+2353	⚡ Sét xanh đánh cùng chỗ ở quần xã Băng giá · Rơi Lông vũ băng ở đó
+2354	⚡ Hôm nay có giông: coi chừng vòng đỏ, vũ khí kim loại hút sét
+2355	❄️ Bão tuyết ở quần xã Băng giá! Ở gần lửa hoặc cầm đuốc
+2356	❤️ Thuốc hồi máu: +2 HP mỗi giây trong 30 giây
+2357	🌈 %s đã tìm thấy kho báu cầu vồng!
+2358	🌈 Cầu vồng xuất hiện! Rương báu chờ ở cuối cầu vồng, ai đến trước sẽ lấy được
+2359	🌊 Triều cường ở quần xã Nước! Cá voi sát thủ bơi sát bờ
+2360	🌊 Triều xuống ở quần xã Nước! Ngọc trai dạt vào bờ
+2361	🌊 Bão biển ở quần xã Nước! Sóng đánh bật bạn
+2362	🌋 Tro rơi khắp quần xã Lửa
+2363	🌋 Núi lửa phun trào! Đá dung nham rơi xuống quần xã Lửa · Hố chứa Mảnh lửa
+2364	🌧️ Hôm nay mưa phùn: lửa cháy nhanh hơn, cây mọc lại nhanh hơn
+2365	🌪️ Lốc xoáy quét qua quần xã Băng giá! Hút thú vật và thả chiến lợi phẩm
+2366	🌫️ Hôm nay sương mù dày: giữ đuốc bên mình, thú dữ lẻn tới
+2367	🍄 Mưa bào tử ở quần xã Đất! Nấm phát sáng đang mọc
+2368	👁 Thuốc nhìn đêm: nhìn trong bóng tối trong 90 giây
+2369	💨 Hôm nay gió mạnh: ngược gió chậm, xuôi gió nhanh, tên bị lệch
+2370	💨 Thuốc tốc độ: chạy nhanh hơn 20% trong 60 giây
+2371	🔥 Lốc xoáy lửa càn quét quần xã Lửa! Tránh xa
+2372	🔥 Hôm nay nắng nóng: đói và thể lực giảm nhanh hơn, nghỉ trong bóng râm
+2373	🛡 Thuốc bảo hộ: nhận ít hơn 20% sát thương trong 60 giây
+2374	🟫 Bão bụi ở quần xã Đất! Thú Đất trở nên hung dữ
+2375	🧊 Hôm nay mưa đá: trú dưới mái nhà hoặc cây
+2376	🪨 Động đất ở quần xã Đất! Vết nứt lộ quặng
+2383	Động đất
+2384	Phun trào
+2387	Mưa đá
+2389	Đã trú ẩn
+2393	Giông bão
+2394	Lốc xoáy
+2395	Núi lửa
+2396	Ấm áp gần lửa
+2398	Cần 
+2399	Pha thuốc
+2400	Pha
+2401	Nguyên liệu:
+2402	Không đủ nguyên liệu
+2403	Nấm Phát Sáng mọc ở vùng Đất khi có mưa bào tử. Uống thuốc trong túi để nhận hiệu ứng

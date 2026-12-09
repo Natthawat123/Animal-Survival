@@ -19,6 +19,7 @@ local AnimalModels = require(ReplicatedStorage.Shared.AnimalModels)
 local Classes = require(ReplicatedStorage.Shared.Classes)
 local Analytics = require(script.Parent.Analytics)
 local BossAbilities = require(script.Parent.BossAbilities)
+local RunStats = require(script.Parent.RunStats)
 
 local AnimalService = {}
 local active = {} -- [model] = data
@@ -28,6 +29,18 @@ local LEAP_WINDUP = 0.55 -- สายตะครุบ: ย่อตัวเ�
 
 function AnimalService:Init(ctx)
 	self.ctx = ctx
+	pcall(function()
+		local PhysicsService = game:GetService("PhysicsService")
+		for _, g in ipairs({ "Mobs", "Flora", "Bosses", "ASPlayers" }) do
+			if not PhysicsService:IsCollisionGroupRegistered(g) then
+				PhysicsService:RegisterCollisionGroup(g)
+			end
+		end
+		PhysicsService:CollisionGroupSetCollidable("Mobs", "Flora", false)
+		-- บอส: ตัวใหญ่ชนตัวผู้เล่นตอนเดิน/เหยียบ -> ฟิสิกส์ดีดผู้เล่นกระเด็นตกแมพ · ไม่ให้ชนกันเลย (ดาเมจสกิลคิดจากระยะอยู่แล้ว)
+		PhysicsService:CollisionGroupSetCollidable("Bosses", "Flora", false)
+		PhysicsService:CollisionGroupSetCollidable("Bosses", "ASPlayers", false)
+	end)
 	self.folder = Instance.new("Folder")
 	self.folder.Name = "Animals"
 	self.folder.Parent = Workspace
@@ -129,6 +142,17 @@ function AnimalService:Spawn(id, position, opts)
 	end)
 	if kind == "Boss" or kind == "Guardian" and info.Behaviour == "Boss" then
 		model:SetAttribute("IsBoss", true)
+	end
+	-- มอนบุก/บอส/จิ้งจอก: เดินทะลุต้นไม้ (กลุ่มชน Mobs ไม่ชน Flora) — ไม่ติดลำต้นระหว่างทางไปแคมป์
+	if kind == "Raid" or kind == "Boss" or kind == "Stalker" or (kind == "Guardian" and info.Behaviour == "Boss") then
+		local group = (kind == "Boss" or info.Behaviour == "Boss") and "Bosses" or "Mobs"
+		pcall(function()
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.CollisionGroup = group
+				end
+			end
+		end)
 	end
 	model.Parent = self.folder
 	pcall(function()
@@ -285,7 +309,10 @@ function AnimalService:TakeDamage(a, amount, attacker, opts)
 	local hum = a.Hum
 	local hp = math.max(0, hum.Health - amount)
 	if attacker then
+		RunStats.Add(attacker, "Damage", hum.Health - hp) -- ดาเมจที่เข้าจริง (ไม่นับส่วนที่เกินเลือดที่เหลือ)
 		a.LastAttacker = attacker
+		a.Hitters = a.Hitters or {} -- ทุกคนที่ช่วยตี (นับฆ่าเลเวลคลาสให้ทุกคน · Kill)
+		a.Hitters[attacker] = true
 		a.Provoked = attacker
 		a.ProvokedUntil = os.clock() + 12
 		if a.OnHurt then
@@ -409,7 +436,7 @@ function AnimalService:Kill(a, attacker)
 		for _, p in ipairs(Players:GetPlayers()) do
 			local c = p.Character
 			if c and (c:GetPivot().Position - pos).Magnitude < 260 then
-				self.ctx.Services.DataService:AddDiamonds(p, Classes.BossReward[a.Info.Element] or 5, "Defeated " .. a.Info.Thai)
+				self.ctx.Services.DataService:AddDiamonds(p, Classes.BossReward[a.Info.Element] or 2, "Defeated " .. a.Info.Thai)
 				local pd = self.ctx.Services.DataService:Get(p)
 				if pd then
 					pd.BossKills = (pd.BossKills or 0) + 1
@@ -435,6 +462,12 @@ function AnimalService:Kill(a, attacker)
 			pd.Kills = (pd.Kills or 0) + 1
 		end
 		ds:AddClassStat(receiver, "Kills", 1)
+		-- เลเวลคลาส: คนที่ช่วยตีตัวนี้ (ยังอยู่ในเซิร์ฟ) ได้นับฆ่าด้วย ไม่ใช่แค่คนตีปิดท้าย
+		for p in pairs(a.Hitters or {}) do
+			if p ~= receiver and typeof(p) == "Instance" and p.Parent then
+				ds:AddClassStat(p, "Kills", 1)
+			end
+		end
 		-- แวมไพร์ (Blood Bite): ฆ่ามอนได้เลือดคืนตามสัดส่วนเลือดสูงสุด
 		local surv = self.ctx.Services.SurvivalService
 		local pct = surv:Perk(receiver, "KillHealPct", 0)
@@ -471,6 +504,9 @@ function AnimalService:PickTarget(a)
 	local surv = self.ctx.Services.SurvivalService
 	local night = self.ctx.State:GetAttribute("Phase") == "Night"
 	local aggro = (info.Aggro or 60) * ((night and a.Kind ~= "Wild") and 1.3 or 1) -- สัตว์ป่าไม่ตาไวขึ้นตอนกลางคืน
+	if info.Element == "Earth" and self.ctx.State:GetAttribute("BW_Earth") == "DustStorm" then
+		aggro *= 1.5 -- พายุฝุ่นในไบโอมดิน: สัตว์ดินดุขึ้น
+	end
 	if a.Kind == "Boss" or a.Kind == "Guardian" then
 		aggro = math.max(aggro, 120)
 	end
@@ -504,6 +540,7 @@ end
 
 -- ฝูงบุกกลางคืน: เลือกตีของที่ใกล้ตัวที่สุด = คน (ในระยะมองเห็น) / กองไฟ (ตอนยังติด) / กำแพงที่พังได้
 --   คืนค่า "Player" | "Fire" | "Wall", กำแพง · เป้าเดิมได้แต้มต่อ RAID_STICK สตัด (กันสลับเป้าไปมา)
+local WALL_KINDS -- กำแพง/ประตู (ตั้งค่าด้านล่าง RaidGoal)
 local RAID_STICK = 5
 local FIRE_PAD = 8 -- รัศมีกองไฟ (วัดถึงขอบ ไม่ใช่กลางกอง)
 local WALL_PAD = 5 -- ครึ่งความกว้างกำแพงโดยประมาณ
@@ -526,10 +563,12 @@ function AnimalService:RaidGoal(a, target, dist)
 		offer("Fire", nil, self:CampDistance(pos) - FIRE_PAD)
 	end
 	if not a.Flying then
+		-- สิ่งก่อสร้างอื่นที่ไม่ใช่กำแพง (ป้อม/ตะเกียง/กล่อง/เสาธาตุ) ใกล้ตัว = ตีเหมือนเดิม
 		local aggro = (a.Info.Aggro or 60) * 1.3
 		for _, s in ipairs(self.ctx.Services.BuildingService:All()) do
-			local spec = Items.Structures[s:GetAttribute("Kind")]
-			if spec and spec.Breakable and not s:GetAttribute("Broken") and (s:GetAttribute("Health") or 0) > 0 then
+			local kind = s:GetAttribute("Kind")
+			local spec = Items.Structures[kind]
+			if spec and spec.Breakable and not WALL_KINDS[kind] and not s:GetAttribute("Broken") and (s:GetAttribute("Health") or 0) > 0 then
 				local d = (s:GetPivot().Position - pos).Magnitude - WALL_PAD
 				if d <= aggro then
 					offer("Wall", s, d)
@@ -537,8 +576,146 @@ function AnimalService:RaidGoal(a, target, dist)
 			end
 		end
 	end
+	-- กำแพง: ตีเฉพาะตอนขวางทางไปเป้าจริงๆ และหาช่องเข้าใกล้ๆ ไม่เจอ (มีช่อง/ประตูเปิด/กำแพงพัง = เดินลอดเข้าไปเลย)
+	a.GapPlan = nil
+	if not a.Flying and bestKind ~= "Wall" then
+		local goal
+		if bestKind == "Player" then
+			local r = charRoot(bestObj)
+			goal = r and r.Position
+		else
+			goal = self.ctx.CampPosition
+		end
+		if goal then
+			local plan, x, y = self:CachedWallPlan(a, goal)
+			if plan == "Wall" then
+				bestKind, bestObj = "Wall", x
+			elseif plan == "Gap" then
+				a.GapPlan = { In = x, Out = y }
+			end
+		end
+	end
 	a.RaidGoal, a.RaidWall = bestKind, bestKind == "Wall" and bestObj or nil
 	return bestKind, bestObj
+end
+
+-- ช่องทางเข้าในแนวกำแพง (สมดุล: หาไม่ไกล · ช่องต้องกว้างพอตัว · อ้อมไกลเกิน = ตีกำแพงตรงหน้าแทน)
+WALL_KINDS = { LogWall = true, StoneWall = true, WoodDoor = true }
+local GAP_SEARCH = 36 -- หาช่องไปตามแนวกำแพง ข้างละไม่เกินเท่านี้ (stud)
+local GAP_STEP = 4
+local GAP_DETOUR = 45 -- ทางอ้อมผ่านช่อง ยาวกว่าทางตรงได้ไม่เกินเท่านี้
+local GAP_RECHECK = 0.8 -- วิ: คิดแผนใหม่ทุกเท่านี้ (ประหยัด raycast)
+local wallParams = RaycastParams.new()
+wallParams.FilterType = Enum.RaycastFilterType.Include
+wallParams.RespectCanCollide = true -- บานประตูที่เปิดอยู่/กำแพงพัง (ปิดชน) = ทะลุได้
+local wallListAt = -100
+local function wallRayParams(self)
+	if os.clock() - wallListAt > 0.5 then
+		wallListAt = os.clock()
+		local list = {}
+		for _, s in ipairs(self.ctx.Services.BuildingService:All()) do
+			if not s:GetAttribute("Broken") then
+				table.insert(list, s)
+			end
+		end
+		wallParams.FilterDescendantsInstances = list
+	end
+	return wallParams
+end
+
+-- คืน nil (ทางโล่ง) | "Gap", จุดหน้าช่อง, จุดหลังช่อง | "Wall", กำแพงที่ขวาง
+function AnimalService:WallPlan(a, goal)
+	local pos = a.Root.Position
+	local flat = Vector3.new(goal.X - pos.X, 0, goal.Z - pos.Z)
+	local dist = flat.Magnitude
+	if dist < 3 then
+		return nil
+	end
+	local dir = flat / dist
+	local params = wallRayParams(self)
+	local rad = math.clamp(a.Radius * 0.5, 1, 3.5) -- ตัวใหญ่ = ต้องการช่องกว้างกว่า
+	local hit = Workspace:Spherecast(pos, rad, dir * dist, params)
+	if not hit then
+		return nil
+	end
+	local wall = hit.Instance
+	while wall and not wall:GetAttribute("Kind") do
+		wall = wall.Parent
+	end
+	local kind = wall and wall:GetAttribute("Kind")
+	if not (kind and Items.Structures[kind]) then
+		return nil
+	end
+	local n = Vector3.new(hit.Normal.X, 0, hit.Normal.Z)
+	n = n.Magnitude > 0.2 and n.Unit or -dir
+	if n:Dot(dir) > 0 then
+		n = -n -- หันออกมาทางฝั่งสัตว์
+	end
+	local t = Vector3.new(-n.Z, 0, n.X)
+	local base = pos + dir * hit.Distance -- ตำแหน่งตัวตอนชนกำแพง (ฝั่งเรา)
+	local wallToGoal = Vector3.new(goal.X - base.X, 0, goal.Z - base.Z).Magnitude
+	for k = 1, math.floor(GAP_SEARCH / GAP_STEP) do
+		for _, sgn in ipairs({ 1, -1 }) do
+			local c = base + t * (k * GAP_STEP * sgn) + n * 1.5
+			local toGoal = Vector3.new(goal.X - c.X, 0, goal.Z - c.Z)
+			local detour = (c - pos).Magnitude + toGoal.Magnitude - dist
+			if detour <= GAP_DETOUR then
+				-- ลอดผ่านได้: จากจุดนั้นเดินไปทางเป้าแล้วพ้นแนวกำแพงชั้นนี้ (ชนชั้นใน = ยังนับว่าผ่านชั้นนี้)
+				local thru = Workspace:Spherecast(c, rad, toGoal, params)
+				local passed = not thru
+				if thru then
+					local hp = c + toGoal.Unit * thru.Distance
+					passed = Vector3.new(goal.X - hp.X, 0, goal.Z - hp.Z).Magnitude < wallToGoal - 4
+				end
+				-- เดินไปถึงหน้าช่องได้ (ไม่มีกำแพงอื่นขวาง)
+				if passed and not Workspace:Spherecast(pos, rad, c - pos, params) then
+					return "Gap", c, c + toGoal.Unit * math.min(14 + rad * 2, toGoal.Magnitude)
+				end
+			end
+		end
+	end
+	if Items.Structures[kind].Breakable then
+		return "Wall", wall
+	end
+	return nil -- ขวางด้วยของที่พังไม่ได้ (เตียง) และไม่มีช่อง: เดินตรงไป (ติดแล้วกระโดดข้าม)
+end
+
+function AnimalService:CachedWallPlan(a, goal)
+	local now = os.clock()
+	local c = a.WallPlanCache
+	if c and now < c.Until and (c.Goal - goal).Magnitude < 12 and (c.Kind ~= "Wall" or (c.A.Parent and not c.A:GetAttribute("Broken"))) then
+		return c.Kind, c.A, c.B
+	end
+	local kind, x, y = self:WallPlan(a, goal)
+	a.WallPlanCache = { Until = now + GAP_RECHECK, Goal = goal, Kind = kind, A = x, B = y }
+	return kind, x, y
+end
+
+-- จุดที่ควรเดินไปตอนนี้: มีแผนลอดช่อง = ไปหน้าช่องก่อน แล้วเดินผ่านออกอีกฝั่ง · ไม่มี = ไปเป้าตรงๆ
+function AnimalService:GapGoal(a, goal)
+	local g = a.GapPlan
+	if not g then
+		a.GapPassing = nil
+		return goal
+	end
+	local pos = a.Root.Position
+	local function near(p, r)
+		return Vector3.new(p.X - pos.X, 0, p.Z - pos.Z).Magnitude < r
+	end
+	if a.GapPassing and a.GapPassing ~= g.In then
+		a.GapPassing = nil
+	end
+	if not a.GapPassing and near(g.In, 3 + a.Radius * 0.6) then
+		a.GapPassing = g.In
+	end
+	if a.GapPassing then
+		if near(g.Out, 3) then
+			a.GapPlan, a.GapPassing, a.WallPlanCache = nil, nil, nil
+			return goal
+		end
+		return g.Out
+	end
+	return g.In
 end
 
 ---------------------------------------------------------------- การเคลื่อนที่
@@ -580,6 +757,58 @@ function AnimalService:MoveTo(a, pos, speedFactor)
 	end
 	hum:MoveTo(pos)
 	a.Moving = true
+end
+
+---------------------------------------------------------------- เลี่ยงต้นไม้ (มอนบุก)
+-- มองทางข้างหน้าด้วย spherecast เฉพาะต้นไม้ · ทางตรงโล่ง = เดินตรง · มีต้นไม้ขวาง = ลองเลี้ยว 35/60/90/120°
+--   (จำฝั่งที่เลี้ยวไว้ ไม่สลับซ้ายขวาไปมา) · ทางตันรอบด้าน = เดินตรง (กลุ่มชน Mobs ทะลุต้นไม้ได้ ไม่ติดค้าง)
+local treeParams = RaycastParams.new()
+treeParams.FilterType = Enum.RaycastFilterType.Include
+local treeListAt = -100
+local function treeRayParams()
+	if os.clock() - treeListAt > 8 then
+		treeListAt = os.clock()
+		local list = {}
+		for _, n in ipairs(game:GetService("CollectionService"):GetTagged("ResourceNode")) do
+			if n:GetAttribute("Node") == "Tree" and n.Parent then
+				table.insert(list, n)
+			end
+		end
+		treeParams.FilterDescendantsInstances = list
+	end
+	return treeParams
+end
+
+function AnimalService:SteerTo(a, goal, speedFactor)
+	local pos = a.Root.Position
+	local to = (goal - pos) * Vector3.new(1, 0, 1)
+	local dist = to.Magnitude
+	if dist < 3 or a.Flying then
+		return self:MoveTo(a, goal, speedFactor)
+	end
+	local dir = to / dist
+	local look = math.min(dist, 10 + a.Radius * 1.5)
+	local rad = math.clamp(a.Radius * 0.5, 1.5, 5)
+	local params = treeRayParams()
+	local function clear(d)
+		return Workspace:Spherecast(pos, rad, d * look, params) == nil
+	end
+	if clear(dir) then
+		a.SteerSide = nil
+		return self:MoveTo(a, goal, speedFactor)
+	end
+	local side = a.SteerSide or (self.rng:NextNumber() < 0.5 and 1 or -1)
+	for _, deg in ipairs({ 35, 60, 90, 120 }) do
+		for _, sgn in ipairs({ side, -side }) do
+			local r = math.rad(deg * sgn)
+			local d = Vector3.new(dir.X * math.cos(r) - dir.Z * math.sin(r), 0, dir.X * math.sin(r) + dir.Z * math.cos(r))
+			if clear(d) then
+				a.SteerSide = sgn
+				return self:MoveTo(a, pos + d * look, speedFactor)
+			end
+		end
+	end
+	return self:MoveTo(a, goal, speedFactor)
 end
 
 function AnimalService:Stop(a)
@@ -1188,10 +1417,19 @@ function AnimalService:ThinkHostile(a, now)
 				self:DashTelegraph(a, a.LeapDir, math.clamp(d.Magnitude + 4, 10, 26), a.Radius * 2 + 3, LEAP_WINDUP)
 				return
 			end
-			self:MoveTo(a, r.Position, 1)
+			if a.Kind == "Raid" then
+				local g = self:GapGoal(a, r.Position)
+				if g ~= r.Position then
+					self:MoveTo(a, g, 1) -- ลอดช่องกำแพง: เดินตรงเป๊ะ (ไม่เลี้ยวหลบต้นไม้จนพลาดช่อง)
+				else
+					self:SteerTo(a, r.Position, 1)
+				end
+			else
+				self:MoveTo(a, r.Position, 1)
+			end
 			a.State = "Chase"
 			local blocking = self:CheckStuck(a, now)
-			if blocking then
+			if blocking and not a.GapPlan then -- กำลังลอดช่อง (เบียดกันติด) = กระโดดเฉยๆ ไม่ทุบกำแพง
 				self:AttackStructure(a, blocking, now)
 			end
 		end
@@ -1203,7 +1441,7 @@ function AnimalService:ThinkHostile(a, now)
 			self:AttackStructure(a, w, now)
 			a.State = "Attack"
 		else
-			self:MoveTo(a, wp, 1)
+			self:SteerTo(a, wp, 1)
 			a.State = "Raid"
 			local blocking = self:CheckStuck(a, now)
 			if blocking then
@@ -1217,10 +1455,15 @@ function AnimalService:ThinkHostile(a, now)
 			self:AttackFire(a, now)
 			a.State = "Attack"
 		else
-			self:MoveTo(a, self.ctx.CampPosition, 1)
+			local g = self:GapGoal(a, self.ctx.CampPosition)
+			if g ~= self.ctx.CampPosition then
+				self:MoveTo(a, g, 1) -- ลอดช่องกำแพงเข้าแคมป์
+			else
+				self:SteerTo(a, self.ctx.CampPosition, 1) -- เดินอ้อมต้นไม้
+			end
 			a.State = "Raid"
 			local blocking = self:CheckStuck(a, now)
-			if blocking then
+			if blocking and not a.GapPlan then
 				self:AttackStructure(a, blocking, now)
 			end
 		end
@@ -1385,8 +1628,10 @@ function AnimalService:ThinkStalker(a, now)
 		if r.Position.Y > FESTIVAL_Y then
 			return nil -- อยู่ในมิติลอยกระทง (บนฟ้า): จิ้งจอกเข้าไม่ได้ (เดิมวาปตามเข้าไปกัดได้)
 		end
+		-- ถือคบไฟ = จิ้งจอกไม่กล้าเข้าใกล้ (เฉพาะคบไฟ · คทา/ดาบเรืองแสงมี Light แค่ให้แสงสวย ไม่กันจิ้งจอก
+		--   เดิมเช็ก tool.Light -> คลาสสายเวทถือคทาอยู่ = จิ้งจอกไม่ไล่เลย ดูเหมือนบัค)
 		local _, tool = self.ctx.Services.CombatService.EquippedTool(p)
-		if tool and tool.Light then
+		if tool and tool.Kind == "Torch" then
 			return nil
 		end
 		return r
@@ -1810,8 +2055,17 @@ function AnimalService:WildTick()
 			wet += 1
 		end
 	end
-	if wet < Config.MaxWaterAnimals * (phase == "Night" and 0.5 or 1) then
-		self:SpawnAquaticNear(players[self.rng:NextInteger(1, #players)])
+	-- วาฬตาย/หาย -> พักเกิดใหม่ (เดิมเติมโควตาทันที = ฆ่าแล้วโผล่ตัวใหม่เลย) · เกิดทีละตัวเว้นช่วง
+	local now = os.clock()
+	if self.lastWet and wet < self.lastWet then
+		self.nextWater = math.max(self.nextWater or 0, now + Config.WaterRespawnDelay)
+	end
+	self.lastWet = wet
+	if wet < Config.MaxWaterAnimals * (phase == "Night" and 0.5 or 1) and now >= (self.nextWater or 0) then
+		if self:SpawnAquaticNear(players[self.rng:NextInteger(1, #players)]) then
+			self.lastWet = wet + 1
+			self.nextWater = now + Config.WaterSpawnGap
+		end
 	end
 end
 
