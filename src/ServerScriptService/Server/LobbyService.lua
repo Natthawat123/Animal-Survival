@@ -402,7 +402,9 @@ local function classesTent(self, parent, cf)
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local chars = assets and assets:FindFirstChild("Characters")
 	-- คนขายคลาส: ลุงโพกผ้า (Arbang · Import จาก 3D Model/home/arbang.glb) · ยังไม่ได้ Import = เจ้าหน้าที่อุทยานเดิม
-	local src = chars and (chars:FindFirstChild("Arbang") or chars:FindFirstChild("Scout"))
+	-- ช่วงคริสต์มาส (Config.Christmas.Enabled) ใช้ชุดคริสต์มาส ArbangXmas (3D Model/class/ตัวขายคลาส/คริสมัส/arbang.glb)
+	local xmasOn = Config.Christmas and Config.Christmas.Enabled
+	local src = chars and ((xmasOn and chars:FindFirstChild("ArbangXmas")) or chars:FindFirstChild("Arbang") or chars:FindFirstChild("Scout"))
 	if src then
 		local npc = src:Clone()
 		npc.Name = "CounselorModel"
@@ -496,6 +498,300 @@ local function classesTent(self, parent, cf)
 	sl.Parent = spot
 end
 
+-- คริสต์มาส: ต้นคริสต์มาส + ซานต้า (โมเดลจาก 3D Model/lobby/คริสมัส -> Import 3D -> assets/rbxm/Props/Xmas*.rbxmx)
+--   วางกลางลานหินระหว่างประตูวาป 4 บาน หันหน้าหาจุดเกิด · ต้นไม้หลัง ซานต้าหน้า · แต่งลูกบอล/ไฟเกลียว/ดาว/กล่องของขวัญ · กดที่ซานต้า = Ruby 2-5 วันละครั้ง (DataService:ClaimSanta)
+local XMAS_TREE_H, SANTA_H = 54, 5.6 -- ความสูง (stud) · ต้นคริสต์มาสใหญ่ 3 เท่าของรอบแรก · ซานต้าสูงเท่าคนขายคลาส (5.6)
+local SANTA_YAW, TREE_YAW = 0, 0 -- มุมแก้ทิศหน้าโมเดล (องศา) ถ้า Import 3D แล้วหันผิดทาง
+local TREE_RATIO = 1.082 / 1.7 -- กว้าง/สูง ของโมเดลต้นไม้ (ตามไฟล์)
+local XMAS_BALL = { C(220, 30, 40), C(255, 196, 40), C(225, 230, 240), C(40, 110, 230), C(200, 40, 160) }
+local XMAS_LIGHT = { C(255, 70, 70), C(255, 220, 80), C(90, 220, 255), C(120, 255, 120), C(255, 130, 230) }
+local XMAS_GIFT = { { C(210, 40, 50), C(255, 215, 80) }, { C(40, 150, 70), C(255, 60, 60) }, { C(60, 110, 220), C(255, 255, 255) },
+	{ C(255, 200, 60), C(200, 40, 60) }, { C(160, 70, 200), C(255, 220, 120) }, { C(240, 240, 245), C(220, 30, 40) } }
+
+local function xmasBit(parent, props)
+	props.CanCollide, props.CanQuery, props.CanTouch, props.CastShadow = false, false, false, false
+	return P(parent, props)
+end
+
+local function sparkleEmitter(color, rate, size)
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = typeof(color) == "ColorSequence" and color or ColorSequence.new(color)
+	e.Size = NumberSequence.new(size or 0.8)
+	e.Lifetime = NumberRange.new(0.8, 1.6)
+	e.Rate = rate or 8
+	e.Speed = NumberRange.new(0.3, 1)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.LightEmission = 1
+	return e
+end
+
+-- ต้นคริสต์มาส 1 ต้น (โมเดล XmasTree) + แต่ง: ลูกบอลเงาวาว / ไฟเกลียว / ดาวทอง / ประกาย · bulbs = เก็บหลอดไว้กระพริบ
+local function xmasTree(parent, treeCf, H, rng, bulbs, opts)
+	opts = opts or {}
+	local W = H * TREE_RATIO
+	local function radius(h) -- รัศมีพุ่มที่ความสูง h (0-1): พุ่มเริ่ม ~17% แหลมที่ยอด
+		return h < 0.17 and 0 or W / 2 * (1 - h) / 0.83
+	end
+	local tree = PropBuilder.Imported("XmasTree", treeCf * ANG(0, math.rad(TREE_YAW), 0), W, parent, true)
+	if not tree then
+		warn("[AS] XmasTree model missing (Import 3D 3D Model/lobby/พร้อมImport/XmasTree.glb then tools/extract_imported.py)")
+	end
+	local deco = Instance.new("Folder")
+	deco.Name = "TreeDeco"
+	deco.Parent = parent
+	local rows = H >= 30 and 7 or 4
+	for r = 0, rows - 1 do
+		local h = 0.24 + r * (0.62 / (rows - 1))
+		local rad = radius(h) * 0.86
+		local n = math.max(4, math.floor(rad * 1.25))
+		local off = rng:NextNumber(0, math.pi * 2)
+		for k = 1, n do
+			local a = off + k / n * math.pi * 2 + rng:NextNumber(-0.15, 0.15)
+			local size = 0.7 + rad * 0.07
+			xmasBit(deco, { Name = "Ornament", Shape = Enum.PartType.Ball, Size = V(size, size, size),
+				CFrame = treeCf * CF(math.cos(a) * rad, H * h - size * 0.3, math.sin(a) * rad),
+				Color = XMAS_BALL[(k + r) % #XMAS_BALL + 1], Material = Enum.Material.SmoothPlastic, Reflectance = 0.35 })
+		end
+	end
+	local steps = math.floor(H * 2.2)
+	local turns = H >= 30 and 4.5 or 3
+	for i = 0, steps do
+		local t = i / steps
+		local h = 0.2 + t * 0.74
+		local rad = radius(h) * 0.93
+		local a = t * turns * math.pi * 2
+		local b = xmasBit(deco, { Name = "Bulb", Shape = Enum.PartType.Ball, Size = V(0.55, 0.55, 0.55),
+			CFrame = treeCf * CF(math.cos(a) * rad, H * h, math.sin(a) * rad), Color = XMAS_LIGHT[i % #XMAS_LIGHT + 1], Material = Enum.Material.Neon })
+		if bulbs then
+			table.insert(bulbs, b)
+		end
+	end
+	-- ดาวทองบนยอด (ป้ายรูปดาวหันหาผู้เล่นเสมอ) + แสง
+	local top = (treeCf * CF(0, H + H * 0.022, 0)).Position
+	local star = xmasBit(deco, { Name = "XmasStar", Shape = Enum.PartType.Ball, Size = V(1, 1, 1) * (H / 30), CFrame = CF(top), Color = C(255, 222, 90), Material = Enum.Material.Neon })
+	local sg = Instance.new("BillboardGui")
+	sg.Size = UDim2.fromScale(H / 5, H / 5)
+	sg.LightInfluence = 0
+	sg.MaxDistance = 500
+	sg.Parent = star
+	local st = Instance.new("TextLabel")
+	st.Size = UDim2.fromScale(1, 1)
+	st.BackgroundTransparency = 1
+	st.Text = "⭐"
+	st.TextScaled = true
+	st.Parent = sg
+	st:SetAttribute("NoTranslate", true)
+	light(star, C(255, 214, 120), H * 0.8, 2)
+	sparkleEmitter(C(255, 230, 130), 8, 0.9).Parent = star
+	if opts.Glow ~= false then
+		local cloud = xmasBit(deco, { Name = "XmasGlow", Size = V(W * 0.8, H * 0.7, W * 0.8), CFrame = treeCf * CF(0, H * 0.5, 0), Transparency = 1 })
+		sparkleEmitter(ColorSequence.new({ ColorSequenceKeypoint.new(0, XMAS_LIGHT[1]), ColorSequenceKeypoint.new(0.5, XMAS_LIGHT[2]), ColorSequenceKeypoint.new(1, XMAS_LIGHT[3]) }), 14, 0.6).Parent = cloud
+		light(cloud, C(255, 190, 140), H * 0.6, 1)
+	end
+	return tree, W
+end
+
+-- กล่องของขวัญ (ริบบิ้นไขว้ + โบว์)
+local function xmasGift(parent, cf, s, col)
+	xmasBit(parent, { Name = "Gift", Size = V(s, s, s), CFrame = cf * CF(0, s / 2, 0), Color = col[1], Material = Enum.Material.SmoothPlastic })
+	xmasBit(parent, { Name = "Ribbon", Size = V(s * 0.2, s + 0.04, s + 0.04), CFrame = cf * CF(0, s / 2, 0), Color = col[2], Material = Enum.Material.SmoothPlastic })
+	xmasBit(parent, { Name = "Ribbon", Size = V(s + 0.04, s + 0.04, s * 0.2), CFrame = cf * CF(0, s / 2, 0), Color = col[2], Material = Enum.Material.SmoothPlastic })
+	for _, yaw in ipairs({ 45, -45 }) do
+		xmasBit(parent, { Name = "Bow", Shape = Enum.PartType.Ball, Size = V(s * 0.45, s * 0.25, s * 0.25), CFrame = cf * CF(0, s + 0.08, 0) * ANG(0, math.rad(yaw), 0) * CF(s * 0.16, 0, 0),
+			Color = col[2], Material = Enum.Material.SmoothPlastic })
+	end
+end
+
+-- หิมะตกทั่วล็อบบี้: แผ่นล่องหนเหนือค่าย ปล่อยเกล็ดนุ่ม (ควันขาว) + เกล็ดวิบวับ ลงมาทั้งค่าย
+local function lobbySnow(parent, cf, size)
+	local sky = xmasBit(parent, { Name = "LobbySnow", Size = size, CFrame = cf, Transparency = 1 })
+	local flake = Instance.new("ParticleEmitter")
+	flake.Name = "Flakes"
+	flake.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	flake.EmissionDirection = Enum.NormalId.Bottom
+	flake.Rate = 110
+	flake.Lifetime = NumberRange.new(26, 30)
+	flake.Speed = NumberRange.new(1.4, 1.9)
+	flake.SpreadAngle = Vector2.new(12, 12)
+	flake.Acceleration = V(0.12, 0, 0.06)
+	flake.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.55, 0.25), NumberSequenceKeypoint.new(1, 0.45, 0.2) })
+	flake.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.06, 0.05), NumberSequenceKeypoint.new(0.9, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	flake.Color = ColorSequence.new(C(255, 255, 255), C(225, 240, 255))
+	flake.LightEmission = 0.35
+	flake.LightInfluence = 0.4
+	flake.Rotation = NumberRange.new(0, 360)
+	flake.RotSpeed = NumberRange.new(-60, 60)
+	flake.Parent = sky
+	local glint = flake:Clone()
+	glint.Name = "Glints"
+	glint.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	glint.Rate = 14
+	glint.Size = NumberSequence.new(0.7)
+	glint.LightEmission = 1
+	glint.Parent = sky
+	return sky
+end
+
+local function xmasCorner(self, parent, base, cf, faceTo)
+	local cfg = Config.Christmas
+	if not (cfg and cfg.Enabled) then
+		return
+	end
+	local m = Instance.new("Model")
+	m.Name = "Christmas"
+	m.Parent = parent
+	local rng = Random.new(1225)
+	local bulbs = {}
+	-- frame หันหน้า (-Z) ไปทางจุดเกิด: ต้นไม้อยู่หลัง (+Z) ซานต้ายืนหน้า (-Z)
+	local c = cf.Position
+	local frame = CFrame.lookAt(c, V(faceTo.X, c.Y, faceTo.Z))
+	local treeCf = frame * CF(0, 0, 6)
+	local _, W = xmasTree(m, treeCf, XMAS_TREE_H, rng, bulbs)
+	local santaCf = frame * CF(0, 0, 6 - W / 2 - 1.5) -- ยืนหน้าขอบพุ่มต้นไม้
+	local santa = PropBuilder.Imported("XmasSanta", santaCf * ANG(0, math.rad(SANTA_YAW), 0), SANTA_H * 1.521 / 1.7, m, true)
+	if not santa then
+		warn("[AS] XmasSanta model missing (Import 3D 3D Model/lobby/พร้อมImport/XmasSanta.glb then tools/extract_imported.py)")
+	end
+	local deco = Instance.new("Folder")
+	deco.Name = "LobbyDeco"
+	deco.Parent = m
+	-- กองของขวัญรอบโคนต้นใหญ่ (ด้านหน้า)
+	local gi = 0
+	for _, g in ipairs({ { -150, 1.0 }, { -115, 0.8 }, { -75, 1.15 }, { -40, 0.9 }, { 140, 0.85 }, { 100, 1.05 }, { 60, 0.75 }, { 20, 0.95 } }) do
+		gi += 1
+		local a = math.rad(g[1] + 90)
+		local s = g[2] * 2.6
+		local d = W * 0.3 + s * 0.5
+		xmasGift(deco, treeCf * CF(math.cos(a) * d, 0, -math.abs(math.sin(a)) * d) * ANG(0, rng:NextNumber(-0.6, 0.6), 0), s, XMAS_GIFT[(gi - 1) % #XMAS_GIFT + 1])
+	end
+	-- กำแพงค่าย: หิมะเกาะบนกำแพง + ไฟสายห้อยโค้งด้านใน (กำแพงสูง 11 + ขอบ 0.8)
+	local FX, FZ0, FZ1 = 120, -112, 104
+	local WALL_TOP = 1 + 11 + 0.8
+	local center = V(0, 0, (FZ0 + FZ1) / 2)
+	for _, run in ipairs({ { -FX, FZ0, FX, FZ0 }, { FX, FZ0, FX, FZ1 }, { FX, FZ1, -FX, FZ1 }, { -FX, FZ1, -FX, FZ0 } }) do
+		local a, b = V(run[1], 0, run[2]), V(run[3], 0, run[4])
+		local len = (b - a).Magnitude
+		local dir = (b - a).Unit
+		local mid = (a + b) / 2
+		local inward = (center - mid) * V(1, 0, 1)
+		inward = inward.Unit
+		local runCf = base * CFrame.lookAt(mid, mid + dir)
+		xmasBit(deco, { Name = "WallSnow", Size = V(4.4, 0.45, len + 4), CFrame = runCf * CF(0, WALL_TOP + 0.2, 0), Color = C(248, 251, 255), Material = Enum.Material.Snow })
+		local SPAN = 16
+		local nSpan = math.floor(len / SPAN)
+		for k = 0, nSpan - 1 do
+			for j = 0, 7 do
+				local t = j / 8
+				local p = a + dir * (len * (k + t) / nSpan) + inward * 2.4
+				local y = WALL_TOP - 0.6 - math.sin(t * math.pi) * 1.8
+				xmasBit(deco, { Name = "WallBulb", Shape = Enum.PartType.Ball, Size = V(0.6, 0.6, 0.6), CFrame = base * CF(p.X, y, p.Z),
+					Color = XMAS_LIGHT[(k * 8 + j) % #XMAS_LIGHT + 1], Material = Enum.Material.Neon })
+			end
+		end
+	end
+	-- หิมะเกาะพื้น = เปลี่ยนวัสดุ Terrain หญ้า -> หิมะ (ReplaceMaterial ไม่แตะรูปทรงพื้น -> แนบพื้นจริง ไม่ลอย ไม่นูน)
+	--   หย่อมหิมะกระจายทั่วลาน + แนวหิมะตามโคนกำแพงด้านใน + รอบโคนต้นใหญ่ (เว้นวงแท่นประตูวาป)
+	local terrain = Workspace.Terrain
+	local function snowBox(x0, z0, x1, z1, mats)
+		local p0 = (base * CF(math.min(x0, x1), -8, math.min(z0, z1))).Position
+		local p1 = (base * CF(math.max(x0, x1), 6, math.max(z0, z1))).Position
+		local region = Region3.new(p0, p1):ExpandToGrid(4)
+		for _, mat in ipairs(mats or { Enum.Material.Grass }) do
+			pcall(function()
+				terrain:ReplaceMaterial(region, 4, mat, Enum.Material.Snow)
+			end)
+		end
+	end
+	local function snowBlob(x, z, r, mats)
+		for _ = 1, 3 do
+			local ox, oz = rng:NextNumber(-r * 0.5, r * 0.5), rng:NextNumber(-r * 0.5, r * 0.5)
+			local hx, hz = rng:NextNumber(r * 0.35, r * 0.7), rng:NextNumber(r * 0.35, r * 0.7)
+			snowBox(x + ox - hx, z + oz - hz, x + ox + hx, z + oz + hz, mats)
+		end
+	end
+	for _, run in ipairs({ { -FX, FZ0, FX, FZ0 }, { FX, FZ0, FX, FZ1 }, { FX, FZ1, -FX, FZ1 }, { -FX, FZ1, -FX, FZ0 } }) do
+		local a, b = V(run[1], 0, run[2]), V(run[3], 0, run[4])
+		local len = (b - a).Magnitude
+		local dir = (b - a).Unit
+		local inward = ((center - (a + b) / 2) * V(1, 0, 1)).Unit
+		for k = 0, math.floor(len / 8) do
+			local p = a + dir * (k * 8) + inward * rng:NextNumber(3, 7)
+			snowBlob(p.X, p.Z, rng:NextNumber(5, 9))
+		end
+	end
+	local GX, GZ = 52, 8
+	local placed = 0
+	for _ = 1, 400 do
+		if placed >= 55 then
+			break
+		end
+		local x, z = rng:NextNumber(-FX + 8, FX - 8), rng:NextNumber(FZ0 + 8, FZ1 - 8)
+		local dg = (V(x, 0, z) - V(GX, 0, GZ)).Magnitude
+		if dg > 26 and not (dg > 32 and dg < 62) then
+			placed += 1
+			snowBlob(x, z, rng:NextNumber(6, 12))
+		end
+	end
+	local tp = base:PointToObjectSpace(treeCf.Position)
+	for k = 1, 8 do
+		local a = k / 8 * math.pi * 2
+		snowBlob(tp.X + math.cos(a) * W * 0.4, tp.Z + math.sin(a) * W * 0.4, 6, { Enum.Material.Grass, Enum.Material.Cobblestone })
+	end
+	-- หิมะตกทั่วค่าย
+	lobbySnow(m, base * CF(0, 48, (FZ0 + FZ1) / 2), V(FX * 2 + 30, 1, FZ1 - FZ0 + 30))
+	-- ไฟต้นไม้กระพริบ: สลับสว่าง/หรี่ทีละกลุ่ม (ทุก 0.8 วิ)
+	task.spawn(function()
+		local tick = 0
+		while m.Parent do
+			tick += 1
+			for i, b in ipairs(bulbs) do
+				local dim = (i + tick) % 3 == 0
+				if (b.Transparency > 0) ~= dim then
+					b.Transparency = dim and 0.65 or 0
+				end
+			end
+			task.wait(1.4)
+		end
+	end)
+	-- จุดกดรับของขวัญ (ตัวซานต้า · ถ้าโมเดลยังไม่มีก็ยังกดได้ที่จุดเดิม)
+	local anchor = P(m, { Name = "SantaPrompt", Size = V(5, SANTA_H, 5), CFrame = santaCf * CF(0, SANTA_H / 2, 0), Transparency = 1, CanCollide = false, CanQuery = false })
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromScale(14, 4)
+	bb.StudsOffset = V(0, SANTA_H / 2 + 3, 0)
+	bb.MaxDistance = 140
+	bb.LightInfluence = 0
+	bb.Parent = anchor
+	local t = Instance.new("TextLabel")
+	t.Size = UDim2.fromScale(1, 0.6)
+	t.BackgroundTransparency = 1
+	t.Text = "Merry Christmas! 🎅"
+	t.TextScaled = true
+	t.Font = Enum.Font.GothamBlack
+	t.TextColor3 = C(255, 96, 96)
+	t.Parent = bb
+	local s1 = Instance.new("UIStroke")
+	s1.Thickness, s1.Color, s1.Parent = 2.5, C(255, 255, 255), t
+	local t2 = Instance.new("TextLabel")
+	t2.Size = UDim2.fromScale(1, 0.38)
+	t2.Position = UDim2.fromScale(0, 0.62)
+	t2.BackgroundTransparency = 1
+	t2.Text = string.format("- Free %d-%d Ruby every day -", cfg.Min or 2, cfg.Max or 5)
+	t2.TextScaled = true
+	t2.Font = Enum.Font.GothamBold
+	t2.TextColor3 = C(255, 255, 255)
+	t2.Parent = bb
+	local s2 = Instance.new("UIStroke")
+	s2.Thickness, s2.Color, s2.Parent = 2, C(20, 90, 40), t2
+	prompt(anchor, "Claim Gift", "Santa", Enum.KeyCode.E, 14).Triggered:Connect(function(p)
+		local n = self.ctx.Services.DataService:ClaimSanta(p)
+		if n then
+			self.ctx.Remotes.Get("Cinematic"):FireClient(p, "Purchased", { Kind = "Santa", Diamonds = n })
+		end
+	end)
+	return m
+end
+
 -- หม้อรางวัลประจำวัน (หม้อดำ น้ำเขียวเรืองแสง)
 -- ป้ายโค้ดเล็ก ๆ ข้างจุดเกิด: โค้ดที่ตั้ง Sign ไว้ใน Codes.lua (เรียงตามเลข · หมดอายุไม่ขึ้น)
 local function codesSign(parent, cf, faceTo)
@@ -515,50 +811,108 @@ local function codesSign(parent, cf, faceTo)
 	if #list == 0 then
 		return
 	end
+	-- ธีมฤดูหนาว/คริสต์มาส (เข้ากับล็อบบี้หิมะ + ไฟประดับ): เสาลายลูกกวาด · หิมะบนหลังคา · ไฟประดับ · กล่องของขวัญ
 	local at = CFrame.lookAt(cf.Position, Vector3.new(faceTo.X, cf.Position.Y, faceTo.Z))
-	local W, H = 10, 2.2 + #list * 1.05
+	local W, H = 12, 2.9 + #list * 1.25
 	local postH = 3.2
-	for _, x in ipairs({ -W / 2 + 0.5, W / 2 - 0.5 }) do
-		P(parent, { Size = V(0.5, postH + H, 0.5), CFrame = at * CF(x, (postH + H) / 2, 0.15), Color = C(86, 58, 36), Material = Enum.Material.Wood })
+	local RED, WHITE = C(214, 40, 44), C(250, 246, 240)
+	for _, x in ipairs({ -W / 2 + 0.45, W / 2 - 0.45 }) do
+		local n = math.ceil((postH + H) / 0.7)
+		for k = 0, n - 1 do
+			local y = k * 0.7 + 0.35
+			cyl(parent, 0.72, 0.55, at * CF(x, y, 0.15), k % 2 == 0 and RED or WHITE, Enum.Material.SmoothPlastic)
+		end
+		P(parent, { Shape = Enum.PartType.Ball, Size = V(0.8, 0.8, 0.8), CFrame = at * CF(x, n * 0.7 + 0.25, 0.15), Color = C(255, 205, 70), Material = Enum.Material.Neon, CanCollide = false })
 	end
-	local board = P(parent, { Name = "CodesSign", Size = V(W, H, 0.35), CFrame = at * CF(0, postH + H / 2, 0), Color = C(70, 46, 30), Material = Enum.Material.WoodPlanks })
-	P(parent, { ClassName = "WedgePart", Size = V(W + 0.8, 0.7, 0.9), CFrame = at * CF(0, postH + H + 0.35, 0), Color = C(120, 64, 40), Material = Enum.Material.WoodPlanks })
-	local lamp = P(parent, { Size = V(0.4, 0.4, 0.4), CFrame = at * CF(0, postH + H + 0.2, -0.6), Color = C(255, 214, 150), Material = Enum.Material.Neon, CanCollide = false })
-	light(lamp, C(255, 200, 130), 12, 1.2)
+	-- ป้ายไม้ + กรอบไม้เข้ม
+	local board = P(parent, { Name = "CodesSign", Size = V(W, H, 0.35), CFrame = at * CF(0, postH + H / 2, 0), Color = C(74, 46, 28), Material = Enum.Material.WoodPlanks })
+	for _, e in ipairs({ { 0, H / 2, W + 0.3, 0.3 }, { 0, -H / 2, W + 0.3, 0.3 } }) do
+		P(parent, { Size = V(e[3], e[4], 0.5), CFrame = at * CF(e[1], postH + H / 2 + e[2], 0), Color = C(110, 66, 36), Material = Enum.Material.Wood })
+	end
+	-- หลังคา + หิมะ
+	P(parent, { ClassName = "WedgePart", Size = V(W + 1.2, 0.8, 1.1), CFrame = at * CF(0, postH + H + 0.55, 0), Color = C(120, 40, 36), Material = Enum.Material.WoodPlanks })
+	P(parent, { Size = V(W + 1.3, 0.35, 1.25), CFrame = at * CF(0, postH + H + 1.02, 0.02), Color = WHITE, Material = Enum.Material.Snow })
+	for k = -2, 2 do
+		P(parent, { Shape = Enum.PartType.Ball, Size = V(1.1, 0.6, 1.1), CFrame = at * CF(k * (W / 5), postH + H + 1.15, 0), Color = WHITE, Material = Enum.Material.Snow, CanCollide = false })
+	end
+	-- ไฟประดับตามขอบบน (สลับสี)
+	local BULB = { C(255, 70, 70), C(80, 230, 110), C(255, 210, 70), C(90, 170, 255) }
+	local nb = 9
+	for k = 0, nb - 1 do
+		local x = -W / 2 + 0.6 + k * (W - 1.2) / (nb - 1)
+		local sag = math.sin(k / (nb - 1) * math.pi) * 0.25
+		local bulb = P(parent, { Shape = Enum.PartType.Ball, Size = V(0.32, 0.42, 0.32), CFrame = at * CF(x, postH + H - 0.05 - sag, -0.32), Color = BULB[k % 4 + 1], Material = Enum.Material.Neon, CanCollide = false })
+		if k % 3 == 1 then
+			light(bulb, BULB[k % 4 + 1], 6, 0.7)
+		end
+	end
+	-- กล่องของขวัญที่ฐานเสา
+	for _, g in ipairs({ { -W / 2 - 0.3, 1.1, C(200, 40, 50), C(255, 220, 80) }, { -W / 2 + 0.9, 0.8, C(40, 140, 70), C(250, 250, 250) }, { W / 2 + 0.2, 1.0, C(60, 110, 210), C(255, 80, 80) } }) do
+		local cf0 = at * CF(g[1], g[2] / 2, -0.9) * ANG(0, (g[1] % 1) * 0.6, 0)
+		P(parent, { Size = V(g[2], g[2], g[2]), CFrame = cf0, Color = g[3], Material = Enum.Material.SmoothPlastic })
+		P(parent, { Size = V(g[2] + 0.04, g[2] + 0.04, 0.18), CFrame = cf0, Color = g[4], Material = Enum.Material.SmoothPlastic, CanCollide = false })
+		P(parent, { Size = V(0.18, g[2] + 0.04, g[2] + 0.04), CFrame = cf0, Color = g[4], Material = Enum.Material.SmoothPlastic, CanCollide = false })
+	end
 	local sg = Instance.new("SurfaceGui")
 	sg.Face = Enum.NormalId.Front
 	sg.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	sg.PixelsPerStud = 50
-	sg.LightInfluence = 0.3
+	sg.LightInfluence = 0.15
 	sg.Parent = board
 	local pad = Instance.new("UIPadding")
-	pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 8), UDim.new(0, 14), UDim.new(0, 14)
+	pad.PaddingTop, pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 10), UDim.new(0, 22), UDim.new(0, 22)
 	pad.Parent = sg
 	local lay = Instance.new("UIListLayout")
 	lay.SortOrder = Enum.SortOrder.LayoutOrder
 	lay.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	lay.Padding = UDim.new(0, 8)
 	lay.Parent = sg
-	local function line(order, text, h, color, font)
+	local function text(parent2, props)
 		local t = Instance.new("TextLabel")
-		t.LayoutOrder = order
 		t.BackgroundTransparency = 1
-		t.Size = UDim2.new(1, 0, 0, h)
-		t.Text = text
 		t.TextScaled = true
-		t.Font = font or Enum.Font.FredokaOne
-		t.TextColor3 = color
+		t.Font = Enum.Font.FredokaOne
+		for k, v in pairs(props) do
+			t[k] = v
+		end
 		local st = Instance.new("UIStroke")
-		st.Color, st.Thickness, st.Parent = C(30, 16, 8), 2, t
-		t.Parent = sg
+		st.Color, st.Thickness, st.Parent = C(30, 14, 6), 2, t
+		t.Parent = parent2
 		return t
 	end
-	line(0, "🎁 CODES", 50, C(255, 214, 90))
+	-- หัวป้าย: ริบบิ้นแดง
+	local head = Instance.new("Frame")
+	head.LayoutOrder = 0
+	head.Size = UDim2.new(0.62, 0, 0, 58)
+	head.BackgroundColor3 = C(190, 30, 40)
+	head.Parent = sg
+	local hc = Instance.new("UICorner")
+	hc.CornerRadius = UDim.new(0, 12)
+	hc.Parent = head
+	local hs = Instance.new("UIStroke")
+	hs.Color, hs.Thickness, hs.Parent = C(255, 210, 80), 3, head
+	text(head, { Size = UDim2.fromScale(1, 0.9), Position = UDim2.fromScale(0, 0.05), Text = "🎁 CODES 🎄", TextColor3 = C(255, 236, 150) })
+	-- แถวโค้ด: ตั๋วสลับเขียว/แดง · ซ้าย = โค้ด · ขวา = รางวัล
+	local ROW = { C(26, 92, 52), C(150, 32, 40) }
 	for i, e in ipairs(list) do
-		local t = line(i, e[1] .. "  ·  " .. e[2].Ruby .. " Ruby", 48, C(255, 242, 214))
-		t:SetAttribute("NoTranslate", true)
-		t.AutoLocalize = false -- ตัวโค้ดห้ามแปล
+		local row = Instance.new("Frame")
+		row.LayoutOrder = i
+		row.Size = UDim2.new(1, 0, 0, 52)
+		row.BackgroundColor3 = ROW[(i - 1) % 2 + 1]
+		row.Parent = sg
+		local rc = Instance.new("UICorner")
+		rc.CornerRadius = UDim.new(0, 10)
+		rc.Parent = row
+		local rs = Instance.new("UIStroke")
+		rs.Color, rs.Thickness, rs.Transparency, rs.Parent = C(255, 240, 210), 2, 0.35, row
+		local code = text(row, { Size = UDim2.new(0.66, -14, 0.78, 0), Position = UDim2.new(0, 14, 0.11, 0), Text = e[1], TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = C(255, 255, 255), Font = Enum.Font.GothamBlack })
+		code:SetAttribute("NoTranslate", true)
+		code.AutoLocalize = false -- ตัวโค้ดห้ามแปล
+		local gift = text(row, { Size = UDim2.new(0.34, -26, 0.78, 0), Position = UDim2.new(0.66, 0, 0.11, 0), Text = "+" .. e[2].Ruby .. " ♦️", TextXAlignment = Enum.TextXAlignment.Right, TextColor3 = C(255, 214, 90) })
+		gift:SetAttribute("NoTranslate", true)
+		gift.AutoLocalize = false
 	end
-	line(#list + 1, "Redeem: Quests ▸ Codes", 34, C(140, 230, 255), Enum.Font.GothamBold)
+	text(sg, { LayoutOrder = #list + 1, Size = UDim2.new(1, 0, 0, 34), Text = "Redeem: Quests > Codes", TextColor3 = C(170, 235, 255), Font = Enum.Font.GothamBold })
 end
 
 local function dailyCauldron(self, parent, cf)
@@ -1043,6 +1397,7 @@ function LobbyService:Build()
 
 	------------------------------------------------ ซ้าย: หม้อรางวัลประจำวัน + กระดานผู้รอดนานสุด + แคมป์ไฟ
 	dailyCauldron(self, deco, base * CF(-42, 1, -16))
+	xmasCorner(self, deco, base, base * CF(52, 1, 8), (base * CF(20, 1, 71)).Position) -- คริสต์มาส: กลางลานหินระหว่างประตูวาป 4 บาน (GX, GZ) หันหาจุดเกิด
 	codesSign(deco, base * CF(46, 1, 86), (base * CF(20, 1, 71)).Position) -- ริมกำแพงใต้ (z=104) ระหว่างจุดเกิดกับประตูมิติบานที่ 4 หันหน้าหาจุดเกิด
 	local boardCf = base * CF(-88, 1, 6) * ANG(0, math.rad(90), 0)
 	-- กระดานใหญ่ (กว้าง 26 x สูง 17) กรอบไม้หนา + ขอบทอง + หลังคา + โคมสองข้าง

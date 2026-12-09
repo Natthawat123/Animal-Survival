@@ -35,6 +35,16 @@ Config.KrathongMax = 20 -- เก็บกระทงได้คนละก�
 -- หม้อรางวัลประจำวัน: ต้องเข้าชุมชน (กลุ่ม Roblox) ก่อนถึงรับได้ · ยังไม่เข้า = เด้งหน้าต่าง "เข้าร่วมชุมชน" ให้กด
 --   GroupId 0 = ใช้กลุ่มที่เป็นเจ้าของเกมอัตโนมัติ (game.CreatorId) · เกมของ user / เปิดใน Studio ไฟล์ local = ไม่บังคับ
 Config.DailyNeedsGroup = true
+-- อีเวนต์คริสต์มาส: ต้นคริสต์มาส + ซานต้า ข้างประตูวาปบานที่ 4 ในล็อบบี้ · กดที่ซานต้ารับ Ruby สุ่ม Min-Max วันละครั้ง (วัน UTC)
+Config.Christmas = {
+	Enabled = true,
+	Min = 2,
+	Max = 5,
+	-- กล่องเพชรชนเผ่า (โถงหัวหน้าหมู่บ้านชนเผ่า): Ruby สุ่ม Min-Max · คนละครั้งต่อหมู่บ้าน
+	TribeGem = { Min = 1, Max = 2 },
+	-- โมเดลที่สลับเป็นชุดคริสต์มาสตอนเปิดอีเวนต์ (Assets.Props: Xmas<ชื่อ> -> <ชื่อ>)
+	SwapProps = { "Chest1", "Chest2", "Chest3", "Chest1Open", "Chest2Open", "Chest3Open", "TribeBoxMon", "TribeBoxBoss", "TribeBoxMonOpen", "TribeBoxBossOpen" },
+}
 Config.GroupId = 825659092 -- ชุมชน "Follow My Dream" (roblox.com/share/g/825659092)
 Config.TreeRegrowSeconds = 900 -- ต้นไม้ที่โค่นแล้วงอกคืนหลัง 15 นาที (เดิม 7) นับแยกทีละต้น (ต้นไหนตัดก่อนงอกก่อน)
 Config.AnimalDropMult = 0.7 -- ของที่สัตว์/มอนดรอป (เนื้อ/หนัง/กระดูก/ฯลฯ) คูณเท่านี้ · ไม่รวมบอส

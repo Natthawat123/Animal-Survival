@@ -518,6 +518,7 @@ function WeatherClient.Init(state, atmosphereController, combatClient)
 			end
 		end
 	end)
+	local lastLobbySnow = nil
 	RunService.RenderStepped:Connect(function(dt)
 		local cam = Workspace.CurrentCamera
 		local cp = cam.CFrame.Position
@@ -548,13 +549,25 @@ function WeatherClient.Init(state, atmosphereController, combatClient)
 			Spore = w == "Spores" and 80 or 0,
 			Dust = w == "DustStorm" and 45 or 0,
 		}
+		-- หิมะตกเบา ๆ ในล็อบบี้ช่วงคริสต์มาส (Config.Christmas.Enabled · ล็อบบี้อยู่สูง Y > 1200 และไม่ได้อยู่ในรอบ)
+		local lobbySnow = Config.Christmas and Config.Christmas.Enabled and cp.Y > 1200 and not player:GetAttribute("InRun")
+		if lobbySnow then
+			rates.Snow = 110 -- เสริมความถี่รอบตัว (หิมะทั่วค่ายมาจากแผ่น LobbySnow ของเซิร์ฟเวอร์)
+		end
 		for name, e in pairs(fx) do
 			e.Rate = (rates[name] or 0) * mult
 		end
 		-- ลมเอียงเม็ดฝน
 		local tilt = (w == "Storm" or w == "SeaStorm") and wind * 18 or Vector3.zero
 		fx.Rain.Acceleration = tilt
-		fx.Snow.Acceleration = wind * 14
+		fx.Snow.Acceleration = lobbySnow and Vector3.new(0.12, 0, 0.06) or wind * 14
+		if lobbySnow ~= lastLobbySnow then
+			lastLobbySnow = lobbySnow
+			fx.Snow.Speed = lobbySnow and NumberRange.new(1.4, 1.9) or NumberRange.new(12, 18)
+			fx.Snow.Lifetime = lobbySnow and NumberRange.new(13, 15) or NumberRange.new(2.2, 3)
+			fx.Snow.Size = lobbySnow and NS({ NSK(0, 0.3, 0.12), NSK(1, 0.25, 0.1) }) or NS(0.28)
+			fx.Snow.Texture = lobbySnow and TEX.Smoke or TEX.Square -- ล็อบบี้: เกล็ดนุ่มกลม (เหมือนหิมะทั่วค่ายจาก LobbyService)
+		end
 		-- สปอร์สะสม
 		if w == "Spores" then
 			sporeT += dt

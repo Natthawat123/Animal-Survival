@@ -15,6 +15,7 @@ local Shop = require(ReplicatedStorage.Shared.Shop)
 local Items = require(ReplicatedStorage.Shared.Items)
 local Limits = require(ReplicatedStorage.Shared.Limits)
 local MeshProps = require(ReplicatedStorage.Shared.MeshProps)
+local Config = require(ReplicatedStorage.Shared.Config)
 
 local TraderService = {}
 
@@ -234,6 +235,9 @@ local function rigTemplate()
 		if full then
 			d.Shirt, d.Pants = LOOK.Shirt, LOOK.Pants
 			d.HatAccessory, d.BackAccessory = LOOK.Hat, LOOK.Back
+			if Config.Christmas and Config.Christmas.Enabled then
+				d.HatAccessory = "" -- อีเวนต์คริสต์มาส: ถอดฮู้ด ใส่หมวกซานต้าแทน (santaHat)
+			end
 		end
 		d.HeadColor, d.TorsoColor = LOOK.Skin, LOOK.Skin
 		d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor = LOOK.Skin, LOOK.Skin, LOOK.Skin, LOOK.Skin
@@ -252,6 +256,47 @@ local function rigTemplate()
 	rig.Name = "Trader"
 	template = rig
 	return rig
+end
+
+-- หมวกซานต้า (อีเวนต์คริสต์มาส): กรวยแดงซ้อนชั้นงอไปด้านหลัง + ขอบขนขาว + ปอมขาว · เชื่อมติดหัว (ไม่ชน ไม่มีน้ำหนัก)
+local function santaHat(m)
+	local head = m:FindFirstChild("Head")
+	if not head then
+		return
+	end
+	local hat = Instance.new("Model")
+	hat.Name = "SantaHat"
+	hat.Parent = m
+	local hs = head.Size
+	local w = math.max(hs.X, hs.Z) * 1.08
+	local top = head.CFrame * CF(0, hs.Y * 0.44, 0) -- ขอบหมวกเหนือคิ้ว ไม่บังตา
+	local function piece(props)
+		local p = Instance.new("Part")
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, false, true
+		p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+		for k, v in pairs(props) do
+			p[k] = v
+		end
+		p.Parent = hat
+		local wd = Instance.new("WeldConstraint")
+		wd.Part0, wd.Part1 = head, p
+		wd.Parent = p
+		return p
+	end
+	local RED, FUR = C(200, 28, 38), C(255, 255, 255)
+	-- ขอบขนรอบหัว
+	piece({ Name = "Brim", Shape = Enum.PartType.Cylinder, Size = V(w * 0.26, w * 1.04, w * 1.04), CFrame = top * CFrame.Angles(0, 0, math.pi / 2), Color = FUR, Material = Enum.Material.SmoothPlastic })
+	-- ตัวกรวย: แผ่นกลมบาง ๆ 16 ชั้นซ้อนเหลื่อม เล็กลงเรื่อย ๆ + ค่อย ๆ งอไปด้านหลัง (ดูเป็นกรวยเรียบ ปลายตก)
+	local cf = top * CF(0, w * 0.1, 0)
+	local n = 16
+	for i = 1, n do
+		local t = i / n
+		local d = w * (0.94 - t * 0.78)
+		local h = w * 0.085
+		cf = cf * CFrame.Angles(0.075 * t * 1.6, 0, 0) * CF(0, h * 0.8, 0) -- มุมบวกรอบแกน X = งอไปด้านหลังหัว (+Z)
+		piece({ Name = "Cone", Shape = Enum.PartType.Cylinder, Size = V(h * 1.25, d, d), CFrame = cf * CFrame.Angles(0, 0, math.pi / 2), Color = RED, Material = Enum.Material.SmoothPlastic })
+	end
+	piece({ Name = "Pom", Shape = Enum.PartType.Ball, Size = V(w * 0.32, w * 0.32, w * 0.32), CFrame = cf * CF(0, w * 0.1, 0), Color = FUR, Material = Enum.Material.SmoothPlastic })
 end
 
 local function buildRig(cf)
@@ -277,6 +322,9 @@ local function buildRig(cf)
 			d.CanQuery = false -- ไม่บังการฟัน/ขุด/ชี้เก็บของของผู้เล่น
 			d.CanTouch = false
 		end
+	end
+	if Config.Christmas and Config.Christmas.Enabled then
+		santaHat(m)
 	end
 	local torso = m:FindFirstChild("UpperTorso") or root
 	local l = Instance.new("PointLight")

@@ -129,6 +129,15 @@ function LootService:Open(chest, player)
 		return
 	end
 	chest:SetAttribute(key, true)
+	-- กล่องเพชรชนเผ่า (อีเวนต์คริสต์มาส): ได้ Ruby อย่างเดียว
+	if chest:GetAttribute("TribeBox") == "Gem" then
+		local g = (Config.Christmas and Config.Christmas.TribeGem) or { Min = 1, Max = 2 }
+		local n = math.random(g.Min, g.Max)
+		self.ctx.Services.DataService:AddDiamonds(player, n, "Tribe Gem Chest", { Flat = true })
+		self.ctx.Remotes.Get("Cinematic"):FireClient(player, "Purchased", { Kind = "TribeGem", Diamonds = n })
+		self:ChestFx(chest, chest:GetPivot().Position, 2, nil, player)
+		return
+	end
 	self.ctx.Services.DataService:AddClassStat(player, "Chests", 1) -- เลเวลคลาส (Scout: เปิดหีบ)
 	local el = chest:GetAttribute("Element") or "Earth"
 	local rng = Random.new()
@@ -191,7 +200,7 @@ function LootService:SetupChest(chest)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Open Chest"
 	local tribe = chest:GetAttribute("TribeBox")
-	prompt.ObjectText = (tribe == "Boss" and "Skull Chief's Chest") or (tribe == "Mon" and "Skull Tribe Chest") or (chest:GetAttribute("Treasure") and "Chieftain's Treasure") or (chest:GetAttribute("KeyStone") and "Chief's Chest" or "Ancient Chest")
+	prompt.ObjectText = (tribe == "Gem" and "Tribe Gem Chest") or (tribe == "Boss" and "Skull Chief's Chest") or (tribe == "Mon" and "Skull Tribe Chest") or (chest:GetAttribute("Treasure") and "Chieftain's Treasure") or (chest:GetAttribute("KeyStone") and "Chief's Chest" or "Ancient Chest")
 	prompt.HoldDuration = 0.8
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false -- ชิ้นปั้นล่องหนอยู่ในเมชหีบ 3D: ต้องมองเห็น = เมชบังปุ่มกด เปิดไม่ได้

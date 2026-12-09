@@ -1,0 +1,18 @@
+15:56:34 | INFO: Data are loaded, start creating Blender stuff
+15:56:34 | INFO: Blender create Mesh node 0
+15:56:34 | INFO: glTF import finished in 0.14s
+Info: Removed 10823 vertices
+TRIS 30000 -> 10000
+SIZE 1.827 1.34 1.914
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_gltf2\bf_intern_meshopt_bridge.dll
+15:56:36 | INFO: Starting glTF 2.0 export
+15:56:36 | INFO: Extracting primitive: Mesh_0
+15:56:37 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+15:56:37 | INFO: Primitives created: 1
+15:56:37 | INFO: Finished glTF 2.0 export in 0.8003754615783691 s
+
+OUT blender/exports/import/XmasChest3.glb
+Blender 5.2.2 LTS (hash d13f752e3b9c built 2026-09-15 01:37:04)
+
+Blender quit

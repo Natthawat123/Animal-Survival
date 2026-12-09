@@ -2065,3 +2065,15 @@
 2401	Mga Sangkap:
 2402	Kulang ang sangkap
 2403	Tumutubo ang Glow Shroom sa Earth biome tuwing spore rain. Inumin ang potion mula sa sako para sa epekto nito
+2404	- Libreng %d-%d Ruby araw-araw -
+2405	Pasko
+2406	Kunin ang Regalo
+2407	Maligayang Pasko! 🎅
+2408	Santa
+2409	Nakapagbigay na si Santa ng regalo ngayong araw — bumalik pagkalipas ng %dh %dm
+2410	Regalo ni Santa
+2411	Regalo ni Santa · Maligayang Pasko!
+2412	⚗️ Gumawa
+2413	⚗️ Kaldero ng Gayuma
+2414	Gem Chest ng Tribo
+2415	Gem Chest ng Tribo · Maligayang Pasko!

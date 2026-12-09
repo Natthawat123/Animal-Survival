@@ -23,7 +23,7 @@ local board -- OrderedDataStore กระดานอันดับ
 local function default()
 	return {
 		Diamonds = 0, Owned = { Survivor = true }, Class = "Survivor", BestNight = 0, Runs = 0, Wins = 0, Kills = 0, PendingKits = {},
-		ClassLevel = {}, ClassStats = {}, StockDay = 0, StockRoll = 0, LastDaily = -1, NightsTotal = 0,
+		ClassLevel = {}, ClassStats = {}, StockDay = 0, StockRoll = 0, LastDaily = -1, LastSanta = -1, NightsTotal = 0,
 		TutorialSeen = false, Settings = {}, TrueEndings = 0, BossKills = 0, Joined = 1, BadgesAwarded = {}, Receipts = {},
 		-- ภารกิจ / ล็อกอิน 7 วัน / Season Pass / โค้ด / ความสำเร็จ (QuestService, SeasonService)
 		Quests = {}, LoginStreak = 0, BestStreak = 0, AchClaimed = {}, CodesUsed = {}, WeekBest = {},
@@ -254,6 +254,26 @@ function DataService:ClaimDaily(player)
 	data.LastDaily = today
 	self:AddDiamonds(player, Classes.DailyReward, "Daily Reward")
 	self:Save(player)
+end
+
+-- ของขวัญซานต้า (คริสต์มาส) หน้าประตูวาปในล็อบบี้: Ruby สุ่ม Config.Christmas.Min-Max วันละครั้ง (วัน UTC)
+function DataService:ClaimSanta(player)
+	local data = profiles[player]
+	local cfg = Config.Christmas
+	if not data or not (cfg and cfg.Enabled) then
+		return
+	end
+	local today = Classes.Day()
+	if data.LastSanta == today then
+		local s = Classes.SecondsToRestock()
+		self.ctx.Notify(player, string.format("Santa already gave you a gift today — come back in %dh %dm", s // 3600, (s % 3600) // 60), "Info")
+		return
+	end
+	data.LastSanta = today
+	local n = math.random(cfg.Min or 2, cfg.Max or 5)
+	self:AddDiamonds(player, n, "Santa's Gift", { Flat = true })
+	self:Save(player)
+	return n
 end
 
 function DataService:SetClassLevel(player, cls, level)

@@ -2399,3 +2399,15 @@
 2401	Ingredients:
 2402	Not enough ingredients
 2403	Glow Shrooms grow in the Earth biome during spore rain. Drink a potion from your sack to get its effect
+2404	- Free %d-%d Ruby every day -
+2405	Christmas
+2406	Claim Gift
+2407	Merry Christmas! 🎅
+2408	Santa
+2409	Santa already gave you a gift today — come back in %dh %dm
+2410	Santa's Gift
+2411	Santa's Gift · Merry Christmas!
+2412	⚗️ Brew
+2413	⚗️ Brewing Cauldron
+2414	Tribe Gem Chest
+2415	Tribe Gem Chest · Merry Christmas!

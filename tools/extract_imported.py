@@ -39,6 +39,18 @@ TARGETS = [
     ("TribeMask", "Armor", (1.740, 1.825, 1.899), 0),
     ("TribeSpear", "Weapons", (0.623, 1.909, 0.286), 0),  # TribeHog.glb
     ("TribeBow", "Weapons", (0.891, 1.901, 0.283), 0),  # TribeTanoo.glb
+    # คริสต์มาสหน้าล็อบบี้ — 3D Model/lobby/คริสมัส -> blender/prep_static.py -> 3D Model/lobby/พร้อมImport/Xmas*.glb
+    ("XmasTree", "Props", (1.077, 1.700, 1.082), 0),
+    ("XmasSanta", "Props", (1.521, 1.700, 1.005), 0),
+    ("ArbangXmas", "Characters", (1.400, 1.903, 0.729), 0),
+    # กล่องอีเวนต์คริสต์มาส — 3D Model/box/อีเว้นคริสมัส, 3D Model/ชนเผ่า/กล่อง*/…คริสมัส -> blender/prep_static.py -> blender/exports/import/Xmas*.glb
+    #   (ฝาเปิดได้ XmasChestNOpen ใช้ tools/chest_lid_rbxmx.py <ไฟล์> Xmas) · ตอนเปิดอีเวนต์ Main.server.lua สลับชื่อ Xmas<ชื่อ> -> <ชื่อ>
+    ("XmasChest1", "Props", (1.902, 1.868, 1.425), 0),
+    ("XmasChest2", "Props", (1.833, 1.905, 1.522), 0),
+    ("XmasChest3", "Props", (1.827, 1.914, 1.340), 0),
+    ("XmasTribeBoxMon", "Props", (1.904, 1.843, 0.959), 0),
+    ("XmasTribeBoxBoss", "Props", (1.903, 1.864, 1.423), 0),
+    ("XmasTribeBoxGem", "Props", (1.902, 1.719, 1.485), 0),  # คนขายคลาสชุดคริสต์มาส — 3D Model/class/ตัวขายคลาส/คริสมัส/arbang.glb
     ("TribeShield", "Weapons", (1.434, 1.903, 0.425), 0),  # TribeLo.glb  # จิ้งจอกจันทรา (ตัวไล่) — blender/exports/import/MoonFox.glb
 ]
 
@@ -65,14 +77,14 @@ def name_of(it):
 
 
 # ตั้งชื่อตามไฟล์ได้เลย (Import 3D รุ่นใหม่ใช้ชื่อไฟล์เป็นชื่อโมเดล): ชื่อนี้ -> โฟลเดอร์ ไม่ต้องเดาจากขนาด
-BY_NAME = {"CampWorkbench": "Props", "CampForge": "Props",
+BY_NAME = {"CampWorkbench": "Props", "CampForge": "Props", "XmasTree": "Props", "XmasSanta": "Props",
            # อนุสาวรีย์ลูกสัตว์ธาตุ: ถ้า Import 3D ตั้งชื่อตามไฟล์ก็ใช้ชื่อเลย (ไม่งั้นแยกด้วยขนาดใน TARGETS)
            "MonumentEarth": "Props", "MonumentFire": "Props", "MonumentAir": "Props", "MonumentWater": "Props"}  # โต๊ะคราฟต์ / เครื่องย่อย ที่แคมป์ — 3D Model/home/เครื่องย่อยเหล็กกับไม้/พร้อมอัป Roblox
 # ตัวละครคลาส + คนขายคลาส (Arbang) — 3D Model/for_studio/class/<ชื่อคลาส>.glb (ต้นฉบับ 3D Model/class, 3D Model/home/arbang.glb)
 # เสา 4 ธาตุ (สิ่งก่อสร้าง) — 3D Model/เสา/{heal,slow,push,lava}.glb -> blender/exports/import/<ชื่อ>.glb (prep_import 18k tris)
 for _n in ("TerraTotem", "TideTotem", "GaleTotem", "EmberTotem"):
     BY_NAME[_n] = "Items"
-for _n in ("Survivor", "Forager", "Lumberjack", "Medic", "Hunter", "Builder", "Scout", "Elementalist", "Vampire", "Sage", "Arbang"):
+for _n in ("Survivor", "Forager", "Lumberjack", "Medic", "Hunter", "Builder", "Scout", "Elementalist", "Vampire", "Sage", "Arbang", "ArbangXmas"):
     BY_NAME[_n] = "Characters"
 # ชื่อไฟล์ต้นฉบับ -> ชื่อในเกม (Import 3D ไฟล์ 3D Model/เสา/*.glb ตรงๆ)
 RENAME = {"heal": "TerraTotem", "slow": "TideTotem", "push": "GaleTotem", "lava": "EmberTotem"}

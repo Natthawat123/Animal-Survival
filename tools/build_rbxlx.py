@@ -51,6 +51,8 @@ GAPPROBE = "--gapprobe" in sys.argv  # สัตว์บุกลอดช่�
 RAIDPROBE = "--raidprobe" in sys.argv  # ตารางคืนบุก + คนป่าบุก (tests/ASRaidProbe.server.lua)
 STORYPROBE = "--storyprobe" in sys.argv  # ฉากเปิดเรื่อง (tests/ASStoryProbe.client.lua)
 TOOLTIPPROBE = "--tooltipprobe" in sys.argv  # การ์ดไอเทม "หาได้จากไหน" (tests/ASTooltipProbe.client.lua)
+XMASRUN = "--xmasrun" in sys.argv  # อีเวนต์คริสต์มาสในรอบเล่น: กล่อง/แคมป์/กล่องเพชรชนเผ่า (tests/ASXmasRun.*.lua) -> AnimalSurvival_XMASRUN.rbxlx
+XMASPROBE = "--xmasprobe" in sys.argv  # ต้นคริสต์มาส + ซานต้า หน้าประตูวาปในล็อบบี้ + รับ Ruby วันละครั้ง (tests/ASXmasProbe.*.lua) -> AnimalSurvival_XMAS.rbxlx
 TRUNKPROBE = "--trunkprobe" in sys.argv  # ยืนแนบลำต้นใหญ่แล้วตีโดน (tests/ASTrunkProbe.server.lua) -> AnimalSurvival_TRUNK.rbxlx
 BREWPROBE = "--brewprobe" in sys.argv  # หม้อปรุงยา + หน้าต่างปรุงยา (tests/ASBrewProbe.*.lua) -> AnimalSurvival_BREW.rbxlx
 DOWNPROBE = "--downprobe" in sys.argv  # ป้าย 🆘 เพื่อนล้ม (tests/ASDownedProbe.*.lua) -> AnimalSurvival_DOWN.rbxlx
@@ -116,7 +118,7 @@ VFXSHOW = next((a.split("=", 1)[1] if "=" in a else "*" for a in sys.argv if a.s
 
 if GALLERY or VFXSHOW:
     TEST = True
-if BIOMEPROBE or WEATHERPROBE or SUMMARYPROBE or BONUSPROBE or TAGPROBE or TEST or SHOTS or TOOLSPAM or BREAKPROBE or LOOTPROBE or DROPPROBE or LOBBYPROBE or SITEPROBE or CLASSPROBE or UIPROBE or UIAUDIT or PROPPROBE or BOSSPROBE or FOGPROBE or SACKPROBE or BOSSSKILL or REALMPROBE or MONPROBE or SHRINEPROBE or GATEPROBE or REJOINPROBE or SKIPPROBE or BERRYPROBE or COOKPROBE or WALLPROBE or ESCAPEPROBE or TOTEMPROBE or WATERPROBE or VMAPPROBE or HITFXPROBE or TRIBEPROBE or STRUCTUPPROBE or KRGATEPROBE or PERFPROBE or STORETOOLPROBE or ASSETPROBE or PADPROBE or ARMORPROBE or MEDPROBE or CHESTPROBE or LIDPROBE or ELEPHPROBE or GRIPPROBE or HAMMERPROBE or SKILLPROBE or SWINGPROBE or FISHPROBE or TRADERPROBE or GEYSERPROBE or ARENAPROBE or CRATEPROBE or SIZEPROBE or TPPROBE or TREEPROBE or SIGNPROBE or KRPROBE or ALTARPROBE or WOLFPROBE or TRIBEBOXPROBE or SKYPROBE or STORAGEPROBE or TOOLTIPPROBE or STORYPROBE or RAIDPROBE or RUNSTATSPROBE or GAPPROBE or ZONEPROBE or DOWNPROBE or BREWPROBE or TRUNKPROBE:
+if BIOMEPROBE or WEATHERPROBE or SUMMARYPROBE or BONUSPROBE or TAGPROBE or TEST or SHOTS or TOOLSPAM or BREAKPROBE or LOOTPROBE or DROPPROBE or LOBBYPROBE or SITEPROBE or CLASSPROBE or UIPROBE or UIAUDIT or PROPPROBE or BOSSPROBE or FOGPROBE or SACKPROBE or BOSSSKILL or REALMPROBE or MONPROBE or SHRINEPROBE or GATEPROBE or REJOINPROBE or SKIPPROBE or BERRYPROBE or COOKPROBE or WALLPROBE or ESCAPEPROBE or TOTEMPROBE or WATERPROBE or VMAPPROBE or HITFXPROBE or TRIBEPROBE or STRUCTUPPROBE or KRGATEPROBE or PERFPROBE or STORETOOLPROBE or ASSETPROBE or PADPROBE or ARMORPROBE or MEDPROBE or CHESTPROBE or LIDPROBE or ELEPHPROBE or GRIPPROBE or HAMMERPROBE or SKILLPROBE or SWINGPROBE or FISHPROBE or TRADERPROBE or GEYSERPROBE or ARENAPROBE or CRATEPROBE or SIZEPROBE or TPPROBE or TREEPROBE or SIGNPROBE or KRPROBE or ALTARPROBE or WOLFPROBE or TRIBEBOXPROBE or SKYPROBE or STORAGEPROBE or TOOLTIPPROBE or STORYPROBE or RAIDPROBE or RUNSTATSPROBE or GAPPROBE or ZONEPROBE or DOWNPROBE or BREWPROBE or TRUNKPROBE or XMASPROBE or XMASRUN:
     OUT = os.path.join(OUT_DIR, "AnimalSurvival_TEST.rbxlx")
     if RUNSTATSPROBE:
         OUT = os.path.join(OUT_DIR, "AnimalSurvival_RUNSTATS.rbxlx")
@@ -128,6 +130,10 @@ if BIOMEPROBE or WEATHERPROBE or SUMMARYPROBE or BONUSPROBE or TAGPROBE or TEST 
         OUT = os.path.join(OUT_DIR, "AnimalSurvival_BREW.rbxlx")
     if TRUNKPROBE:
         OUT = os.path.join(OUT_DIR, "AnimalSurvival_TRUNK.rbxlx")
+    if XMASPROBE:
+        OUT = os.path.join(OUT_DIR, "AnimalSurvival_XMAS.rbxlx")
+    if XMASRUN:
+        OUT = os.path.join(OUT_DIR, "AnimalSurvival_XMASRUN.rbxlx")
     if GAPPROBE:
         OUT = os.path.join(OUT_DIR, "AnimalSurvival_GAP.rbxlx")
     if SIZEPROBE:
@@ -540,6 +546,14 @@ def main():
         rs += value_item("BoolValue", "ASTooltipProbe", "true")
         rs += value_item("BoolValue", "ASAutoTest", "true")
         rs += value_item("BoolValue", "ASSkipCollision", "true")
+    if XMASRUN:
+        rs += value_item("BoolValue", "ASXmasRun", "true")
+        rs += value_item("BoolValue", "ASAutoTest", "true")
+        rs += value_item("BoolValue", "ASSkipCollision", "true")
+    if XMASPROBE:
+        rs += value_item("BoolValue", "ASXmasProbe", "true")
+        rs += value_item("BoolValue", "ASAutoTest", "true")
+        rs += value_item("BoolValue", "ASLobbyTest", "true")
     if TRUNKPROBE:
         rs += value_item("BoolValue", "ASTrunkProbe", "true")
         rs += value_item("BoolValue", "ASAutoTest", "true")
@@ -783,6 +797,12 @@ def main():
         sps += script_item(os.path.join(TESTS, "ASStoryProbe.client.lua"))
     if TOOLTIPPROBE:
         sps += script_item(os.path.join(TESTS, "ASTooltipProbe.client.lua"))
+    if XMASRUN:
+        sss += script_item(os.path.join(TESTS, "ASXmasRun.server.lua"))
+        sps += script_item(os.path.join(TESTS, "ASXmasRun.client.lua"))
+    if XMASPROBE:
+        sss += script_item(os.path.join(TESTS, "ASXmasProbe.server.lua"))
+        sps += script_item(os.path.join(TESTS, "ASXmasProbe.client.lua"))
     if TRUNKPROBE:
         sss += script_item(os.path.join(TESTS, "ASTrunkProbe.server.lua"))
     if BREWPROBE:

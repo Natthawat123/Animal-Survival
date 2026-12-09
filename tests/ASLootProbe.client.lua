@@ -11,6 +11,32 @@ while not state:GetAttribute("Ready") do
 	task.wait(0.5)
 end
 local lobby = Workspace:WaitForChild("Lobby", 30)
+-- ป้ายโค้ดในล็อบบี้ (ก่อนเข้ารอบ)
+do
+	local sign
+	for _ = 1, 40 do
+		sign = Workspace:FindFirstChild("CodesSign", true)
+		if sign then
+			break
+		end
+		task.wait(0.5)
+	end
+	if sign then
+		local cam0 = Workspace.CurrentCamera
+		game:GetService("RunService"):BindToRenderStep("SignCam", Enum.RenderPriority.Last.Value + 10, function()
+			cam0.CameraType = Enum.CameraType.Scriptable
+			cam0.CFrame = CFrame.lookAt((sign.CFrame * CFrame.new(0, -0.5, -15)).Position, sign.Position + Vector3.new(0, -1.2, 0))
+		end)
+		task.wait(2.5)
+		print("[SHOT] codesign")
+		task.wait(1.5)
+		game:GetService("RunService"):UnbindFromRenderStep("SignCam")
+		cam0.CameraType = Enum.CameraType.Custom
+	else
+		print("[AS] LOOT no CodesSign")
+	end
+	print("[AS] LOOT SIGNDONE")
+end
 local zone = lobby and lobby:FindFirstChild("MatchBox1", true)
 local t0 = os.clock()
 while not player:GetAttribute("InRun") and os.clock() - t0 < 60 do

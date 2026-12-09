@@ -3,7 +3,7 @@ chest_lid_rbxmx.py — เอาหีบฝาเปิดได้ (Chest1Open
 ออกมาเป็น assets/rbxm/Props/ChestNOpen.rbxmx + ฝัง Attachment "Hinge" (บานพับ) ในฝา ตามข้อมูลจาก blender/split_chest_lid.py
 
   1) Studio: File > Import 3D เลือก blender/exports/import/Chest1Open.glb, Chest2Open.glb, Chest3Open.glb -> เซฟไฟล์ (.rbxlx)
-  2) python tools/chest_lid_rbxmx.py <ไฟล์ .rbxlx ที่เซฟ>
+  2) python tools/chest_lid_rbxmx.py <ไฟล์ .rbxlx ที่เซฟ> [Xmas] [ชื่อ ...]   (Xmas = XmasChestNOpen ชุดคริสต์มาส · ชื่อ = เช่น XmasTribeBoxMonOpen)
 
 จับคู่หีบจากขนาดชิ้น Body/Lid (blender/exports/import/ChestNOpen.json) · ตำแหน่งบานพับคิดเทียบระยะ Body -> Lid ในไฟล์จริง
 """
@@ -16,11 +16,14 @@ import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = sys.argv[1]
+PREFIX = sys.argv[2] if len(sys.argv) > 2 else ""  # "Xmas" = หีบคริสต์มาส (XmasChestNOpen)
 INFO = {}
-for n in (1, 2, 3):
-    p = os.path.join(ROOT, "blender", "exports", "import", f"Chest{n}Open.json")
+# ชื่อเพิ่มเติมต่อท้าย (เช่น XmasTribeBoxMonOpen) = ใช้ไฟล์ blender/exports/import/<ชื่อ>.json · ไม่ระบุ = หีบ 3 ระดับ
+NAMES = sys.argv[3:] or [f"{PREFIX}Chest{n}Open" for n in (1, 2, 3)]
+for nm in NAMES:
+    p = os.path.join(ROOT, "blender", "exports", "import", f"{nm}.json")
     if os.path.exists(p):
-        INFO[f"Chest{n}Open"] = json.load(open(p))
+        INFO[nm] = json.load(open(p))
 
 tree = ET.parse(SRC)
 root = tree.getroot()
@@ -87,6 +90,8 @@ for model, body, lid in found:
     if not best:
         break
     nm, info = best
+    if dist(info["Body"]["Size"], bs) + dist(info["Lid"]["Size"], ls) > 0.06:
+        continue  # ไม่ใช่ตัวที่ขอ (ไฟล์มีหีบรุ่นอื่นปนอยู่)
     if nm in done:
         print("!! ซ้ำ", nm)
         continue

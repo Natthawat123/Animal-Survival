@@ -13,6 +13,24 @@ local Config = require(Shared.Config)
 if ReplicatedStorage:FindFirstChild("ASAutoTest") and not ReplicatedStorage:FindFirstChild("ASSiteProbe") then -- ถ่ายเช็กจุดสำคัญใช้แมพขนาดจริง
 	Config.ApplyTestOverrides()
 end
+-- อีเวนต์คริสต์มาส: สลับโมเดลกล่อง (หีบ 3 ระดับ + กล่องชนเผ่า) เป็นชุดคริสต์มาส ก่อนสร้างแมพ/ผู้เล่นเข้า
+--   Assets.Props.Xmas<ชื่อ> -> <ชื่อ> · ของเดิมเปลี่ยนชื่อเป็น <ชื่อ>_Normal (ปิดอีเวนต์ = ใช้ของเดิม)
+if Config.Christmas and Config.Christmas.Enabled then
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local props = assets and assets:FindFirstChild("Props")
+	if props then
+		for _, n in ipairs(Config.Christmas.SwapProps or {}) do
+			local x = props:FindFirstChild("Xmas" .. n)
+			if x then
+				local o = props:FindFirstChild(n)
+				if o then
+					o.Name = n .. "_Normal"
+				end
+				x.Name = n
+			end
+		end
+	end
+end
 local Remotes = require(Shared.Remotes)
 local MapLayout = require(Shared.MapLayout)
 local MapGenerator = require(Shared.MapGenerator)

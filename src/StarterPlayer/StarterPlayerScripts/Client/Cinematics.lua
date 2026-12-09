@@ -2719,6 +2719,10 @@ function Cinematics.Handle(kind, d, menus, combat)
 	elseif kind == "Purchased" then
 		if d.Kind == "Gift" then
 			Cinematics.Banner("+" .. tostring(d.Diamonds or 0) .. " Ruby", (d.Name or "A friend") .. " sent you a gift!", Color3.fromRGB(120, 230, 255), 3.5, { Size = 72, Y = 0.3 })
+		elseif d.Kind == "Santa" then
+			Cinematics.Banner("🎁 +" .. tostring(d.Diamonds or 0) .. " Ruby", "Santa's Gift · Merry Christmas!", Color3.fromRGB(255, 110, 110), 3.5, { Size = 72, Y = 0.3 })
+		elseif d.Kind == "TribeGem" then
+			Cinematics.Banner("💎 +" .. tostring(d.Diamonds or 0) .. " Ruby", "Tribe Gem Chest · Merry Christmas!", Color3.fromRGB(255, 120, 150), 3.2, { Size = 72, Y = 0.3 })
 		elseif d.Kind == "Pack" then
 			Cinematics.Banner("♦️ +" .. tostring(d.Diamonds or 0), "Top-up: " .. (d.Name or "Ruby") .. "!", Color3.fromRGB(120, 230, 255), 3, { Size = 72, Y = 0.3 })
 		else

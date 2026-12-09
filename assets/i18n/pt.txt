@@ -2065,3 +2065,15 @@
 2401	Ingredientes:
 2402	Ingredientes insuficientes
 2403	Cogumelos brilhantes crescem no bioma de terra durante a chuva de esporos. Beba uma poção do seu saco para ganhar o efeito
+2404	- %d-%d Ruby grátis todo dia -
+2405	Natal
+2406	Pegar presente
+2407	Feliz Natal! 🎅
+2408	Papai Noel
+2409	O Papai Noel já te deu um presente hoje — volte em %dh %dm
+2410	Presente do Papai Noel
+2411	Presente do Papai Noel · Feliz Natal!
+2412	⚗️ Preparar
+2413	⚗️ Caldeirão de poções
+2414	Baú de Gemas Tribal
+2415	Baú de Gemas Tribal · Feliz Natal!

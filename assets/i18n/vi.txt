@@ -2065,3 +2065,15 @@
 2401	Nguyên liệu:
 2402	Không đủ nguyên liệu
 2403	Nấm Phát Sáng mọc ở vùng Đất khi có mưa bào tử. Uống thuốc trong túi để nhận hiệu ứng
+2404	- Nhận miễn phí %d-%d Ruby mỗi ngày -
+2405	Giáng sinh
+2406	Nhận quà
+2407	Giáng sinh vui vẻ! 🎅
+2408	Ông già Noel
+2409	Ông già Noel đã tặng quà cho bạn hôm nay rồi — quay lại sau %dh %dp
+2410	Quà của Ông già Noel
+2411	Quà của Ông già Noel · Giáng sinh vui vẻ!
+2412	⚗️ Pha chế
+2413	⚗️ Vạc pha thuốc
+2414	Rương Ngọc Bộ Lạc
+2415	Rương Ngọc Bộ Lạc · Giáng Sinh vui vẻ!

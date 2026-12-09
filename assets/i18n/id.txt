@@ -2065,3 +2065,15 @@
 2401	Bahan:
 2402	Bahan tidak cukup
 2403	Jamur Bercahaya tumbuh di bioma Tanah saat hujan spora. Minum ramuan dari karungmu untuk mendapat efeknya
+2404	- Gratis %d-%d Ruby setiap hari -
+2405	Natal
+2406	Ambil Hadiah
+2407	Selamat Natal! 🎅
+2408	Sinterklas
+2409	Sinterklas sudah memberimu hadiah hari ini — kembali lagi dalam %dj %dm
+2410	Hadiah Sinterklas
+2411	Hadiah Sinterklas · Selamat Natal!
+2412	⚗️ Racik
+2413	⚗️ Kuali Ramuan
+2414	Peti Permata Suku
+2415	Peti Permata Suku · Selamat Natal!

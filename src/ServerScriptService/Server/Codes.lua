@@ -9,4 +9,5 @@
 
 return {
 	BETAANIMALSURVIVAL = { Ruby = 200, Sign = 1 }, -- แจกผู้เข้าร่วมทดสอบ (คนละครั้ง)
+	MERRYCHRISTMAS = { Ruby = 50, Sign = 2, Expires = 1798822800 }, -- คริสต์มาส (คนละครั้ง) · หมดอายุ 2 ม.ค. 2027 00:00 เวลาไทย
 }

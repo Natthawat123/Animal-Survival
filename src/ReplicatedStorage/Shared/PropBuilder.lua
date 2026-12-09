@@ -32,6 +32,7 @@ local Biomes = require(script.Parent.Biomes)
 local MeshProps = require(script.Parent.MeshProps)
 local BaseDecor = require(script.Parent.BaseDecor)
 local SiteSpec = require(script.Parent.SiteSpec)
+local Config = require(script.Parent.Config)
 
 local PropBuilder = {}
 
@@ -1974,6 +1975,34 @@ function PropBuilder.CampfireLogs(cf, width, parent)
 	return real
 end
 
+-- อีเวนต์คริสต์มาส (Config.Christmas.Enabled): แคมป์แต่งแบบสบายตา = หิมะเกาะขอบลานเป็นหย่อม ๆ อย่างเดียว
+--   (ต้นคริสต์มาส/เสาไฟประดับรอบลาน เอาออกตามที่ผู้ใช้ขอ) · พ่อค้าเดินทางใส่หมวกซานต้า (TraderService)
+local function xmasCamp(m, base)
+	local cfg = Config.Christmas
+	if not (cfg and cfg.Enabled) then
+		return
+	end
+	local rng = Random.new(1225)
+	-- หิมะเกาะขอบลาน: เปลี่ยนวัสดุดิน/หญ้าเป็นหิมะเป็นหย่อม ๆ (เนื้อพื้นเดิม ไม่ลอย) · กลางลานรอบกองไฟคงเป็นดิน
+	pcall(function()
+		local t = workspace.Terrain
+		local p0 = base.Position
+		for i = 1, 18 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local d = rng:NextNumber(42, 66)
+			local c = p0 + V(math.cos(a) * d, 0, math.sin(a) * d)
+			local r = rng:NextNumber(3.5, 6.5)
+			for _ = 1, 2 do
+				local o = V(rng:NextNumber(-r, r) * 0.5, 0, rng:NextNumber(-r, r) * 0.5)
+				local half = V(r * rng:NextNumber(0.6, 1), 10, r * rng:NextNumber(0.6, 1))
+				local reg = Region3.new(c + o - half, c + o + half):ExpandToGrid(4)
+				t:ReplaceMaterial(reg, 4, Enum.Material.Ground, Enum.Material.Snow)
+				t:ReplaceMaterial(reg, 4, Enum.Material.Grass, Enum.Material.Snow)
+			end
+		end
+	end)
+end
+
 function PropBuilder.BuildCamp(position, parent)
 	local m = Instance.new("Model")
 	m.Name = "Camp"
@@ -2214,6 +2243,7 @@ function PropBuilder.BuildCamp(position, parent)
 			t:ReplaceMaterial(Region3.new(lo, hi):ExpandToGrid(4), 4, Enum.Material.Grass, Enum.Material.Ground)
 		end
 	end)
+	xmasCamp(m, base)
 	m.Parent = parent
 	return m
 end
@@ -3734,6 +3764,13 @@ local function ancientChest(ccf, el, parent, look, lookWidth)
 	P("Part", { Size = V(0.6, 0.8, 0.2), CFrame = ccf * CF(0, 2.4, -1.5), Color = C(230, 190, 80), Material = Enum.Material.Neon }, chest)
 	chest.PrimaryPart = body
 	local assetsProps = ReplicatedStorage:FindFirstChild("Assets") and ReplicatedStorage.Assets:FindFirstChild("Props")
+	-- มีรุ่นฝาเปิดได้ (<look>Open: Body + Lid + Hinge) ใช้รุ่นนั้นก่อน -> ตอนเปิดฝาเด้งเปิดเหมือนหีบ 3 ระดับ
+	--   รุ่นฝา (ตัดฝาใน Blender) หน้าหัน -Z ของจุดวาง แต่รุ่นชิ้นเดียวหน้าหัน +Z -> หมุน 180° ให้หน้ากล่องหันทางเดิม
+	local lookCf = ccf
+	if look and assetsProps and assetsProps:FindFirstChild(look .. "Open") then
+		look = look .. "Open"
+		lookCf = ccf * ANG(0, math.pi, 0)
+	end
 	local chestLook = assetsProps and ((look and assetsProps:FindFirstChild(look) and look) or (assetsProps:FindFirstChild("Chest2Open") and "Chest2Open")
 		or (assetsProps:FindFirstChild("Chest2") and "Chest2") or (assetsProps:FindFirstChild("ChestLP") and "ChestLP"))
 	if chestLook then
@@ -3742,7 +3779,7 @@ local function ancientChest(ccf, el, parent, look, lookWidth)
 				d.Transparency = 1
 			end
 		end
-		PropBuilder.Imported(chestLook, ccf, (chestLook == look and lookWidth) or (chestLook == "ChestLP" and 4.6) or 6.6, chest, true)
+		PropBuilder.Imported(chestLook, chestLook == look and lookCf or ccf, (chestLook == look and lookWidth) or (chestLook == "ChestLP" and 4.6) or 6.6, chest, true)
 	elseif MeshProps.Has("Chest") then
 		for _, d in ipairs(chest:GetChildren()) do
 			if d:IsA("BasePart") then
@@ -4082,6 +4119,18 @@ function PropBuilder.BuildVillage(sp, parent)
 		-- กล่องชนเผ่า (boxmon) ใบเดียวของหมู่บ้าน: ในโถงหัวหน้า หน้าบัลลังก์ หันหน้าออกประตู · ล็อกจนกวาดล้างทหาร (LootService)
 		local tbox = ancientChest(f * CF(0, 0.4, 0.5) * ANG(0, math.pi, 0), el, m, "TribeBoxMon", 6.5)
 		tbox:SetAttribute("TribeBox", "Mon")
+		-- อีเวนต์คริสต์มาส: กล่องเพชรชนเผ่า (Ruby 1-2 · คนละครั้ง · ล็อกจนกวาดล้างทหารเหมือนกล่องชนเผ่า) ข้างบัลลังก์
+		local gemCfg = Config.Christmas
+		if gemCfg and gemCfg.Enabled and gemCfg.TribeGem then
+			local gbox = ancientChest(f * CF(-7.5, 0.4, 3) * ANG(0, math.pi + 0.35, 0), el, m, "XmasTribeBoxGem", 5)
+			gbox:SetAttribute("TribeBox", "Gem")
+			for _, c in ipairs(gbox:GetDescendants()) do
+				if c:IsA("BasePart") then
+					light(c, C(255, 120, 140), 14, 1.2)
+					break
+				end
+			end
+		end
 		for _, c in ipairs(tbox:GetDescendants()) do
 			if c:IsA("BasePart") then
 				light(c, C(255, 120, 90), 20, 1.6)

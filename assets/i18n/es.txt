@@ -2065,3 +2065,15 @@
 2401	Ingredientes:
 2402	Faltan ingredientes
 2403	Los hongos brillantes crecen en el bioma de tierra durante la lluvia de esporas. Bebe una poción de tu saco para obtener su efecto
+2404	- ¡%d-%d Ruby gratis cada día! -
+2405	Navidad
+2406	Recoger regalo
+2407	¡Feliz Navidad! 🎅
+2408	Santa
+2409	Santa ya te dio un regalo hoy — vuelve en %dh %dm
+2410	Regalo de Santa
+2411	Regalo de Santa · ¡Feliz Navidad!
+2412	⚗️ Preparar
+2413	⚗️ Caldero de pociones
+2414	Cofre de Gemas Tribal
+2415	Cofre de Gemas Tribal · ¡Feliz Navidad!
